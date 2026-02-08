@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /sprite_editor/assets/
+
+Sitemap: https://www.davidmcarati.info/sitemap.xml

@@ -1,0 +1,21 @@
+{
+    "name": "David Mkrtchian — Tech Lead & Software Architect",
+    "short_name": "David M.",
+    "description": "Interactive 3D museum portfolio — 13+ years in distributed systems, AI, and game dev.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#fffcf5",
+    "theme_color": "#3a2a18",
+    "icons": [
+        {
+            "src": "/android-chrome-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/android-chrome-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
