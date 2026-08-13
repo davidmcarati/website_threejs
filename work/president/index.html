@@ -31,60 +31,31 @@
 }
 </script>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
 <style>
+  /* Site design-system palette — single dark theme */
   :root {
-    --ground: #eef0ed;
-    --surface: #ffffff;
-    --surface-2: #e5e8e4;
-    --ink: #20262e;
-    --muted: #5b6570;
-    --faint: #8a939d;
-    --line: #d3d8d3;
-    --accent: #c06a1c;
-    --accent-ink: #96520f;
-    --blue: #2f5580;
-    --term-bg: #161b21;
-    --term-ink: #d7dde3;
-    --term-dim: #7d8894;
-    --term-accent: #e2954a;
-    --font-display: "Sitka Display", "Sitka Heading", Georgia, "Noto Serif Armenian", Sylfaen, serif;
-    --font-body: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, Sylfaen, serif;
-    --font-mono: "Cascadia Code", Consolas, "SF Mono", "JetBrains Mono", monospace;
-    --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --ground: #12161b;
-      --surface: #1a2027;
-      --surface-2: #20272f;
-      --ink: #e4e2dd;
-      --muted: #99a3ad;
-      --faint: #6f7983;
-      --line: #2c343d;
-      --accent: #e2954a;
-      --accent-ink: #e2954a;
-      --blue: #85aed6;
-      --term-bg: #0e1216;
-      --term-ink: #d7dde3;
-      --term-dim: #6f7a86;
-      --term-accent: #e2954a;
-    }
-  }
-  :root[data-theme="dark"] {
-    --ground: #12161b;
-    --surface: #1a2027;
-    --surface-2: #20272f;
-    --ink: #e4e2dd;
-    --muted: #99a3ad;
-    --faint: #6f7983;
-    --line: #2c343d;
-    --accent: #e2954a;
-    --accent-ink: #e2954a;
+    --ground: #0b0a08;
+    --surface: #14120e;
+    --surface-2: #1a1712;
+    --ink: #ece7dd;
+    --muted: #a89f8e;
+    --faint: #6b6355;
+    --line: rgba(236, 231, 221, 0.10);
+    --accent: #d4a24c;
+    --accent-ink: #e8c98a;
     --blue: #85aed6;
-    --term-bg: #0e1216;
-    --term-ink: #d7dde3;
-    --term-dim: #6f7a86;
-    --term-accent: #e2954a;
+    --term-bg: #100e0b;
+    --term-ink: #d8d2c6;
+    --term-dim: #6b6355;
+    --term-accent: #d4a24c;
+    --font-display: "Fraunces", Georgia, "Noto Serif Armenian", Sylfaen, serif;
+    --font-body: "Inter", "Segoe UI", system-ui, Sylfaen, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+    --font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
   }
 
   * { box-sizing: border-box; }
@@ -107,7 +78,11 @@
 
   /* ---------- hero ---------- */
   header.hero {
-    padding: 4.5rem 0 2.5rem;
+    /* neutralize site.css homepage .hero (flex, 100svh) */
+    display: block;
+    min-height: 0;
+    overflow: visible;
+    padding: 8.5rem 0 2.5rem;
     border-bottom: 1px solid var(--line);
   }
   .eyebrow {
@@ -146,11 +121,14 @@
   /* ---------- stat strip ---------- */
   .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(3, 1fr); /* 6 stats -> always a full 3x2, no orphan cell */
     gap: 1px;
     background: var(--line);
     border: 1px solid var(--line);
     margin: 2.5rem 0 0;
+  }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, 1fr); } /* 2x3 on phones */
   }
   .stat {
     background: var(--surface);
@@ -379,7 +357,7 @@
   }
   details .tablewrap { border: none; border-top: 1px solid var(--line); margin: 0; }
 
-  footer {
+  .wrap footer {
     margin-top: 5rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--line);
@@ -395,11 +373,24 @@
 </style>
 </head>
 <body>
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
 
 <div class="wrap">
 
 <header class="hero">
-  <p class="eyebrow" style="margin-bottom:1.8rem"><a href="/" style="color:var(--faint);text-decoration:none">← davidmcarati.info</a></p>
   <p class="eyebrow">Case Study · Software Preservation · Reverse Engineering</p>
   <p class="hero-hy">«Դառնալ Նախագահ», Smart Systems LLC, 2007</p>
   <h1>Becoming President, <em>Again</em></h1>
@@ -996,5 +987,15 @@ try {
 </section>
 
 </div>
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
 </body>
 </html>

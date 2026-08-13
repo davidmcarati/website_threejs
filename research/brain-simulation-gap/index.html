@@ -31,30 +31,34 @@
 }
 </script>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
 <style>
-  /* ---------- Tokens: complete light palette on bare :root ---------- */
+  /* ---------- Tokens: site design system, single dark theme ---------- */
   :root {
-    --paper:     #F1F3F2;
-    --surface:   #FAFBFA;
-    --surface-2: #E8ECEA;
-    --ink:       #171C1F;
-    --ink-2:     #454F55;
-    --ink-3:     #6C777E;
-    --rule:      #CFD6D3;
-    --rule-soft: #E1E6E4;
+    --paper:     #0b0a08;
+    --surface:   #14120e;
+    --surface-2: #1a1712;
+    --ink:       #ece7dd;
+    --ink-2:     #a89f8e;
+    --ink-3:     #6b6355;
+    --rule:      rgba(236, 231, 221, 0.14);
+    --rule-soft: rgba(236, 231, 221, 0.07);
 
-    /* Na+ — biology, the living cell */
-    --na:        #A9551C;
-    --na-soft:   #EFE1D4;
-    /* K+ — silicon, our simulation of it */
-    --k:         #2A6383;
-    --k-soft:    #DCE8EE;
+    /* Na+ — biology, the living cell (site gold) */
+    --na:        #d4a24c;
+    --na-soft:   #2a1f10;
+    /* K+ — silicon, our simulation of it (cool counterpoint) */
+    --k:         #7fb0d0;
+    --k-soft:    #14232e;
 
-    --shadow: 0 1px 2px rgba(23,28,31,.06);
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
 
-    --font-display: "Segoe UI", "Helvetica Neue", Helvetica, system-ui, -apple-system, Arial, sans-serif;
-    --font-body: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Source Serif 4", Georgia, serif;
-    --font-mono: "Cascadia Mono", "SF Mono", Consolas, "DejaVu Sans Mono", ui-monospace, monospace;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
 
     --fs-xs:   0.72rem;
     --fs-sm:   0.83rem;
@@ -66,44 +70,6 @@
     --fs-4xl:  3.4rem;
 
     --measure: 68ch;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper:     #0D1114;
-      --surface:   #141A1E;
-      --surface-2: #1B2328;
-      --ink:       #E4E9E7;
-      --ink-2:     #A8B3B4;
-      --ink-3:     #79858A;
-      --rule:      #2B343A;
-      --rule-soft: #1D252A;
-
-      --na:        #E39055;
-      --na-soft:   #38251A;
-      --k:         #6BA9C9;
-      --k-soft:    #152F3C;
-
-      --shadow: 0 1px 2px rgba(0,0,0,.4);
-    }
-  }
-
-  :root[data-theme="dark"] {
-    --paper:     #0D1114;
-    --surface:   #141A1E;
-    --surface-2: #1B2328;
-    --ink:       #E4E9E7;
-    --ink-2:     #A8B3B4;
-    --ink-3:     #79858A;
-    --rule:      #2B343A;
-    --rule-soft: #1D252A;
-
-    --na:        #E39055;
-    --na-soft:   #38251A;
-    --k:         #6BA9C9;
-    --k-soft:    #152F3C;
-
-    --shadow: 0 1px 2px rgba(0,0,0,.4);
   }
 
   /* ---------- Base ---------- */
@@ -147,7 +113,7 @@
   .doc > .wide { grid-column: 1 / -1; }
 
   /* ---------- Masthead ---------- */
-  .masthead { padding-top: 4.5rem; }
+  .masthead { padding-top: 8.5rem; }
 
   .kicker {
     font-family: var(--font-mono);
@@ -162,7 +128,7 @@
     font-size: clamp(2.1rem, 6vw, var(--fs-4xl));
     line-height: 1.04;
     letter-spacing: -0.033em;
-    font-weight: 700;
+    font-weight: 450;
     text-wrap: balance;
     margin: .8rem 0 0;
   }
@@ -218,7 +184,7 @@
     font-size: clamp(1.6rem, 3.4vw, var(--fs-2xl));
     line-height: 1.12;
     letter-spacing: -0.025em;
-    font-weight: 700;
+    font-weight: 450;
     text-wrap: balance;
     margin: .35rem 0 0;
   }
@@ -228,7 +194,7 @@
     font-size: var(--fs-lg);
     line-height: 1.25;
     letter-spacing: -0.012em;
-    font-weight: 700;
+    font-weight: 450;
     text-wrap: balance;
     margin-top: 1.9rem;
   }
@@ -464,7 +430,7 @@
   details[open] summary::after { content: "\2212"; }
   details > *:not(summary) { margin-top: 1rem; }
 
-  footer {
+  article footer {
     border-top: 2px solid var(--ink);
     margin-top: 3.5rem;
     padding-top: 1rem;
@@ -487,10 +453,23 @@
 
 </head>
 <body>
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
 <article class="doc">
 
   <header class="masthead">
-    <div class="kicker" style="margin-bottom:1.6rem"><a href="/" style="color:var(--ink-3);text-decoration:none">← davidmcarati.info</a></div>
     <div class="kicker">Research synthesis · Computational neuroscience</div>
     <h1>Why can't we mimic even a fraction of our brain<span class="yet">, yet</span></h1>
   </header>
@@ -1157,5 +1136,15 @@
   </footer>
 
 </article>
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
 </body>
 </html>

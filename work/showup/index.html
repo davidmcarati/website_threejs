@@ -33,11 +33,28 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tuff.css">
+<link rel="stylesheet" href="/assets/css/site.css">
 <style>
+  /* ---- site design-system alignment (overrides tuff.css tokens) ---- */
+  :root{
+    --stage:#0b0a08; --ground:#100d0a; --surface:#14120e; --rule:rgba(236,231,221,.10);
+    --ink:#ece7dd; --body:#cfc8bb; --muted:#a89f8e; --dim:#6b6355;
+    --amber:#d4a24c; --cta-ink:#14120e;
+    --display:'Fraunces',Georgia,serif;
+    --text:'Inter','Segoe UI',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  body{ padding-top:96px; font-size:15px; line-height:1.6; }
+  .h-xl,.h-l,.h-s,.grp .t,.cap .nm{ font-weight:600; letter-spacing:0; }
+  .h-xl{ font-weight:500; }
+
   /* ---- case-review page furniture (extends tuff.css) ---- */
-  .hero{ display:flex; align-items:center; gap:18px; margin-bottom:10px; }
+  /* tuff.css .hero is a phone-mockup banner (210px, bg, gradient overlay) — neutralize it here */
+  .hero{ display:flex; align-items:center; gap:18px; margin-bottom:10px;
+    position:static; height:auto; min-height:0; background:none; overflow:visible; }
+  .hero::after{ content:none; }
   .hero img{ width:52px; height:52px; }
   .kicker{ font-family:var(--mono); font-size:10px; font-weight:800; letter-spacing:.2em;
     text-transform:uppercase; color:var(--amber); margin-bottom:8px; }
@@ -96,10 +113,23 @@
 </style>
 </head>
 <body>
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
 <div class="wrap">
 
   <!-- ================= HEADER ================= -->
-  <p style="margin:0 0 26px"><a href="/" style="font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-decoration:none">← davidmcarati.info</a></p>
   <div class="hero">
     <img src="logo-mark.svg" alt="ShowUP logo">
     <div>
@@ -160,38 +190,38 @@
     <svg viewBox="0 0 980 430" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
       <!-- layer bands -->
       <g>
-        <rect x="20"  y="20"  width="940" height="66" fill="#191411" stroke="#2C221C"/>
-        <rect x="20"  y="98"  width="940" height="66" fill="#191411" stroke="#2C221C"/>
-        <rect x="20"  y="176" width="940" height="66" fill="#191411" stroke="#F6B23C" stroke-width="1.5"/>
-        <rect x="20"  y="254" width="940" height="66" fill="#191411" stroke="#2C221C"/>
-        <rect x="20"  y="332" width="940" height="66" fill="#191411" stroke="#2C221C"/>
+        <rect x="20"  y="20"  width="940" height="66" fill="#14120e" stroke="#2a241c"/>
+        <rect x="20"  y="98"  width="940" height="66" fill="#14120e" stroke="#2a241c"/>
+        <rect x="20"  y="176" width="940" height="66" fill="#14120e" stroke="#d4a24c" stroke-width="1.5"/>
+        <rect x="20"  y="254" width="940" height="66" fill="#14120e" stroke="#2a241c"/>
+        <rect x="20"  y="332" width="940" height="66" fill="#14120e" stroke="#2a241c"/>
       </g>
       <!-- layer numbers -->
-      <g font-size="10" font-weight="800" fill="#F6B23C" letter-spacing="2">
+      <g font-size="10" font-weight="800" fill="#d4a24c" letter-spacing="2">
         <text x="38" y="58">L5</text><text x="38" y="136">L4</text>
         <text x="38" y="214">L3</text><text x="38" y="292">L2</text><text x="38" y="370">L1</text>
       </g>
       <!-- layer names -->
-      <g font-family="Montserrat,sans-serif" font-size="14" font-weight="800" fill="#F0EAE2">
+      <g font-family="Fraunces,Georgia,serif" font-size="14" font-weight="800" fill="#ece7dd">
         <text x="80" y="47">THE FRONT DOOR — REGISTRATION</text>
         <text x="80" y="125">THE GUEST WALL — ANON TIER</text>
-        <text x="80" y="203" fill="#F6B23C">THE ALIAS ENGINE — IDENTITY</text>
+        <text x="80" y="203" fill="#d4a24c">THE ALIAS ENGINE — IDENTITY</text>
         <text x="80" y="281">THE DEVICE — APP-LOCK</text>
         <text x="80" y="359">THE PHYSICAL DOOR — CHECK-IN</text>
       </g>
       <!-- what each stops -->
-      <g font-size="10.5" fill="#A2968C">
+      <g font-size="10.5" fill="#a89f8e">
         <text x="80" y="66">Email verification · disposable-domain blocklist · ~2 signups/IP/day · never asks a phone number</text>
         <text x="80" y="144">No account → venues, venue events and attendee counts only. Never a user profile, never a name.</text>
-        <text x="80" y="222" fill="#D9D2C9">Fresh alias + generated avatar per event · encrypted mapping, key outside the DB · unfindable by search</text>
+        <text x="80" y="222" fill="#cfc8bb">Fresh alias + generated avatar per event · encrypted mapping, key outside the DB · unfindable by search</text>
         <text x="80" y="300">Local PIN (salted hash, secure enclave, never synced) · biometric unlock · blur cover over app-switcher snapshot</text>
         <text x="80" y="378">Per-guest single-use 6-char code · atomic check-in (FOR UPDATE) · throttled, never hard-locked · alias shown at door</text>
       </g>
       <!-- adversary column -->
-      <g font-size="9.5" font-weight="700" fill="#8A7D73" letter-spacing="1" text-anchor="end">
+      <g font-size="9.5" font-weight="700" fill="#6b6355" letter-spacing="1" text-anchor="end">
         <text x="944" y="50">STOPS: BOTS ·</text><text x="944" y="63">FAKE ACCOUNTS</text>
         <text x="944" y="128">STOPS: ANONYMOUS</text><text x="944" y="141">BROWSING / SCRAPING</text>
-        <text x="944" y="206" fill="#F6B23C">STOPS: STALKERS ·</text><text x="944" y="219" fill="#F6B23C">CROSS-EVENT TRACKING</text>
+        <text x="944" y="206" fill="#d4a24c">STOPS: STALKERS ·</text><text x="944" y="219" fill="#d4a24c">CROSS-EVENT TRACKING</text>
         <text x="944" y="284">STOPS: WHOEVER HOLDS</text><text x="944" y="297">YOUR UNLOCKED PHONE</text>
         <text x="944" y="362">STOPS: GATECRASHERS ·</text><text x="944" y="375">PASS-BACK AT THE DOOR</text>
       </g>
@@ -230,26 +260,26 @@
     <svg viewBox="0 0 1180 560" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
       <defs>
         <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0,0 L8,4 L0,8 z" fill="#8A7D73"/>
+          <path d="M0,0 L8,4 L0,8 z" fill="#6b6355"/>
         </marker>
         <marker id="arA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0,0 L8,4 L0,8 z" fill="#F6B23C"/>
+          <path d="M0,0 L8,4 L0,8 z" fill="#d4a24c"/>
         </marker>
       </defs>
       <style>
-        .nd{ fill:#191411; stroke:#2C221C; }
-        .ndA{ fill:#191411; stroke:#F6B23C; stroke-width:1.4; }
-        .lb{ font-size:11px; font-weight:800; fill:#F0EAE2; text-anchor:middle; letter-spacing:.5px; }
-        .sb{ font-size:8.5px; fill:#A2968C; text-anchor:middle; }
-        .sbA{ font-size:8.5px; fill:#F6B23C; text-anchor:middle; }
-        .fl{ stroke:#8A7D73; fill:none; marker-end:url(#ar); }
-        .flA{ stroke:#F6B23C; fill:none; marker-end:url(#arA); stroke-width:1.3; }
-        .wall{ stroke:#F6B23C; stroke-dasharray:5 5; opacity:.55; }
-        .wl{ font-size:9px; font-weight:800; fill:#F6B23C; letter-spacing:2px; }
+        .nd{ fill:#14120e; stroke:#2a241c; }
+        .ndA{ fill:#14120e; stroke:#d4a24c; stroke-width:1.4; }
+        .lb{ font-size:11px; font-weight:800; fill:#ece7dd; text-anchor:middle; letter-spacing:.5px; }
+        .sb{ font-size:8.5px; fill:#a89f8e; text-anchor:middle; }
+        .sbA{ font-size:8.5px; fill:#d4a24c; text-anchor:middle; }
+        .fl{ stroke:#6b6355; fill:none; marker-end:url(#ar); }
+        .flA{ stroke:#d4a24c; fill:none; marker-end:url(#arA); stroke-width:1.3; }
+        .wall{ stroke:#d4a24c; stroke-dasharray:5 5; opacity:.55; }
+        .wl{ font-size:9px; font-weight:800; fill:#d4a24c; letter-spacing:2px; }
       </style>
 
       <!-- ===== column captions ===== -->
-      <g font-size="9.5" font-weight="800" letter-spacing="2" fill="#8A7D73">
+      <g font-size="9.5" font-weight="800" letter-spacing="2" fill="#6b6355">
         <text x="30" y="28">LAUNCH</text>
         <text x="310" y="28">GUEST TIER</text>
         <text x="620" y="28">REGISTERED — THE CORE LOOP</text>
@@ -362,9 +392,9 @@
       <text class="sbA" x="944" y="316" text-anchor="middle" transform="rotate(-62 944 316)">show code</text>
 
       <!-- ===== bottom annotation ===== -->
-      <g font-size="9.5" fill="#8A7D73">
+      <g font-size="9.5" fill="#6b6355">
         <text x="26" y="540">EVERY BOUNDARY ABOVE IS ENFORCED IN POSTGRES RLS (I5) — THE CLIENT ONLY DRAWS IT.</text>
-        <text x="26" y="554" fill="#F6B23C">AMBER NODES = WHERE THE SECURITY MODEL BECOMES VISIBLE UI.</text>
+        <text x="26" y="554" fill="#d4a24c">AMBER NODES = WHERE THE SECURITY MODEL BECOMES VISIBLE UI.</text>
       </g>
     </svg>
   </div>
@@ -509,5 +539,15 @@
   </p>
 
 </div>
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
 </body>
 </html>

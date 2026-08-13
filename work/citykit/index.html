@@ -30,19 +30,26 @@
     "author": { "@type": "Person", "name": "David Mkrtchian", "url": "https://www.davidmcarati.info/" }
 }
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
 <style>
+  /* Site design-system palette (canvas artwork keeps its own night colors) */
   :root {
-    --night: #0e1116;
-    --asphalt: #161a21;
-    --line: #232a35;
-    --chalk: #e8ecf1;
-    --fog: #98a3b3;
-    --dim: #6b7686;
-    --window: #ffd98c;
+    --night: #0b0a08;
+    --asphalt: #14120e;
+    --line: rgba(236, 231, 221, 0.10);
+    --chalk: #ece7dd;
+    --fog: #a89f8e;
+    --dim: #6b6355;
+    --window: #d4a24c;
     --gizmo: #55d0f0;
-    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --serif: 'Fraunces', Georgia, serif;
   }
+  h1, h2 { font-family: var(--serif); }
 
   * { box-sizing: border-box; }
 
@@ -60,9 +67,9 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  ::selection { background: rgba(255, 217, 140, 0.25); }
+  ::selection { background: rgba(212, 162, 76, 0.30); }
 
-  a { color: var(--window); text-decoration-color: rgba(255,217,140,0.4); }
+  a { color: var(--window); text-decoration-color: rgba(212,162,76,0.4); }
   a:focus-visible, button:focus-visible {
     outline: 2px solid var(--gizmo);
     outline-offset: 3px;
@@ -82,7 +89,7 @@
   /* ---- hero ------------------------------------------------------------ */
 
   header {
-    padding: 4.5rem 0 0;
+    padding: 8.5rem 0 0;
   }
 
   .eyebrow {
@@ -97,7 +104,7 @@
 
   h1 {
     font-size: clamp(2.2rem, 5.5vw, 3.6rem);
-    font-weight: 750;
+    font-weight: 400;
     letter-spacing: -0.03em;
     line-height: 1.06;
     margin: 0 0 1.25rem;
@@ -146,13 +153,13 @@
     text-transform: uppercase;
     color: var(--window);
     background: transparent;
-    border: 1px solid rgba(255, 217, 140, 0.45);
+    border: 1px solid rgba(212, 162, 76, 0.45);
     border-radius: 4px;
     padding: 0.45rem 1rem;
     cursor: pointer;
     transition: background 0.15s ease;
   }
-  .demo-bar button:hover { background: rgba(255, 217, 140, 0.1); }
+  .demo-bar button:hover { background: rgba(212, 162, 76, 0.1); }
   .demo-bar .seed { color: var(--dim); }
   .demo-bar .hint { color: var(--dim); margin-left: auto; }
 
@@ -177,14 +184,14 @@
     max-width: 66rem;
     background: repeating-linear-gradient(
       90deg,
-      rgba(255, 217, 140, 0.28) 0 26px,
+      rgba(212, 162, 76, 0.30) 0 26px,
       transparent 26px 58px
     );
   }
 
   h2 {
     font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 700;
+    font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1.2;
     margin: 0.6rem 0 1.2rem;
@@ -192,7 +199,7 @@
   }
   h3 {
     font-size: 1.15rem;
-    font-weight: 650;
+    font-weight: 500;
     letter-spacing: -0.01em;
     margin: 2.4rem 0 0.7rem;
   }
@@ -356,7 +363,7 @@
   ul.plain li::marker { color: var(--window); }
   ul.plain strong { color: var(--chalk); font-weight: 600; }
 
-  footer {
+  footer.credits {
     border-top: 1px solid var(--line);
     padding: 2.2rem 0 3.5rem;
     font-family: var(--mono);
@@ -371,10 +378,23 @@
 </style>
 </head>
 <body>
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
 
 <header>
   <div class="wide">
-    <p class="eyebrow" style="margin-bottom:2rem"><a href="/" style="color:var(--dim);text-decoration:none">← davidmcarati.info</a></p>
     <p class="eyebrow">Case study<span class="sep">·</span>I Was Here<span class="sep">·</span>Unity / WebGL<span class="sep">·</span>work in progress</p>
     <h1>A city built from painted cells</h1>
     <p class="lede">
@@ -637,7 +657,7 @@
   </div>
 </section>
 
-<footer>
+<footer class="credits">
   <div class="col">
     I WAS HERE / StreetNotes — solo project · Unity (URP) · targeting WebGL<br>
     Case study covers the CityKit generator; the hero sketch above is a browser
@@ -645,6 +665,16 @@
     A work sample by <a href="/">David Mkrtchian</a>.
   </div>
 </footer>
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
 
 <script>
 (function () {
