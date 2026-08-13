@@ -1,11 +1,11 @@
 {
-    "name": "David Mkrtchian — Tech Lead & Software Architect",
+    "name": "David Mkrtchian — Tech Lead & Senior Engineer",
     "short_name": "David M.",
-    "description": "Interactive 3D museum portfolio — 13+ years in distributed systems, AI, and game dev.",
+    "description": "Portfolio and engineering writing — Unity 3D, Node.js backends, multiplayer systems, AI infrastructure.",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#fffcf5",
-    "theme_color": "#3a2a18",
+    "background_color": "#0b0a08",
+    "theme_color": "#0b0a08",
     "icons": [
         {
             "src": "/android-chrome-192x192.png",
