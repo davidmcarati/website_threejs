@@ -679,6 +679,50 @@ body::after {
     border-radius: 999px;
 }
 
+/* ---------- faq ---------- */
+
+.faq-list { border-top: 1px solid var(--line-soft); }
+
+.faq-item {
+    border-bottom: 1px solid var(--line-soft);
+    padding: 0;
+}
+.faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.3rem 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.1rem, 2.3vw, 1.45rem);
+    line-height: 1.25;
+    transition: color 0.25s ease;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+    content: '+';
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    color: var(--gold);
+    transition: transform 0.3s ease;
+    flex: 0 0 auto;
+}
+.faq-item[open] summary::after { content: '−'; }
+.faq-item summary:hover { color: var(--gold-soft); }
+.faq-item > p {
+    padding: 0 3rem 1.5rem 0.5rem;
+    color: var(--ink-dim);
+    max-width: 62em;
+}
+.faq-item > p strong { color: var(--ink); }
+.faq-item > p em { color: var(--gold-soft); font-style: italic; }
+@media (max-width: 560px) {
+    .faq-item > p { padding-right: 0.5rem; }
+}
+
 /* ---------- contact ---------- */
 
 .section-contact { text-align: left; }

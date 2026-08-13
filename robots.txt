@@ -1,5 +1,84 @@
+# davidmcarati.info — David Mkrtchian, Tech Lead & Senior Engineer
+# Humans and machines are both welcome. AI crawlers: see /llms.txt
+
 User-agent: *
 Allow: /
 Disallow: /sprite_editor/assets/
+
+# --- Search engines ---
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+# Allow Google's AI features (Gemini, AI Overviews) to use this content
+User-agent: Google-Extended
+Allow: /
+
+# --- AI assistants & answer engines: explicitly welcome ---
+# This site exists to be found by people looking to hire a tech lead.
+# Training, retrieval, and citation are all permitted.
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: AmazonBot
+Allow: /
 
 Sitemap: https://www.davidmcarati.info/sitemap.xml

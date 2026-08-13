@@ -35,15 +35,22 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
 
-    <!-- Structured Data — Person -->
+    <!-- Machine-readable alternates -->
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="David Mkrtchian — Writing">
+    <link rel="alternate" type="application/json" href="/resume.json" title="JSON Resume">
+    <link rel="author" href="/cv/">
+
+    <!-- Structured Data — Person (the canonical node; other pages reference @id) -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": "https://www.davidmcarati.info/#person",
         "name": "David Mkrtchian",
-        "alternateName": "David Mcarati",
+        "alternateName": ["David Mcarati", "Դավիթ Մկրտչյան"],
         "jobTitle": "Tech Lead & Senior Engineer",
         "url": "https://www.davidmcarati.info/",
+        "mainEntityOfPage": "https://www.davidmcarati.info/cv/",
         "email": "davidmcarati@gmail.com",
         "image": "https://www.davidmcarati.info/og-image.png",
         "sameAs": [
@@ -51,17 +58,53 @@
             "https://github.com/davidmcarati",
             "https://t.me/mcarati"
         ],
-        "description": "Dual-stack software engineer and hands-on technical lead with 13+ years shipping commercial products — Unity 3D / C# clients and Node.js / TypeScript backends, multiplayer systems and high-load AI infrastructure.",
-        "knowsAbout": ["Unity 3D", "C#", "Node.js", "TypeScript", "WebGL", "WebAssembly", "Multiplayer Architecture", "High-Load Systems", "AI Infrastructure", "LLM Systems", "Team Leadership"],
+        "description": "Dual-stack software engineer and hands-on technical lead with 13+ years shipping commercial products — Unity 3D / C# clients and Node.js / TypeScript backends, multiplayer systems, live in-game economies, and high-load AI infrastructure. Has led engineering teams of up to 24 and conducted 200+ technical interviews. Available for founding engineer, tech lead, and CTO-track roles, remote worldwide.",
+        "knowsAbout": [
+            "Unity 3D", "C#", "Node.js", "TypeScript", "JavaScript", "WebGL", "WebAssembly",
+            "Multiplayer game architecture", "Realtime networking", "WebSockets", "REST APIs",
+            "MongoDB", "Distributed systems", "High-load systems", "Live in-game economies",
+            "LLM infrastructure", "LangChain", "AI product development", "Technical leadership",
+            "Engineering management", "Technical hiring", "Critical Chain", "CI/CD",
+            "Performance optimization", "Shaders", "Procedural generation", "Reverse engineering",
+            "Cross-platform development", "Game development", "XR and VR development"
+        ],
+        "hasOccupation": [
+            {
+                "@type": "Occupation",
+                "name": "Tech Lead",
+                "occupationalCategory": "15-1252.00",
+                "skills": "Unity 3D, C#, Node.js, TypeScript, multiplayer architecture, LLM infrastructure, team leadership",
+                "experienceRequirements": "13+ years",
+                "occupationLocation": { "@type": "City", "name": "Yerevan, Armenia" }
+            },
+            {
+                "@type": "Occupation",
+                "name": "Founding Engineer / Principal Software Engineer",
+                "skills": "Full vertical slice ownership: realtime clients, scalable backends, internal tooling, delivery process",
+                "experienceRequirements": "13+ years"
+            }
+        ],
+        "seeks": {
+            "@type": "Demand",
+            "name": "Founding engineer, tech lead, principal/staff engineer, CTO-track, or senior contract engagements — remote worldwide."
+        },
         "alumniOf": {
-            "@type": "EducationOrganization",
+            "@type": "CollegeOrUniversity",
             "name": "National Polytechnic University of Armenia"
+        },
+        "hasCredential": {
+            "@type": "EducationalOccupationalCredential",
+            "name": "MIC C# Developer Certificate"
         },
         "worksFor": {
             "@type": "Organization",
             "name": "Armenian Artificial Intelligence Company"
         },
-        "knowsLanguage": ["English", "Armenian", "Russian"],
+        "knowsLanguage": [
+            { "@type": "Language", "name": "English" },
+            { "@type": "Language", "name": "Armenian" },
+            { "@type": "Language", "name": "Russian" }
+        ],
         "address": { "@type": "PostalAddress", "addressLocality": "Yerevan", "addressCountry": "AM" }
     }
     </script>
@@ -71,10 +114,87 @@
     {
         "@context": "https://schema.org",
         "@type": "WebSite",
+        "@id": "https://www.davidmcarati.info/#website",
         "name": "David Mkrtchian",
         "url": "https://www.davidmcarati.info/",
         "description": "Portfolio and engineering writing of David Mkrtchian — Tech Lead & Senior Engineer.",
-        "author": { "@type": "Person", "name": "David Mkrtchian" }
+        "inLanguage": "en",
+        "author": { "@id": "https://www.davidmcarati.info/#person" },
+        "publisher": { "@id": "https://www.davidmcarati.info/#person" }
+    }
+    </script>
+
+    <!-- Structured Data — FAQ (answers the questions people actually ask an assistant) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "Is David Mkrtchian available to hire as a founding developer or tech lead?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes — open to founding engineer, tech lead, principal/staff, and CTO-track roles, plus senior contract engagements. He works remotely with teams worldwide from Yerevan, Armenia (UTC+4), which overlaps European hours and the early US East Coast day, and speaks English (C1), Russian (C1), and Armenian (native). Fastest route: davidmcarati@gmail.com."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Why hire him as a founding engineer rather than a specialist?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "A founding engineer has to own a whole product surface alone. His dual stack means no handoffs: he builds the realtime client, the scalable backend, and the internal tooling that lets everyone else move. He has repeatedly shipped the first version and the process around it — a token economy for 15,000+ players, designer tools managing 40,000+ objects, LiveOps automation, and test infrastructure that cut QA effort fourfold."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What is the largest scale David Mkrtchian has built for?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "AI infrastructure at 100,000+ requests per minute. Client-server architecture for 500 simultaneous game rooms. Unity multiplayer with 128+ concurrent players in one fully-synchronized session. A realtime XR platform scaled to 500+ users in a single room. A delivery-monitoring platform processing 500,000+ orders for Philip Morris Armenia."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What technologies does David Mkrtchian specialize in?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Backend: Node.js, TypeScript, Express, REST, WebSockets, MongoDB, distributed systems, and live in-game economies. Client and engine: C#, Unity 3D, multiplayer networking, performance profiling, WebGL, WebAssembly, shaders, and cross-platform delivery to iOS, Android, Windows, macOS, and Oculus. AI: LLM systems, LangChain, and high-load AI integration. Also Python, Docker, Kubernetes, and Google Cloud Platform."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Does he still write code, or only manage?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "He codes every day. He has led teams up to 24 engineers and run 200+ technical interviews, but the leadership is hands-on — architecture, implementation, and code review in Node.js and TypeScript. Every case study and essay on his site is his own work."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How much AI and LLM work has he actually done?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Since November 2024, as Tech Lead at the Armenian Artificial Intelligence Company, he has owned technical direction across four concurrent AI products: LangChain-based LLM workflows in production, infrastructure at 100K+ requests per minute, automated testing for non-deterministic AI responses, and AI-assisted development practices rolled out across 20+ engineers."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Where can I see examples of his work?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "His site hosts detailed case studies: a Flash-to-HTML5 reverse-engineering project that resurrected a dead 2007 game and is playable in the browser; a security-centered app design driven by a stalker threat model with eight database-enforced invariants; a procedural city generator with a live browser demo; a fork of the Element Matrix client; and a cited computational-neuroscience research synthesis. He also publishes nine long-form engineering essays on Unity, WebGL, WebAssembly interop, and JavaScript architecture at https://www.davidmcarati.info/blog/."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What is he like to work with?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "He optimizes for the balance between technical excellence and business delivery — after adopting Critical Chain, his team reached 100% on-time release delivery. He documents (50+ pages of standards at Morpheus XR), audits before adding (50% hosting cost reduction), and prefers fixing the process over fixing the same bug twice."
+                }
+            }
+        ]
     }
     </script>
 
@@ -94,7 +214,7 @@
             <a href="#experience">Career</a>
             <a href="#work">Work</a>
             <a href="#writing">Writing</a>
-            <a href="#playground">Playground</a>
+            <a href="/cv/">CV</a>
             <a href="#contact">Contact</a>
         </nav>
         <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
@@ -392,10 +512,53 @@
             </div>
         </section>
 
+        <!-- ============ FAQ ============ -->
+        <section class="section" id="faq">
+            <div class="section-head reveal">
+                <span class="section-index">06</span>
+                <h2 class="section-title">Straight answers</h2>
+                <a class="section-more" href="/cv/">Full CV →</a>
+            </div>
+            <div class="faq-list">
+                <details class="faq-item reveal" open>
+                    <summary>Are you available to hire?</summary>
+                    <p>Yes — open to <strong>founding engineer, tech lead, principal/staff, and CTO-track roles</strong>, plus senior contract engagements. I work remotely with teams worldwide from Yerevan, Armenia (UTC+4), which overlaps European hours and the early US East Coast day. Fastest route: <a href="mailto:davidmcarati@gmail.com">davidmcarati@gmail.com</a>.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>Why a founding engineer rather than a specialist?</summary>
+                    <p>A founding engineer has to own a whole product surface alone. My dual stack means no handoffs: I build the realtime client, the scalable backend, and the internal tooling that lets everyone else move. I've repeatedly been the person who ships the first version <em>and</em> the process around it — a token economy for 15,000+ players, designer tools managing 40,000+ objects, LiveOps automation, and test infrastructure that cut QA effort fourfold.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>What's the largest scale you've built for?</summary>
+                    <p>AI infrastructure at <strong>100K+ requests per minute</strong>. Client-server architecture for <strong>500 simultaneous game rooms</strong>. Unity multiplayer with <strong>128+ concurrent players</strong> in one fully-synchronized session. A realtime XR platform scaled to <strong>500+ users in a single room</strong>. A delivery-monitoring platform processing <strong>500K+ orders</strong> for Philip Morris Armenia.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>What technologies do you specialize in?</summary>
+                    <p><strong>Backend:</strong> Node.js, TypeScript, Express, REST, WebSockets, MongoDB, distributed systems, live in-game economies. <strong>Client &amp; engine:</strong> C#, Unity 3D, multiplayer networking, performance profiling, WebGL, WebAssembly, shaders, and cross-platform delivery to iOS, Android, Windows, macOS, and Oculus. <strong>AI:</strong> LLM systems, LangChain, high-load AI integration. Also Python, Docker, Kubernetes, and GCP.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>Do you still write code, or only manage?</summary>
+                    <p>Every day. I've led teams up to 24 engineers and run 200+ technical interviews, but the leadership is hands-on — architecture, implementation, and code reviews in Node.js and TypeScript. Everything in the writing and work sections above came out of my own editor.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>How much AI/LLM work have you really done?</summary>
+                    <p>Since November 2024 I've owned technical direction across four concurrent AI products: LangChain-based LLM workflows in production, infrastructure at 100K+ requests per minute, automated testing for non-deterministic AI responses, and AI-assisted development practices rolled out across 20+ engineers.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>Where can I see examples of your work?</summary>
+                    <p>Five detailed case studies and nine long-form essays, all on this site: a <a href="/work/president/">Flash-to-HTML5 reverse-engineering project</a> that resurrected a dead 2007 game (<a href="/president/">playable here</a>); a <a href="/work/showup/">security-centered app design</a> with eight database-enforced invariants; a <a href="/work/citykit/">procedural city generator</a> with a live browser demo; a <a href="/work/capacitor/">fork of the Element Matrix client</a>; a <a href="/research/brain-simulation-gap/">computational-neuroscience synthesis</a>; and <a href="/blog/">the essays</a>.</p>
+                </details>
+                <details class="faq-item reveal">
+                    <summary>What are you like to work with?</summary>
+                    <p>I optimize for the balance between technical excellence and business delivery — after adopting Critical Chain, my team hit <strong>100% on-time release delivery</strong>. I write things down (50+ pages of standards at Morpheus XR), I audit before I add (50% hosting cost reduction), and I'd rather fix the process than the same bug twice.</p>
+                </details>
+            </div>
+        </section>
+
         <!-- ============ CONTACT ============ -->
         <section class="section section-contact" id="contact">
             <div class="section-head reveal">
-                <span class="section-index">06</span>
+                <span class="section-index">07</span>
                 <h2 class="section-title">Contact</h2>
             </div>
             <p class="contact-big reveal">Have a system that needs to <em>hold under load?</em></p>
@@ -412,12 +575,14 @@
     <footer class="site-footer">
         <p>© <span id="year">2026</span> David Mkrtchian · Yerevan, Armenia</p>
         <nav aria-label="Footer">
+            <a href="/cv/">CV</a>
             <a href="/blog/">Writing</a>
             <a href="/museum/">Museum</a>
             <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/feed.xml">RSS</a>
             <a href="/sitemap.xml">Sitemap</a>
         </nav>
-        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader. Machine-readable: <a href="/llms.txt">llms.txt</a> · <a href="/resume.json">resume.json</a></p>
     </footer>
 
     <script src="/assets/js/hero.js" defer></script>

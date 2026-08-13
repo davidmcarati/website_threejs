@@ -25,38 +25,76 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="David Mkrtchian — Writing">
+    <link rel="author" href="/cv/">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/site.css">
     <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    "headline": "A Constraint Solver With No Equations",
-    "description": "How a scene written as intent becomes exact metres and degrees — sixteen pure functions, one priority ladder, and no simultaneous system anywhere",
-    "url": "https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/",
-    "datePublished": "2026-08-13",
-    "dateModified": "2026-08-13",
-    "wordCount": 3135,
-    "keywords": "javascript, architecture, geometry, computational-geometry, compilers",
-    "author": {
-        "@type": "Person",
-        "name": "David Mkrtchian",
-        "url": "https://www.davidmcarati.info/"
+[
+    {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "A Constraint Solver With No Equations",
+        "description": "How a scene written as intent becomes exact metres and degrees — sixteen pure functions, one priority ladder, and no simultaneous system anywhere",
+        "url": "https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/",
+        "datePublished": "2026-08-13",
+        "dateModified": "2026-08-13",
+        "wordCount": 3135,
+        "timeRequired": "PT14M",
+        "keywords": "javascript, architecture, geometry, computational-geometry, compilers",
+        "inLanguage": "en",
+        "author": {
+            "@type": "Person",
+            "name": "David Mkrtchian",
+            "url": "https://www.davidmcarati.info/",
+            "jobTitle": "Tech Lead & Senior Engineer",
+            "sameAs": [
+                "https://www.linkedin.com/in/davidmkrtchyan",
+                "https://github.com/davidmcarati"
+            ]
+        },
+        "publisher": {
+            "@type": "Person",
+            "name": "David Mkrtchian",
+            "url": "https://www.davidmcarati.info/"
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/"
+        },
+        "isPartOf": {
+            "@type": "Blog",
+            "name": "David Mkrtchian — Writing",
+            "url": "https://www.davidmcarati.info/blog/"
+        }
     },
-    "publisher": {
-        "@type": "Person",
-        "name": "David Mkrtchian",
-        "url": "https://www.davidmcarati.info/"
-    },
-    "mainEntityOfPage": "https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/",
-    "isPartOf": {
-        "@type": "Blog",
-        "name": "David Mkrtchian — Writing",
-        "url": "https://www.davidmcarati.info/blog/"
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "David Mkrtchian",
+                "item": "https://www.davidmcarati.info/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Writing",
+                "item": "https://www.davidmcarati.info/blog/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "A Constraint Solver With No Equations",
+                "item": "https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/"
+            }
+        ]
     }
-}
+]
     </script>
 </head>
 <body>
@@ -67,7 +105,7 @@
             <a href="/#about">Profile</a>
             <a href="/#experience">Career</a>
             <a href="/blog/">Writing</a>
-            <a href="/#playground">Playground</a>
+            <a href="/cv/">CV</a>
             <a href="/#contact">Contact</a>
         </nav>
         <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
@@ -228,9 +266,10 @@ const right = forward.cross(new Vec3(0, 0, 1)).normalized();</code></pre>
     <footer class="site-footer">
         <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
         <nav aria-label="Footer">
+            <a href="/cv/">CV</a>
             <a href="/blog/">Writing</a>
             <a href="/museum/">Museum</a>
-            <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/feed.xml">RSS</a>
             <a href="/sitemap.xml">Sitemap</a>
         </nav>
         <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
