@@ -215,5 +215,5 @@ export function applyView(viewName) {
 
 export function navigateTo(viewName) {
     applyView(viewName);
-    history.pushState({ view: viewName }, '', viewName === 'home' ? '/' : `#${viewName}`);
+    history.pushState({ view: viewName }, '', viewName === 'home' ? location.pathname : `#${viewName}`);
 }
