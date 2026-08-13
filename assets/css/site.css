@@ -94,13 +94,17 @@ body::after {
     padding-bottom: 0.75rem;
 }
 
-.nav-logo {
-    font-family: var(--font-display);
+.site-nav .nav-logo {
+    /* explicit font+color so per-page `a {…}` and token overrides can't restyle the logo */
+    font-family: 'Fraunces', Georgia, serif;
     font-size: 1.35rem;
     font-weight: 500;
     letter-spacing: 0.02em;
+    color: #ece7dd;
+    text-decoration: none;
+    border: 0;
 }
-.nav-logo-dot { color: var(--gold); }
+.site-nav .nav-logo-dot { color: #d4a24c; }
 
 .nav-links {
     display: flex;
