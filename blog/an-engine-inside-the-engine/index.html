@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>An Engine Inside the Engine — David Mkrtchian</title>
+    <meta name="description" content="One Unity WebGL binary serves a lab player and a 3D scene editor. The trick was not unifying them — it was knowing which layer to share and which to leave alone.">
+    <link rel="canonical" href="https://www.davidmcarati.info/blog/an-engine-inside-the-engine/">
+    <meta property="og:title" content="An Engine Inside the Engine">
+    <meta property="og:description" content="One Unity WebGL binary serves a lab player and a 3D scene editor. The trick was not unifying them — it was knowing which layer to share and which to leave alone.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.davidmcarati.info/blog/an-engine-inside-the-engine/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta property="article:published_time" content="2026-08-13">
+    <meta property="article:author" content="David Mkrtchian">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="An Engine Inside the Engine">
+    <meta name="twitter:description" content="One Unity WebGL binary serves a lab player and a 3D scene editor. The trick was not unifying them — it was knowing which layer to share and which to leave alone.">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "An Engine Inside the Engine",
+    "description": "One Unity WebGL binary serves a lab player and a 3D scene editor. The trick was not unifying them — it was knowing which layer to share and which to leave alone.",
+    "url": "https://www.davidmcarati.info/blog/an-engine-inside-the-engine/",
+    "datePublished": "2026-08-13",
+    "dateModified": "2026-08-13",
+    "wordCount": 1592,
+    "keywords": "unity, webgl, architecture, webassembly, javascript",
+    "author": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "publisher": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "mainEntityOfPage": "https://www.davidmcarati.info/blog/an-engine-inside-the-engine/",
+    "isPartOf": {
+        "@type": "Blog",
+        "name": "David Mkrtchian — Writing",
+        "url": "https://www.davidmcarati.info/blog/"
+    }
+}
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#playground">Playground</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="article-wrap">
+        <a class="article-back" href="/blog/">← All essays</a>
+        <header class="article-header">
+            <h1 class="article-title">An Engine Inside the Engine</h1>
+            <p class="article-subtitle">One Unity WebGL binary serves a lab player and a 3D scene editor. The trick was not unifying them — it was knowing which layer to share and which to leave alone.</p>
+            <div class="article-meta">
+                <span><time datetime="2026-08-13">August 13, 2026</time></span>
+                <span class="gold">·</span>
+                <span>7 min read</span>
+                <span class="gold">·</span>
+                <span>unity</span><span class="gold">·</span><span>webgl</span><span class="gold">·</span><span>architecture</span><span class="gold">·</span><span>webassembly</span><span class="gold">·</span><span>javascript</span>
+            </div>
+        </header>
+        <article class="prose">
+<p>We ship one Unity WebGL build. It serves two applications that share almost no user-facing behaviour.</p>
+<p>One is a lab player: it loads an authored document, steps a student through an experiment, animates objects along curves, talks to a physics backend, and renders the results. The other is a scene editor: spawn an object, drag it, select it, lock it, undo, place it against bounds, save.</p>
+<p>Different interaction models, different users, different data. Same binary. They were separate Unity projects until we merged them, and the merge is one of the better decisions in this codebase — not because sharing is inherently good, but because of what we chose not to share.</p>
+<h3>What was already common</h3>
+<p>The argument for merging was not "two projects is untidy". It was a list of things that had been independently maintained twice:</p>
+<ul><li>glTF loading and instantiation, including material replacement at import time</li><li>the service registry and its bootstrap sequence</li><li>the selection-outline rendering domain</li><li>the desk-frame coordinate convention and its conversions</li><li>the entire WebGL build and deployment pipeline</li></ul>
+<p>Two of those had already drifted. Fixing a material-replacement bug meant fixing it twice, and the second fix happened weeks later because nobody remembered the second copy existed.</p>
+<p>That is the honest trigger. Not architecture — maintenance.</p>
+<h3>The engine inside the engine</h3>
+<p>Unity is the engine. What the merge produced is a second, smaller engine sitting on top of it: a substrate that both applications instantiate rather than reimplement.</p>
+<p>It consists of the object manager (loading, parenting, material policy), the service registry, the outline domain, the desk-frame conventions, and a single always-present JavaScript bridge object. None of it knows which application is running. All of it is used by both.</p>
+<p>Above that substrate the two applications diverge completely, and the merge was successful precisely because we did not try to make them converge.</p>
+<h3>The mode gate is one method</h3>
+<p>Switching applications is not a scene load. Both applications' scene roots exist in the same scene; one of them is turned off.</p>
+<pre><code class="language-csharp">[DefaultExecutionOrder(-95)]
+public class SpatialActivator : MonoBehaviour, IService
+{
+    [SerializeField] private GameObject _spatialRoot;
+    [SerializeField] private GameObject[] _unnecessaryGameObjects;
+    [SerializeField] private MonoBehaviour[] _unnecessaryComponents;
+
+    public void Activate()
+    {
+        foreach (var go in _unnecessaryGameObjects) go.SetActive(false);
+        foreach (var c in _unnecessaryComponents) c.enabled = false;
+        Instantiate(_spatialRoot);
+    }
+}</code></pre>
+<p>That is the whole gate. Disable the player's roots and components, instantiate the editor's prefab root.</p>
+<p>The execution order matters: <code>-95</code> runs after the main bootstrap at <code>-100</code>, so the shared services are registered before either application's roots come up.</p>
+<p>The important design decision is the one that is easy to miss. The JavaScript bridge object is <em>not</em> in either mode's root. It is created at startup, marked <code>DontDestroyOnLoad</code>, and stays on regardless of which application is active. If it lived inside a mode's root, switching modes would destroy the object that receives the message telling it to switch modes. You get in and cannot get out.</p>
+<p>Anything that controls a mode must live outside every mode. Obvious in hindsight; not obvious while drawing the hierarchy.</p>
+<p>There is a third mode, incidentally — a model testing stand, selected by a global the JavaScript page sets before boot. Same mechanism.</p>
+<h3>Two composition roots, one registry</h3>
+<p>The shared bootstrap registers the substrate. The editor has its own bootstrap that registers <em>its</em> services — investigation management, selection, locking, undo history, the transformation pipeline, bounds placement, pointer handling — into the same registry.</p>
+<p>It runs after the main bootstrap, which is what makes the layering work: the editor's services can resolve the shared object manager because the shared one registered first.</p>
+<p>And in player mode, the editor's services are registered but dormant. Nothing in the active scene resolves them. They sit in the registry costing a dictionary entry each.</p>
+<p>I like this more than I expected to. There is no conditional registration, no per-mode installer, no scoping. The registry is a flat namespace, both applications populate it, and activity is determined by which roots are ticking rather than by what is registered. A dormant service is a cheap thing to have.</p>
+<h3>The part I would defend hardest: two transports</h3>
+<p>This is the decision that makes the merge work, and it is the one that sounds wrong when you say it out loud.</p>
+<p>The two applications communicate with JavaScript in completely different ways, and we kept it that way on purpose.</p>
+<p><strong>The player</strong> uses shared memory. A pair of flat float arrays in the WebAssembly heap, read and written every frame, carrying object poses, camera state and step signals at 60 Hz with no serialization. It is a continuous-state channel, and it is that way because the player's whole job is continuous: animate this along a curve, track that object's screen position, interpolate the camera.</p>
+<p><strong>The editor</strong> uses messages. JavaScript calls into Unity with a method name and a JSON payload; Unity posts events back out to the page. Spawn this object. Move that one. Selection changed. Nothing runs at 60 Hz because nothing needs to — an editor is a sequence of discrete commands with pauses between them, driven by someone dragging a mouse and then stopping.</p>
+<p>Unifying these would have been the "clean" move. It would also have been wrong in both directions. Putting the editor on the shared buffer means inventing a command encoding in floats. Putting the player on messages means serializing forty objects' poses to JSON sixty times a second, which is exactly the thing the buffer exists to avoid.</p>
+<p>The lesson generalises past this codebase: <strong>shared substrate does not imply shared interface.</strong> The merge was about not maintaining two glTF loaders. It was never about making a scene editor and a lab player talk to the browser the same way, and the moment you conflate those two goals you have made the merge harder than it needs to be and produced a worse result.</p>
+<h3>How one receiver serves many domains</h3>
+<p>Both applications and every feature domain send messages to a single Unity object. Unity's message dispatch resolves by method name across every component attached to that object, which means two features can collide on a generic verb like <code>Apply</code> or <code>Create</code>.</p>
+<p>The convention is that every domain prefixes its methods with the domain name. <code>OutlineApply</code>, <code>MarkerCreate</code>, <code>SpawnInstances</code>, <code>SpatialSetMode</code>, <code>SpatialOutlineApply</code>. Each domain is a separate component on the same object; the prefixes are the only thing preventing collisions.</p>
+<p>It is a naming convention doing the work a namespace would do in a language with namespaces at this layer. It has held across five domains. The cost is that the convention is unenforced — nothing stops someone adding a bare <code>SetMode</code> — and the mitigation is that the rule is written down in the merge record and every existing method follows it.</p>
+<p>The outline domain shows why the split is worth the discipline. Global outline appearance is configured through the shared domain, because it applies to everything. Per-entity attach and detach for editor entities goes through the editor's bridge, because resolving an entity id requires the editor's own registry. Same visual feature, two entry points, split along the line of who owns the identifier.</p>
+<h3>What it costs</h3>
+<p><strong>Every build carries both applications.</strong> A student loading the lab downloads the editor's code and never runs it. Unity's stripping removes what it can prove is unreachable, but both applications <em>are</em> reachable — the mode gate is a runtime decision, so nothing is provably dead. For a download-size-sensitive target this is a real, permanent tax.</p>
+<p>I would take that trade again at two applications sharing five subsystems. I would think much harder at two applications sharing one.</p>
+<p><strong>Mode state is global.</strong> The gate disables a list of objects and components assigned in the inspector. That list is maintained by hand. Add a player-side manager and forget to add it to the disable list, and it keeps ticking underneath the editor. The failure is quiet — some behaviour from the wrong application, running invisibly.</p>
+<p>A better version would invert this: mark the roots and derive the list. We have not done it because the list has changed roughly twice since the merge.</p>
+<p><strong>Two wrappers, two protocols, two sets of documentation.</strong> One binary did not become one thing to learn. The editor's wrapper has its own architecture — a whitelist dispatcher, a local mirror of the scene so the host can query without a round trip, a pure conversions module tested under <code>node --test</code>. That is all separate from the player's wrapper. The merge unified the runtime, not the surface area a new developer has to absorb.</p>
+<h3>What generalises</h3>
+<p>The reusable idea is picking the seam.</p>
+<p>We shared the layer where duplication had already caused a real bug we could name — asset loading, service wiring, the coordinate convention, the build. We left alone the layer where the two applications genuinely differ: how they talk to the browser, how they model interaction, what their frame budgets look like.</p>
+<p>The failure mode I have watched elsewhere is merging in the other direction: unifying the interfaces because they look similar on a whiteboard, while leaving two copies of the loader because that part is "just plumbing". You get an abstraction that fits neither caller and the maintenance problem you started with.</p>
+<p>The test I would use now: merge the layer where a bug fixed once should be fixed everywhere. Keep separate the layer where the two callers would want different answers. Those are usually not the same layer, and the second one is usually the one that looks more shareable.</p>
+        </article>
+        <nav class="article-nav" aria-label="More essays">
+            <a class="prev" href="/blog/state-machine-with-a-border-running-through-it/"><span>← Previous</span><strong>A State Machine With a Border Running Through It</strong></a>
+            <a class="next" href="/blog/your-designer-learned-to-vibe-code-give-him-a-playground/"><span>Next →</span><strong>Your Designer Learned to Vibe-Code? Give Him a Playground</strong></a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

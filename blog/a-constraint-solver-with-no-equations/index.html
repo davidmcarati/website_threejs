@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>A Constraint Solver With No Equations — David Mkrtchian</title>
+    <meta name="description" content="How a scene written as intent becomes exact metres and degrees — sixteen pure functions, one priority ladder, and no simultaneous system anywhere">
+    <link rel="canonical" href="https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/">
+    <meta property="og:title" content="A Constraint Solver With No Equations">
+    <meta property="og:description" content="How a scene written as intent becomes exact metres and degrees — sixteen pure functions, one priority ladder, and no simultaneous system anywhere">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta property="article:published_time" content="2026-08-13">
+    <meta property="article:author" content="David Mkrtchian">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="A Constraint Solver With No Equations">
+    <meta name="twitter:description" content="How a scene written as intent becomes exact metres and degrees — sixteen pure functions, one priority ladder, and no simultaneous system anywhere">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "A Constraint Solver With No Equations",
+    "description": "How a scene written as intent becomes exact metres and degrees — sixteen pure functions, one priority ladder, and no simultaneous system anywhere",
+    "url": "https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/",
+    "datePublished": "2026-08-13",
+    "dateModified": "2026-08-13",
+    "wordCount": 3135,
+    "keywords": "javascript, architecture, geometry, computational-geometry, compilers",
+    "author": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "publisher": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "mainEntityOfPage": "https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/",
+    "isPartOf": {
+        "@type": "Blog",
+        "name": "David Mkrtchian — Writing",
+        "url": "https://www.davidmcarati.info/blog/"
+    }
+}
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#playground">Playground</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="article-wrap">
+        <a class="article-back" href="/blog/">← All essays</a>
+        <header class="article-header">
+            <h1 class="article-title">A Constraint Solver With No Equations</h1>
+            <p class="article-subtitle">How a scene written as intent becomes exact metres and degrees — sixteen pure functions, one priority ladder, and no simultaneous system anywhere</p>
+            <div class="article-meta">
+                <span><time datetime="2026-08-13">August 13, 2026</time></span>
+                <span class="gold">·</span>
+                <span>14 min read</span>
+                <span class="gold">·</span>
+                <span>javascript</span><span class="gold">·</span><span>architecture</span><span class="gold">·</span><span>geometry</span><span class="gold">·</span><span>computational-geometry</span><span class="gold">·</span><span>compilers</span>
+            </div>
+        </header>
+        <article class="prose">
+<p>Someone authoring a virtual lab experiment does not want to type coordinates. They want to say what the scene <em>is</em>:</p>
+<blockquote>The compass sits five centimetres east of the bar magnet, resting on the desk, turned to face it.</blockquote>
+<p>Something has to turn that into <code>position: [0.083, 0.0, 0.0]</code> and <code>rotation_euler_deg: [0, 0, 180]</code> — numbers nobody typed, that must be right the first time, and must be identical every time the document is processed.</p>
+<p>That something is the piece of this project I am proudest of. Not because it is large — the whole constraint layer is about seventeen hundred lines — but because of what it does not contain.</p>
+<p>It contains no equations. Nothing is ever solved.</p>
+<h3>What people expect a constraint solver to be</h3>
+<p>Say "constraint solver" and most engineers picture the same thing. You collect the constraints into a system, you express them as residuals, and you hand the whole thing to something iterative — least squares, gradient descent, a physics relaxation loop. It runs until the error is small enough, and out comes a configuration that approximately satisfies everything at once.</p>
+<p>That is the right architecture for CAD sketch solvers and inverse kinematics, and it was the wrong architecture here, for four reasons I only fully understood after choosing differently.</p>
+<p>It can fail. Iterative solvers do not converge on over-constrained systems, and an author who writes two contradictory conditions deserves better than a spinner and a timeout.</p>
+<p>It is approximate. "Close enough" is fine for a robot arm and not fine for a document that gets stored, re-processed, and compared against its previous output.</p>
+<p>It is opaque. When a numerical solver produces a wrong answer, you cannot ask it why. There is no step at which the mistake was made; there is only a minimum in the wrong place.</p>
+<p>And it is stochastic in the small. Floating-point iteration order, initial guesses, convergence thresholds. Two runs can differ in the last decimal, and I needed byte-identical output.</p>
+<h3>What it actually is</h3>
+<p>Sixteen pure functions.</p>
+<p>Each one takes the pose accumulated so far and returns a modified pose. They are sorted by a priority number and applied in order, each seeing the output of the last. There is no system, no residual, no iteration, and no possibility of non-termination.</p>
+<pre><code class="language-js">const acc = initialAccumulator(sceneState, objId);
+const sorted = sortByPriority(constraints);
+
+for (const c of sorted) {
+    const handler = registry.get(c.type);
+    applyConstraint(handler, c, objId, sceneState, acc, context);
+}</code></pre>
+<p>That is the entire engine. Everything interesting is in the ordering and in what each function knows.</p>
+<h3>The priority ladder is the whole idea</h3>
+<p>Every constraint type declares a priority. Here they are, in the order they run:</p>
+<table><thead><tr><th>Priority</th><th>Constraint</th><th>What it does</th></tr></thead><tbody><tr><td>−1</td><td><code>axis_along</code></td><td>Turn the object so its long axis points somewhere</td></tr><tr><td>0</td><td><code>match</code></td><td>Snap one of its anchors onto another object's anchor</td></tr><tr><td>0.5</td><td><code>orient</code></td><td>Set an absolute orientation</td></tr><tr><td>1</td><td><code>on_surface</code></td><td>Find what it rests on and get the height right</td></tr><tr><td>2</td><td><code>polar</code>, <code>distance</code>, <code>desk_distance</code>, <code>vertical_distance</code>, <code>angular_distance</code>, <code>view_offset</code></td><td>Place it in the plane</td></tr><tr><td>3</td><td><code>facing</code>, <code>vertical_facing</code></td><td>Turn it to face something</td></tr><tr><td>4</td><td><code>desk_facing</code>, <code>fixed</code></td><td>Pin it</td></tr><tr><td>5</td><td><code>property</code></td><td>Set its state — switch on, valve open</td></tr><tr><td>6</td><td><code>in_frame</code></td><td>Make sure the camera can actually see it</td></tr></tbody></table>
+<p>Read that column top to bottom and it is a person's hands.</p>
+<p>You pick the object up and turn it the right way round. If it clips onto something, you clip it. You set it down on the surface. You slide it to the right distance. You rotate it to face what it should face. You flip its switch. You step back and check you can see it.</p>
+<p>That is not a coincidence and it is not decoration. The reason the ladder works — the reason sequential application produces correct results where you would expect a simultaneous system to be necessary — is that <em>placement is genuinely sequential in the author's head too</em>. Nobody holds six spatial conditions in mind at once and looks for a configuration satisfying all of them. They perform an ordered series of physical actions. The solver performs the same series.</p>
+<p>The priority numbers are not a scheduling detail. They are a claim about how humans place objects, encoded as integers.</p>
+<h3>The trick that makes composition work</h3>
+<p>There is a subtlety that took me an embarrassingly long time to find, and it is six lines long.</p>
+<p>Constraints frequently need to resolve an <em>anchor</em> — a named point on an object. The spout of a kettle. The top face of a ring stand. The north pole of a magnet. Anchor resolution reads the object's current pose from the scene state and transforms the local anchor point into world space.</p>
+<p>Now consider two constraints on the same object. The first moves it. The second needs one of its anchors. If anchor resolution reads the scene state, it computes the anchor at the object's <em>start-of-step</em> pose — before the first constraint ran. The second constraint then places the object relative to a point that no longer exists.</p>
+<p>The fix is to lie to the scene state, briefly:</p>
+<pre><code class="language-js">let savedPos, savedRot;
+if (state) {
+    savedPos = state.position;  savedRot = state.rotation;
+    state.position = acc.position;  state.rotation = acc.rotation;
+}
+
+applyConstraint(handler, c, objId, sceneState, registry, acc, context);
+
+if (state) {
+    state.position = savedPos;  state.rotation = savedRot;
+}</code></pre>
+<p>Before each constraint, the object's entry in the scene is patched with the in-progress accumulator. After, it is restored. Every constraint therefore sees the object <em>where it is right now, mid-solve</em>, without any of them having to know that a solve is in progress.</p>
+<p>The accumulator is also exposed on the shared context, so a constraint can read what earlier ones decided. The snap constraint uses this: it prefers the accumulated rotation over the start-of-step rotation, so an orientation applied before it correctly rotates the anchor before the snap is computed. Orient the bracket, <em>then</em> snap it on.</p>
+<p>Six lines of save-patch-restore is what turns sixteen independent functions into something that composes.</p>
+<h3>The decision I would defend in any room</h3>
+<p>Here is the one that makes the language feel like it understands you.</p>
+<p>When an author writes a radius of five centimetres, they do not mean five centimetres between two invisible origin points. They mean five centimetres of <em>visible air</em> between two objects. That is what "put the beaker 5 cm from the burner" means to every human who has ever said it.</p>
+<p>So that is what it means to the solver:</p>
+<pre><code class="language-js">// `radius` is a nearest-surface gap, not a centre-to-centre distance.
+const centerExtent = isBareRef(constraint.around)
+    ? xyHalfExtent(centerObjId, dirX, dirY, sceneState, registry)
+    : 0;
+const placedExtent = xyHalfExtent(objId, dirX, dirY, sceneState, registry);
+
+const totalDist = Math.max(radius, MIN_SURFACE_GAP) + centerExtent + placedExtent;</code></pre>
+<p>The authored gap, plus how far each object sticks out along the direction between them.</p>
+<p>That second part has to work for objects at arbitrary rotations, which is where it gets pleasing. The half-extent is a support function over an oriented bounding box:</p>
+<pre><code class="language-js">const q = eulerToQuaternion(state.rotation);
+const ax = q.rotateVector(new Vec3(hx, 0, 0));
+const ay = q.rotateVector(new Vec3(0, hy, 0));
+const az = q.rotateVector(new Vec3(0, 0, hz));
+
+return Math.abs(ax.x * dirX + ax.y * dirY) +
+       Math.abs(ay.x * dirX + ay.y * dirY) +
+       Math.abs(az.x * dirX + az.y * dirY);</code></pre>
+<p>Rotate the three half-axes, project each onto the direction, sum the absolute values. That is exactly how far the box extends along that ray, for any rotation, exactly, in closed form. It is the same projection separating-axis collision tests use, borrowed for a friendlier purpose.</p>
+<p>The consequence is that an author never thinks about object dimensions. They say five centimetres and get five centimetres of gap, whether the neighbour is a thermometer or a beaker, upright or tilted. Swap the object for a larger one and the scene stays correct, because the gap was the intent and the gap is what was stored.</p>
+<p>Every constraint that talks about distance works this way. There is a floor of five millimetres so that a zero or sub-millimetre radius cannot resolve into interpenetrating surfaces.</p>
+<h3>The dot that changes the meaning</h3>
+<p>A detail I like more than its size warrants.</p>
+<p>References come in two shapes. A bare one names an object: <code>burner</code>. A dotted one names a point on it: <code>burner.top</code>.</p>
+<p>The solver treats them differently <em>on purpose</em>. A bare reference means the object, so the object's extent participates in the gap arithmetic. A dotted reference is an exact point, so it contributes nothing.</p>
+<p>Place something five centimetres from <code>burner</code> and you get five centimetres from the burner's <em>surface</em>. Place it five centimetres from <code>burner.top</code> and you get five centimetres from that specific point.</p>
+<p>One character of syntax selects between "keep clear of this thing" and "measure from this spot". Both are things authors want to say, they mean different things, and neither needs a flag or a mode. That is language design happening inside a geometry engine, and it is the sort of decision that makes a format feel considerate rather than merely capable.</p>
+<h3>The constraint that is a trap, documented as one</h3>
+<p>Not everything here is clean, and the one sharp edge is worth showing because of how it is handled.</p>
+<p>One constraint places things in the <em>viewer's</em> frame — left, right, near, far. It resolves through the active camera's basis vectors:</p>
+<pre><code class="language-js">const forward = q.rotateVector(new Vec3(0, 1, 0)).normalized();
+const right = forward.cross(new Vec3(0, 0, 1)).normalized();</code></pre>
+<p>Which means the resulting world position depends on where the camera is. Move the camera and the placement rotates with it. Author "to the left of the burner" from a front view, switch to a side view, and "left" is now somewhere else entirely.</p>
+<p>That is a feature when the intent is compositional — <em>keep this out of the way of that, from wherever we are looking</em> — and a trap when the geometry has to hold regardless. Two objects that must be coaxial cannot be placed this way.</p>
+<p>Two things make it safe. The contract says so explicitly, in the guidance authors and language models read: use the viewer-relative constraint for composition that should track the camera; use the polar one, or explicit coordinates, when the geometry must hold regardless of camera.</p>
+<p>And the solver freezes the camera pose it used onto the step's output. Re-processing the same document later, with a different camera, still reproduces the original placement, because the pose that produced it travelled with the result.</p>
+<p>A camera-dependent constraint that records which camera it depended on is a very different thing from one that quietly re-resolves. The first is a documented tool. The second is a bug that appears months later.</p>
+<h3>Collision resolution is repair, not placement</h3>
+<p>After the constraints have had their say, two passes tidy up. One resolves overlapping bounding boxes. One enforces that everything sits above the surface it rests on.</p>
+<p>The obvious design for the first is to compute the free region — the space nothing else occupies — and put the object somewhere inside it. That is the textbook approach and it is the wrong one here, for a reason that took me a while to articulate.</p>
+<p><strong>The constraints already decided where the object should be.</strong> Collision resolution is not being asked to find a position; it is being asked to correct one. "Anywhere valid" is a far weaker requirement than "as close as possible to what the author asked for, subject to not interpenetrating". An object placed five centimetres east of the magnet that ends up somewhere else entirely, because that is where the free space happened to be, has satisfied geometry and discarded intent.</p>
+<p>So the pass moves the object minimally, along an axis that means something, and it only ever moves the object the step actually moved. Bystanders are never shoved — if something must sit elsewhere, its authored start position is the place to change it.</p>
+<h4>Most overlaps are legal</h4>
+<p>The deeper reason a free-region formulation does not fit is that in this domain, overlap is frequently the point.</p>
+<p>A pH strip dipped into a beaker overlaps the beaker. A probe inserted into a holder overlaps the holder. A spacer resting on a platform shares a contact face. A thermometer in a cup is <em>supposed</em> to be inside the cup. A free-space computation would exclude precisely the positions the author asked for.</p>
+<p>So the pass carries a semantic model of when overlap is intentional:</p>
+<ul><li>Objects named together in the same step's <code>match</code>, close-distance or <code>on_surface</code> constraints are exempt from each other. Those constraints exist in order to co-locate them.</li><li>Contact is not penetration. Two boxes whose smallest overlap is under a tenth of a millimetre are touching, and touching is left alone — which is what lets a spacer sit flush on a platform instead of being kicked sideways.</li><li>Containers declare their cavities. When at least 80% of an object's horizontal footprint lies inside a container's declared interior volume, it is <em>in</em> the container, not colliding with it. The threshold earns its keep in both directions: a probe leaning against the rim stays exempt, while a cup parked beside a bucket with one corner overhanging the mouth does not.</li></ul>
+<p>None of that is expressible as a region. It is a set of judgements about what the author meant.</p>
+<h4>Some poses cannot be repaired at all</h4>
+<p>The strongest case against free placement is the snap constraint.</p>
+<p>When an object's pose is determined by snapping its anchor onto another object's anchor, there is no acceptable alternative position. Displacement of any size breaks the coincidence — a thermometer whose focus anchor was aimed into a dish now reads ten centimetres beside it. Geometrically valid, semantically destroyed.</p>
+<p>So a pose pinned by a snap is not nudged at all. The pass keeps it verbatim and logs the residual overlap instead:</p>
+<blockquote>Kept 'probe' on its anchor match despite overlap with 'beaker' — nudge would break the match</blockquote>
+<p>A loud, correct scene beats a quiet, wrong one. A free-region picker would have relocated it and said nothing.</p>
+<h4>The escape direction comes from the constraint</h4>
+<p>When a nudge <em>is</em> warranted, the direction is not derived from geometry alone.</p>
+<p>For a distance constraint between two objects, the natural escape is along the line between them — the constraint's own axis. Without that hint the separator picks whichever bounding-box axis has the smallest overlap, and for two ring stands of equal width the X and Y overlaps are identical, so the tie-break sends one diagonally up the desk. Correct by the geometry, obviously wrong to look at.</p>
+<p>So the pass reads the step's own constraints, builds a map of partner to escape axis, and separates along it.</p>
+<h4>And when minimal repair fails, it does search</h4>
+<p>The nudge loop is bounded and it watches itself. If the object returns to within a millimetre of a position it has already visited, it is oscillating between two obstacles, and the pass escalates: pick the axis with the most room, generate candidate positions a full object-width out on either side, and test each candidate for clearance against everything else in the scene.</p>
+<p>That is the free-region idea, applied exactly where it earns its cost — after the cheap, intent-preserving method has demonstrably failed. Doing it first would pay for a search on every placement in order to handle the small fraction that need one.</p>
+<h4>Why the pipeline runs the pair twice</h4>
+<p>That leaves the shape of the pipeline: collision, surface, collision, surface.</p>
+<p>The two passes repair on different axes and interfere with each other. Collision resolution moves objects laterally, in X and Y, leaving height alone. The surface pass corrects height. Slide an object sideways and it may no longer be over the surface it was resting on, so its correct height changes. Change its height and its three-dimensional overlap changes, so a new collision can appear.</p>
+<p>Each pass is required to be idempotent: running it on a settled scene must change nothing. That is the property that makes the pipeline correct rather than merely repeated — a settled scene is a fixed point, and two rounds reach it for every scene we have.</p>
+<p>Looping until nothing changes would add an iteration cap, a non-convergence path, and a decision about what to do when it is hit. Both of the inner loops already carry exactly that machinery, because they genuinely need it — twenty-five iterations for a step, up to two hundred sweeps for a scene's initial layout, with oscillation detection in between. The outer pipeline does not need it, because with idempotent passes and a coupling that only runs one way at a time, the settling depth is a small fixed number rather than an open question.</p>
+<h3>Why determinism was the requirement</h3>
+<p>Everything above serves one property: the same document always produces the same numbers.</p>
+<p>That matters because these documents live a long life. They are stored, re-processed when the format version moves, diffed when someone edits them, reviewed by people comparing before and after, and covered by regression tests that assert on exact output.</p>
+<p>A solver that lands within a millimetre would break every one of those. Not visibly — the scene would look fine — but the diff would be noise, the test suite would need tolerances, and "did my edit change anything else" would stop having an answer.</p>
+<p>Sequential application of pure functions gives determinism for free. There is no iteration to vary, no initial guess, no threshold. The output is a function of the input in the ordinary mathematical sense.</p>
+<h3>What it gives up</h3>
+<p>It cannot satisfy genuinely simultaneous constraints, and it does not pretend to.</p>
+<p>Two constraints that fight do not negotiate and do not error. The one with the higher priority number runs later and wins. Write a distance and a snap that disagree and you get the snap, silently.</p>
+<p>For a general-purpose geometry kernel that would be disqualifying. Here it is correct, because of the thing the priority ladder is built on: authors do not write systems of simultaneous conditions. They write recipes. Put this here. Then that there. Then turn it around. The last instruction is <em>meant</em> to win — that is what "then" means.</p>
+<p>The whole design rests on that observation, and if it were wrong the architecture would be wrong with it. Sixteen pure functions, one ordering, no equations, and a bet that placement is a sequence rather than a system.</p>
+<p>Three years of authored scenes have not disproved the bet.</p>
+        </article>
+        <nav class="article-nav" aria-label="More essays">
+            <a class="prev" href="/blog/eighty-lines-instead-of-a-container/"><span>← Previous</span><strong>Eighty Lines Instead of a Container</strong></a>
+            <a class="next" href="/blog/undo-when-you-cannot-re-simulate/"><span>Next →</span><strong>Undo When You Cannot Re-Simulate</strong></a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Ordering Is the API — David Mkrtchian</title>
+    <meta name="description" content="Five load-bearing constraints in one wiring file, three different mechanisms, and not one of them expressible in a type system">
+    <link rel="canonical" href="https://www.davidmcarati.info/blog/ordering-is-the-api/">
+    <meta property="og:title" content="Ordering Is the API">
+    <meta property="og:description" content="Five load-bearing constraints in one wiring file, three different mechanisms, and not one of them expressible in a type system">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.davidmcarati.info/blog/ordering-is-the-api/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta property="article:published_time" content="2026-08-13">
+    <meta property="article:author" content="David Mkrtchian">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ordering Is the API">
+    <meta name="twitter:description" content="Five load-bearing constraints in one wiring file, three different mechanisms, and not one of them expressible in a type system">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Ordering Is the API",
+    "description": "Five load-bearing constraints in one wiring file, three different mechanisms, and not one of them expressible in a type system",
+    "url": "https://www.davidmcarati.info/blog/ordering-is-the-api/",
+    "datePublished": "2026-08-13",
+    "dateModified": "2026-08-13",
+    "wordCount": 1563,
+    "keywords": "javascript, architecture, unity, webgl, frontend",
+    "author": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "publisher": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "mainEntityOfPage": "https://www.davidmcarati.info/blog/ordering-is-the-api/",
+    "isPartOf": {
+        "@type": "Blog",
+        "name": "David Mkrtchian — Writing",
+        "url": "https://www.davidmcarati.info/blog/"
+    }
+}
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#playground">Playground</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="article-wrap">
+        <a class="article-back" href="/blog/">← All essays</a>
+        <header class="article-header">
+            <h1 class="article-title">Ordering Is the API</h1>
+            <p class="article-subtitle">Five load-bearing constraints in one wiring file, three different mechanisms, and not one of them expressible in a type system</p>
+            <div class="article-meta">
+                <span><time datetime="2026-08-13">August 13, 2026</time></span>
+                <span class="gold">·</span>
+                <span>7 min read</span>
+                <span class="gold">·</span>
+                <span>javascript</span><span class="gold">·</span><span>architecture</span><span class="gold">·</span><span>unity</span><span class="gold">·</span><span>webgl</span><span class="gold">·</span><span>frontend</span>
+            </div>
+        </header>
+        <article class="prose">
+<p>There is a file in my project called <code>main.js</code>. It imports about forty things and registers them with an engine. On first read it is the most boring file in the codebase:</p>
+<pre><code class="language-js">engine.use(new CameraHandler(config));
+engine.use(new InteractionHandler(config, engine));
+engine.use(new ActionStepHandler(config));
+// … thirty more</code></pre>
+<p>Then you notice that several of those lines have a paragraph of prose above them, and every paragraph is some variant of the same sentence: <em>this must be registered after that one, and here is what breaks otherwise.</em></p>
+<p>There are five of these. They are enforced by nothing except the order of statements in a file, and they are all genuinely load-bearing. What makes them worth writing about is that they come from three completely different mechanisms and look identical at the call site.</p>
+<h3>Mechanism one: read-after-write, within a frame</h3>
+<p>The engine dispatches <code>onFrame</code> to every registered handler in registration order, once per frame, inside the host application's own update. That means two handlers in the same frame are not concurrent — they are sequential, and one can read what the other just wrote.</p>
+<p>The time control writes the current playback time to a shared global each frame. The trace player reads it to decide which telemetry sample to display. The comment:</p>
+<blockquote>Must register AFTER <code>TimeControlHandler</code> — it reads <code>window.__timelineElapsed</code> written earlier in the same frame, the same <code>t</code> the engine consumes via the override buffer, so the HUD and the on-mesh readouts resolve the same sample per frame.</blockquote>
+<p>The consequence of getting it wrong is not a crash. It is a one-frame lag between the number on the heads-up display and the number rendered on the instrument inside the 3D scene. Two readouts of the same quantity, disagreeing by 16 milliseconds, forever. Nobody files that bug. They just quietly stop trusting the numbers.</p>
+<p>A second handler pair has the same shape for the same reason — a fluid-volume producer that must also see the time written this frame, so the volume in the interface and the liquid level in the scene stay locked together.</p>
+<p>This is a genuine data dependency. In a system with a real dataflow graph it would be an edge. Here it is a line number.</p>
+<h3>Mechanism two: last write wins</h3>
+<p>The handlers write object poses into a shared buffer that the 3D runtime reads at the end of the frame. Two handlers can write the same object. The runtime sees whichever wrote last.</p>
+<p>That is not a bug to be avoided. It is the resolution mechanism, and one feature depends on it entirely.</p>
+<p>The step orchestrator writes each object's authored pose — where the script says it should be. The undo cache writes each object's <em>actual</em> pose from the start of the step — where it really was, including things the script never anticipated, like an object knocked onto the floor two steps ago.</p>
+<p>When undoing, the cache must win. It wins because it is registered second:</p>
+<pre><code class="language-js">const orchestrator = new StepOrchestratorHandler(config, engine);
+engine.use(orchestrator);
+
+const stepStateCache = new StepStateCache(…);
+engine.use(stepStateCache);</code></pre>
+<p>Swap those two lines and undo silently stops working for exactly the objects it exists to handle — the ones whose real position diverged from the authored one. Everything else keeps working, because for every other object both handlers write the same value.</p>
+<p>That is the worst possible failure signature: correct in all the cases you would test, wrong only in the case the feature was built for.</p>
+<h3>Mechanism three: listener registration order</h3>
+<p>The third mechanism is not the engine's at all. It is the DOM's.</p>
+<p>Several components are not engine handlers. They are plain objects that listen for a custom event announcing that the step changed. <code>addEventListener</code> fires listeners in the order they were attached, so <em>construction</em> order decides who reacts first.</p>
+<p>Two constraints live here, and they point in opposite directions.</p>
+<p>A display-noise controller must be constructed <strong>before</strong> the widget binder:</p>
+<blockquote>Both listen to <code>orchestrator-step-changed</code>, and the binder replays its cached readings on that event, so at an authored config boundary the new config must be armed before the replay renders.</blockquote>
+<p>The binder redraws instruments from cached values when the step changes. If the noise configuration for the new step has not been installed yet, that redraw paints the old step's configuration for one cycle. Arm first, then replay.</p>
+<p>And a toggle handler must be constructed <strong>after</strong> the same binder:</p>
+<blockquote>On a step change the binder must release the shared side dock before the toggle can mount into it; the reverse order would let the binder wipe the toggle's fresh mount.</blockquote>
+<p>Both want the same piece of screen. The binder's step-change reaction includes a reset that clears that dock. If the toggle mounts first, the binder's reset erases it. The toggle has to go second so it mounts into a dock that has already been vacated.</p>
+<p>Same event, same file, opposite ordering requirements, for reasons that have nothing to do with each other. One is about state being armed; the other is about a resource being released.</p>
+<h3>What they have in common</h3>
+<p>Three mechanisms — a same-frame data dependency, a last-write-wins buffer, and listener registration order — and at the call site every one of them looks like this:</p>
+<pre><code class="language-js">engine.use(new SomeHandler(config));</code></pre>
+<p>There is no type that expresses "must run after". No annotation, no priority field, no declared dependency. The constraint lives entirely in the position of a statement, and the reason lives entirely in a comment above it.</p>
+<p>That is what I mean by ordering being the API. The public interface of this wiring file is not the set of handlers it registers. It is the sequence.</p>
+<h3>Why I have not fixed it</h3>
+<p>I have thought about this more than the code suggests. Three options, and I rejected all of them.</p>
+<p><strong>Explicit priority numbers.</strong> Give each handler a <code>priority</code> and sort. This looks like a solution and is mostly a worse one: you replace a readable sequence with a set of magic integers, and the moment you need to insert something between 10 and 20 you start renumbering or inventing 15. Priorities also express the <em>what</em> while discarding the <em>why</em>. The current file at least has the why sitting right there.</p>
+<p><strong>A declared dependency graph.</strong> Have handlers name what they must follow and topologically sort. This is the technically correct answer and I would build it if the count were larger. At five constraints across forty registrations, the machinery — declarations, cycle detection, an error path, a way to debug the resolved order — is more code and more concepts than the problem. It would also lie slightly: two of my constraints are not really "A depends on B", they are "A and B contend for a resource and B must lose".</p>
+<p><strong>Named phases.</strong> Group handlers into buckets (input, simulation, presentation) that run in a fixed order. Genuinely appealing, and it would capture maybe three of the five. The other two are intra-bucket. So I would still need ordering within a phase, and I would have added a taxonomy on top of the thing I still have to get right.</p>
+<p>Each alternative buys enforcement and costs legibility. At this size, legibility is winning.</p>
+<h3>What I do instead</h3>
+<p>The rule I actually follow is: <strong>an ordering constraint without a comment is a bug, even when the code is correct.</strong></p>
+<p>Every one of the five carries a paragraph explaining the mechanism and the observable failure. Not "must be after X" — that is just restating the line number. What breaks, and what it looks like when it breaks. "The HUD and the on-mesh readout disagree by one frame." "The binder wipes the toggle's fresh mount."</p>
+<p>That is the difference between a comment and documentation. A future reader tidying this file will not be stopped by <code>// must be after TimeControlHandler</code>; that reads like a leftover note. They will be stopped by a sentence describing a bug they do not want to cause.</p>
+<p>It is also why I am fine with the constraint being invisible to tooling. The failure mode of an unenforced convention is that someone violates it without noticing. The mitigation is making it hard not to notice — and a paragraph is harder to miss than a decorator.</p>
+<h3>The honest risk</h3>
+<p>This works because the file has one author and forty lines of registration. It does not scale, and I know roughly where it stops.</p>
+<p>It stops when someone who has not read those comments reorders the file for aesthetic reasons and ships it, because four of the five constraints fail silently and the fifth fails only in the case nobody tests. There is no compile error waiting for them and no test that catches it — my test suite covers pure logic classes, and this is wiring.</p>
+<p>If a second front-end developer joins, the declared-dependency-graph option stops being over-engineering and becomes the obvious call. Until then I have a file where the architecture is the sequence, the sequence is documented, and the documentation is written in terms of symptoms rather than rules.</p>
+<p>There is one small thing I would recommend regardless of size, because it costs nothing: when order is load-bearing, say so at the top of the file, not only next to each case. A reader who knows the file is order-sensitive before they start editing behaves completely differently from one who finds out afterwards.</p>
+        </article>
+        <nav class="article-nav" aria-label="More essays">
+            <a class="prev" href="/blog/undo-when-you-cannot-re-simulate/"><span>← Previous</span><strong>Undo When You Cannot Re-Simulate</strong></a>
+            <a class="next" href="/blog/state-machine-with-a-border-running-through-it/"><span>Next →</span><strong>A State Machine With a Border Running Through It</strong></a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

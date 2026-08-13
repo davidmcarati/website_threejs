@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Two Float Arrays and a Function Call — David Mkrtchian</title>
+    <meta name="description" content="How I replaced string-based interop with shared memory between a Unity WebAssembly build and the JavaScript driving it">
+    <link rel="canonical" href="https://www.davidmcarati.info/blog/two-float-arrays-and-a-function-call/">
+    <meta property="og:title" content="Two Float Arrays and a Function Call">
+    <meta property="og:description" content="How I replaced string-based interop with shared memory between a Unity WebAssembly build and the JavaScript driving it">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.davidmcarati.info/blog/two-float-arrays-and-a-function-call/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta property="article:published_time" content="2026-08-13">
+    <meta property="article:author" content="David Mkrtchian">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Two Float Arrays and a Function Call">
+    <meta name="twitter:description" content="How I replaced string-based interop with shared memory between a Unity WebAssembly build and the JavaScript driving it">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Two Float Arrays and a Function Call",
+    "description": "How I replaced string-based interop with shared memory between a Unity WebAssembly build and the JavaScript driving it",
+    "url": "https://www.davidmcarati.info/blog/two-float-arrays-and-a-function-call/",
+    "datePublished": "2026-08-13",
+    "dateModified": "2026-08-13",
+    "wordCount": 2996,
+    "keywords": "webassembly, unity, javascript, webgl, performance",
+    "author": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "publisher": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "mainEntityOfPage": "https://www.davidmcarati.info/blog/two-float-arrays-and-a-function-call/",
+    "isPartOf": {
+        "@type": "Blog",
+        "name": "David Mkrtchian — Writing",
+        "url": "https://www.davidmcarati.info/blog/"
+    }
+}
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#playground">Playground</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="article-wrap">
+        <a class="article-back" href="/blog/">← All essays</a>
+        <header class="article-header">
+            <h1 class="article-title">Two Float Arrays and a Function Call</h1>
+            <p class="article-subtitle">How I replaced string-based interop with shared memory between a Unity WebAssembly build and the JavaScript driving it</p>
+            <div class="article-meta">
+                <span><time datetime="2026-08-13">August 13, 2026</time></span>
+                <span class="gold">·</span>
+                <span>14 min read</span>
+                <span class="gold">·</span>
+                <span>webassembly</span><span class="gold">·</span><span>unity</span><span class="gold">·</span><span>javascript</span><span class="gold">·</span><span>webgl</span><span class="gold">·</span><span>performance</span>
+            </div>
+        </header>
+        <article class="prose">
+<p>I spent a long stretch building the layer where a Unity WebGL build meets the JavaScript that drives the interface around it. Unity WebGL means Unity compiled to WebAssembly, which is the fact this entire post turns on. The interesting part was never what I added to that layer. It was what I got to remove.</p>
+<h3>The version everyone builds first</h3>
+<p>Unity documents exactly two ways to talk across the boundary.</p>
+<p>Going in, <code>unityInstance.SendMessage(gameObject, method, arg)</code>. The argument is a string. If you want to send anything structured, you serialize it and the C# side parses it back.</p>
+<p>Coming out, you declare <code>[DllImport("__Internal")]</code> on a C# extern and write a matching <code>.jslib</code> that Emscripten links into the WASM glue. The runtime hands your JavaScript a pointer, you call <code>UTF8ToString</code> on it, and you parse whatever you find.</p>
+<p>I built it that way first, because it is the path of least resistance and because it is what every sample does. It is entirely fine for commands. It falls apart the moment the traffic becomes continuous.</p>
+<p>Do the arithmetic. Forty objects in a scene, each with a position, a rotation, a screen projection and a couple of flags — call it a hundred bytes once you have paid for key names and float formatting. Four kilobytes. Build the object graph in C#, stringify it, marshal it into the heap, <code>UTF8ToString</code> it, parse it back into a different object graph, read six numbers out of it, drop the whole thing on the floor. Sixty times a second. Then do it again in the other direction for anything you want to write back.</p>
+<p>The parse cost is the part people notice. The allocation cost is the part that actually hurts: a few thousand short-lived objects per frame on the JS side, matching garbage on the Mono side, and two collectors that will each come to deal with it at a moment of their own choosing. You get frames that miss their budget for reasons that never appear anywhere in your own code.</p>
+<h3>The realization: Unity's heap is not somewhere else</h3>
+<p>In a WebAssembly build, Unity's entire memory is a single <code>ArrayBuffer</code> sitting in the same JavaScript context as my code. Emscripten exposes it as <code>Module.HEAPF32.buffer</code>. Mono's managed heap lives inside it, which means a <code>float[]</code> allocated in C# is a run of bytes at some offset within that buffer. A <code>Float32Array</code> constructed over the same <code>ArrayBuffer</code> at the same offset is those bytes.</p>
+<blockquote>Not a copy of them. Them.</blockquote>
+<p>So: allocate the array in C#, pass the pointer and the length out through the jslib, wrap it once, and then never speak about the crossing again. C# writes <code>buffer[i] = x</code>. JavaScript reads <code>view[i]</code>. There is no encoding step because there is nothing to encode.</p>
+<p>One wrinkle that shapes the design: <code>Module</code> is only in scope from jslib code, not from a normal <code>&lt;script&gt;</code>. So the typed array has to be constructed inside the jslib and handed out from there, rather than built by the JS layer from a raw pointer. That is why the init call looks like this and not like something more elegant:</p>
+<pre><code class="language-js">JS_InitBuffers: function(scenePtr, sceneLen, overPtr, overLen) {
+    var heap = Module.HEAPF32.buffer;
+    var sb = window.__sceneBridge = window.__sceneBridge || {};
+    sb.scenePtr = scenePtr;  sb.sceneLen = sceneLen;
+    sb.overPtr  = overPtr;   sb.overLen  = overLen;
+    sb.sceneView    = new Float32Array(heap, scenePtr, sceneLen);
+    sb.overrideView = new Float32Array(heap, overPtr,  overLen);
+    if (window.__wrapperLayer) {
+        window.__wrapperLayer._initBuffers(sb.sceneView, sb.overrideView);
+    }
+},</code></pre>
+<p>Note that it stores the pointers as well as the views. That turns out to matter enormously, for reasons I get to further down.</p>
+<p>The whole layer is a few hundred lines, and almost all of them exist to keep this property true under conditions that want to break it.</p>
+<h3>Two buffers, one direction each</h3>
+<p>One buffer would have worked. Two makes ownership unambiguous, and unambiguous ownership is worth more than the handful of bytes it costs. The scene buffer is written by Unity and read by me. The override buffer is written by me and read by Unity. No slot has two authors, so there is nothing to reason about and nothing to lock.</p>
+<p>Both are the same shape: a fixed header, then a strided record per object.</p>
+<p>Scene buffer — Unity writes, I read:</p>
+<table><thead><tr><th>Offset</th><th>Field</th></tr></thead><tbody><tr><td><code>[0]</code> – <code>[1]</code></td><td>delta time, total time</td></tr><tr><td><code>[2]</code> – <code>[4]</code></td><td>step number, changed flag, object count</td></tr><tr><td><code>[5]</code></td><td>stride</td></tr><tr><td><code>[6]</code> – <code>[9]</code></td><td>surface probe result</td></tr><tr><td><code>[10]</code> – <code>[21]</code></td><td>camera pose, field of view, orbit target</td></tr><tr><td><code>+0</code> – <code>+6</code></td><td>position, rotation</td></tr><tr><td><code>+7</code> – <code>+10</code></td><td>screen projection, visible, alive</td></tr><tr><td><code>+11</code> – <code>+18</code></td><td>overlay anchor, local bounds</td></tr><tr><td><code>+19</code> …</td><td>declared type parameters</td></tr></tbody></table>
+<p>Override buffer — I write, Unity reads:</p>
+<table><thead><tr><th>Offset</th><th>Field</th></tr></thead><tbody><tr><td><code>[0]</code> – <code>[1]</code></td><td>step signals</td></tr><tr><td><code>[2]</code> – <code>[5]</code></td><td>surface probe request</td></tr><tr><td><code>[6]</code> – <code>[15]</code></td><td>camera command, target pose, duration</td></tr><tr><td><code>[16]</code> – <code>[17]</code></td><td>playback clock</td></tr><tr><td><code>+0</code> – <code>+6</code></td><td>position, rotation</td></tr><tr><td><code>+7</code></td><td>written-fields bitfield</td></tr><tr><td><code>+8</code> – <code>+14</code></td><td>preview pose</td></tr><tr><td><code>+15</code> – <code>+19</code></td><td>preview visibility, opacity, tint</td></tr></tbody></table>
+<p>Two decisions here I would make again without thinking.</p>
+<p>The stride lives in the header, rewritten every frame. Both sides could have compiled it in as a constant instead — it is the same number, it changes rarely. But the day I added six floats to the object record, I would have had two constants to change, in two languages, and a build where one shipped and the other did not produces silent garbage rather than a crash. Every object reads a slice of its neighbour and everything looks almost right. Publishing the stride costs one float per frame and deletes that entire category of failure.</p>
+<p>The second: slot indices are handed out once and never recycled. When an object is destroyed its slot is marked dead and left alone. That is mildly wasteful in a long session with a lot of churn, and it buys something I use constantly — an index that is stable for the lifetime of the scene is an index I can hold onto without ever asking whether it still means what it meant.</p>
+<h3>Making raw offsets survivable</h3>
+<p>Nobody should be writing <code>view[22 + index * 19 + 7]</code>, including me at two in the morning. So there is a thin object layer on each side, and it is deliberately, almost aggressively thin.</p>
+<p>It holds two maps — instance id to slot index, and id to type name — and everything else is arithmetic done at the point of use. Header fields are prototype getters:</p>
+<pre><code class="language-js">Object.defineProperties(SceneContext.prototype, {
+    deltaTime: { get() { return this._view[0]; } },
+    stride:    { get() { return this._view[5]; } },
+});</code></pre>
+<p><code>scene.deltaTime</code> is one indexed load from a typed array. It reads like a property access because that is all it is. There is no caching layer, no dirty tracking, no change notification — reading the buffer is already about as cheap as reading a field, so any machinery built to avoid reading it would be strictly slower than reading it.</p>
+<p>The C# side gets the mirror image: a writer that takes an id and a <code>Vector3</code> and resolves the offset internally, so no gameplay code ever sees an index either.</p>
+<p>The ergonomics were the whole point, not a nicety. If the layer had been unpleasant to use, I would have caught myself bundling things into an object and shipping them across "just this once", and the property I had worked for would have leaked away one convenience at a time.</p>
+<h3>What still gets to be a string</h3>
+<p>Not everything belongs in the buffers, and the rule for deciding is frequency, never type.</p>
+<p>A step change happens when the scene advances — a few times a minute. It carries a description, a phase name, and a variable set of target poses that may name two objects or nine. That is a poor fit for a fixed-size float record and a perfectly good fit for a JSON string over the jslib. Same for objects spawning and despawning, and for one-shot notifications about async work starting and finishing.</p>
+<p>So there is a second channel, and it is the original string-based one. C# calls its <code>DllImport</code> externs, the jslib converts and parses, and the result lands on a single global object as cached state. My frame code never subscribes to any of it. It reads whatever the current state happens to be.</p>
+<p>Each hook stays trivial on purpose — it is the one piece of code that lives in two worlds at once, so it gets to do exactly one thing:</p>
+<pre><code class="language-js">JS_OnStepChange: function(jsonPtr) {
+    window.__wrapperLayer._onStepChange(JSON.parse(UTF8ToString(jsonPtr)));
+},</code></pre>
+<p>The discipline is one sentence: if it happens every frame it is a float in a buffer; if it happens on a change it may be a string. I have never had to argue that rule with anyone, including myself. It answers on its own.</p>
+<h3>Hot numbers get their own slots</h3>
+<p>The hard case is the value that changes every frame but is not part of the base record. A needle angle. A fill level. A temperature reading that only one kind of object has.</p>
+<p>Pushing those as <code>JS_OnPropertyChange</code> messages is exactly the pattern I had just spent weeks removing: a JSON payload every frame carrying a single float. So instead, types declare what they need before the buffers are allocated:</p>
+<pre><code class="language-csharp">bridge.DeclareType("compass_75mm", new[] { "needle_angle" });
+bridge.DeclareType("beaker_250ml", new[] { "fill_level", "temperature" });
+bridge.InitBuffers(capacity);</code></pre>
+<p>The layer builds a name-to-offset map, and the record stride becomes the base fields plus the largest declaration across all types. The map goes to JavaScript once, at initialization. From then on it is:</p>
+<pre><code class="language-js">const angle = scene.getParam("compass1", "needle_angle");</code></pre>
+<p>Two dictionary lookups and an indexed read. Types that declare nothing pay nothing except the shared stride, which is the honest cost of a single flat layout and cheaper than the alternative of per-type buffers and the routing logic they would need.</p>
+<h3>The heap moves under you</h3>
+<p>Here is the thing about holding a view into someone else's memory: it is valid right up until they reallocate.</p>
+<p>That happens two ways, and only one of them is mine.</p>
+<p>The obvious one is capacity. Object count outgrows the arrays, C# allocates larger ones and copies. New pointers, new lengths. It calls out through <code>JS_OnBufferResized</code> with both, the views are rebuilt in place, and everything above that line carries on without noticing — which is precisely why nothing above that line is allowed to keep a reference to the raw <code>Float32Array</code>. That rule is the entire reason the object layer exists at all.</p>
+<p>The subtle one is not mine. When the WebAssembly heap grows, the old <code>ArrayBuffer</code> is detached, and every typed array over it becomes dead. It does not throw. A detached view simply has zero length, and reads return <code>undefined</code>. If Mono triggers <code>Memory.grow()</code> on its own — a mid-frame allocation somewhere in code I do not own — my perfectly correct layer starts reading nothing at all, and the symptom is objects quietly freezing in place with a completely clean console.</p>
+<p>The fix is three lines at the top of the per-frame entry point:</p>
+<pre><code class="language-js">JS_OnFrame: function() {
+    var heap = Module.HEAPF32.buffer;
+    var sb = window.__sceneBridge;
+    if (sb &amp;&amp; sb.sceneView.buffer !== heap) {
+        sb.sceneView    = new Float32Array(heap, sb.scenePtr, sb.sceneLen);
+        sb.overrideView = new Float32Array(heap, sb.overPtr,  sb.overLen);
+        window.__wrapperLayer._onBufferResized(sb.sceneView, sb.overrideView);
+    }
+    window.__wrapperLayer._onFrame();
+},</code></pre>
+<p>An identity comparison on the buffer, once a frame, and an entire class of bug stops existing. This is what those stored pointers from the init call were for.</p>
+<p>I did not design that in. I found it, the slow way.</p>
+<h3>The flag that had to become two bits</h3>
+<p>My favourite bug from the whole exercise, and another one I found rather than designed.</p>
+<p>Each override record had a single flag meaning "this slot is written". Set it, and Unity applied both the position and the rotation from the record. Reasonable — until JS code wrote a position without a rotation, and the untouched rotation fields formed the quaternion <code>(0, 0, 0, 0)</code>. Not a rotation. Not even a degenerate one. Assigning it to <code>transform.rotation</code> collapsed the object and it disappeared from the scene.</p>
+<p>What made it genuinely nasty to chase is that nothing looked broken from the outside. The GameObject was still there, still registered, still reporting a sensible position every frame. It just had no volume.</p>
+<p>The flag became a two-bit field: bit zero means a position was written this frame, bit one means a rotation was.</p>
+<pre><code class="language-js">FrameOutput.prototype.setPosition = function(id, pos) {
+    var b = OVERRIDE_HEADER + this._map[id] * this._stride;
+    this._view[b] = pos.x;  this._view[b+1] = pos.y;  this._view[b+2] = pos.z;
+    this._view[b + 7] = (this._view[b + 7] | 0) | 1;
+};</code></pre>
+<p>C# reads the bits independently and keeps whatever the transform already had for the side that was not written. Half a line on each side of the boundary. It turned "write one, leave the other" from a convention people have to remember into a property of the format — which is the only kind of correctness that survives a codebase continuing to grow.</p>
+<h3>The slow path is allowed to stay slow</h3>
+<p>Not every direction needed optimizing, and it is worth being clear about that rather than implying I removed serialization everywhere.</p>
+<p>When JavaScript tells Unity to do something discrete — load this scene, apply that highlight, begin this phase — it still goes over <code>SendMessage</code> with a JSON string. That is a handful of messages per step. The overhead is real and completely irrelevant at that frequency, and building a second shared-memory command queue to save it would have been a worse layer for no gain anyone could measure.</p>
+<p>I did make one structural call there. Rather than scattering receiver GameObjects across the scene, everything routes through a single one, created at boot with <code>[RuntimeInitializeOnLoadMethod]</code> so its name is stable and JavaScript never has to find it. Feature areas attach to that same GameObject as additional MonoBehaviours, each prefixing its methods by domain — <code>OutlineApply</code>, <code>MarkerCreate</code>, <code>SpawnInstances</code>. Unity's <code>SendMessage</code> dispatches by method name across every component on the object, so the prefixes are the only thing stopping two features colliding on a generic verb. One name for the JS side to know, no registry, no lookup table, no lifecycle to manage.</p>
+<p>The one place I built a real protocol on top of <code>SendMessage</code> is the handshake for work that spans many frames. JavaScript sends a start message with a payload; C# answers over the jslib channel when it has entered the phase and again when it has finished; the JS side hands the caller a promise. Request and response assembled out of two one-way channels. That is the only place asynchrony belongs, because it is the only place where the answer genuinely is not available this frame.</p>
+<h3>Four milliseconds, and what they change</h3>
+<p>The frame budget is the part that changes how you write everything else.</p>
+<p><code>JS_OnFrame</code> is called synchronously from inside Unity's <code>Update()</code>. It is not a callback scheduled for later — it is a subroutine of the frame. Rendering and physics take ten to twelve of the sixteen and a half milliseconds available at sixty frames a second. What is left is mine, and while I am executing, Unity is blocked.</p>
+<p>That constraint is clarifying rather than oppressive. The rules fall out of it instead of being imposed:</p>
+<ul><li>Nothing is allocated in the frame path. Objects that need to exist are created once and reused, because the collector runs on the same thread and I would be paying for it inside my own budget.</li><li>DOM elements are created once and repositioned, never created and destroyed per frame. Layout is the expensive operation, not writing a style property.</li><li>Nothing is serialized, which by that point was less a rule than an observation — there was nothing left to serialize.</li><li>Every animation is driven by the delta time in the header rather than a frame count, so a slow frame stretches motion instead of stalling it.</li></ul>
+<p>None of these are clever. They are what remains once you cannot hide latency behind an event queue. And the buffer work is what made them affordable in the first place: I could spend the whole budget on how the interface behaves, because none of it was going to parsing.</p>
+<h3>What it actually bought</h3>
+<p>Speed, obviously. But the number was never the interesting part, and I would not have kept working on it if that is all it was.</p>
+<p>What I actually got was a boundary that stopped being a design constraint. When crossing costs a serialization round trip, you start shaping features around how often they need to cross. You batch updates that did not want to be batched. You cache state on the near side so you can avoid asking for it. You end up maintaining two half-copies of the truth and a synchronization problem you invented yourself, and every new feature has to negotiate with that problem before it can do anything useful.</p>
+<p>When crossing costs an array index, you stop thinking about it. The scene state is simply readable, sixty times a second, from either side, at the price of a memory read.</p>
+<p>The layer is small. Most of it is the unglamorous half — rebuilding views when the heap moves, publishing the stride so the two sides cannot drift apart, making the write flag honest about what it actually covers. That is the real work. The idea that C# and JavaScript can share an array is a five-minute realization. Making it hold for an hour of uninterrupted use is everything after that.</p>
+        </article>
+        <nav class="article-nav" aria-label="More essays">
+            <a class="prev placeholder" aria-hidden="true"></a>
+            <a class="next" href="/blog/four-attempts-at-water/"><span>Next →</span><strong>Four Attempts at Water</strong></a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

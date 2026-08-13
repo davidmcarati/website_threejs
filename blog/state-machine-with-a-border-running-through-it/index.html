@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>A State Machine With a Border Running Through It — David Mkrtchian</title>
+    <meta name="description" content="Ten phases per step, split across a JavaScript orchestrator and a C# runtime, with three completely different ways of finishing">
+    <link rel="canonical" href="https://www.davidmcarati.info/blog/state-machine-with-a-border-running-through-it/">
+    <meta property="og:title" content="A State Machine With a Border Running Through It">
+    <meta property="og:description" content="Ten phases per step, split across a JavaScript orchestrator and a C# runtime, with three completely different ways of finishing">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.davidmcarati.info/blog/state-machine-with-a-border-running-through-it/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta property="article:published_time" content="2026-08-13">
+    <meta property="article:author" content="David Mkrtchian">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="A State Machine With a Border Running Through It">
+    <meta name="twitter:description" content="Ten phases per step, split across a JavaScript orchestrator and a C# runtime, with three completely different ways of finishing">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "A State Machine With a Border Running Through It",
+    "description": "Ten phases per step, split across a JavaScript orchestrator and a C# runtime, with three completely different ways of finishing",
+    "url": "https://www.davidmcarati.info/blog/state-machine-with-a-border-running-through-it/",
+    "datePublished": "2026-08-13",
+    "dateModified": "2026-08-13",
+    "wordCount": 1810,
+    "keywords": "javascript, unity, architecture, webassembly, state-management",
+    "author": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "publisher": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "mainEntityOfPage": "https://www.davidmcarati.info/blog/state-machine-with-a-border-running-through-it/",
+    "isPartOf": {
+        "@type": "Blog",
+        "name": "David Mkrtchian — Writing",
+        "url": "https://www.davidmcarati.info/blog/"
+    }
+}
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#playground">Playground</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="article-wrap">
+        <a class="article-back" href="/blog/">← All essays</a>
+        <header class="article-header">
+            <h1 class="article-title">A State Machine With a Border Running Through It</h1>
+            <p class="article-subtitle">Ten phases per step, split across a JavaScript orchestrator and a C# runtime, with three completely different ways of finishing</p>
+            <div class="article-meta">
+                <span><time datetime="2026-08-13">August 13, 2026</time></span>
+                <span class="gold">·</span>
+                <span>8 min read</span>
+                <span class="gold">·</span>
+                <span>javascript</span><span class="gold">·</span><span>unity</span><span class="gold">·</span><span>architecture</span><span class="gold">·</span><span>webassembly</span><span class="gold">·</span><span>state-management</span>
+            </div>
+        </header>
+        <article class="prose">
+<p>A step in my virtual lab looks simple from the outside. The scene settles, the camera moves somewhere useful, the student does something, objects animate to where they belong, a physics simulation runs, and the camera goes back.</p>
+<p>Internally that is ten phases, and the sequence runs across a language boundary. The orchestrator is JavaScript. The 3D runtime is C# compiled to WebAssembly. Some phases are decided entirely by one side, some entirely by the other, and the interesting design work was in making all of them look the same to the code that sequences them.</p>
+<h3>Phases are conditional, not fixed</h3>
+<p>The first thing that surprised me is that "ten phases" is a maximum, not a script. Most steps run four or five.</p>
+<p>Each phase is its own module, and they are tiny. Here is one in full:</p>
+<pre><code class="language-js">/**
+ * Camera UI phase: lerp camera to the position prescribed by the step's
+ * camera_ui field. Gives the user a good angle for the upcoming gesture.
+ */
+export const PHASE_NAME = 'camera_ui';
+
+export function shouldRun(entries) {
+    return entries.some(e =&gt; e.cameraUi != null);
+}</code></pre>
+<p>That is the whole file. Nine of them, between eight and thirteen lines each. A phase declares its name and answers one question: given this step's content, do I run at all?</p>
+<p>A step with no interaction skips the gesture phase and auto-advances. A step that never touches the camera skips all three camera phases. A step whose objects have no targets skips the match phase.</p>
+<p>The result is that the phase list is not a pipeline every step marches through. It is a filter applied to the step's own data, which means adding a new authoring field means adding one <code>shouldRun</code> and nothing else changes.</p>
+<h3>Three ways for a phase to finish</h3>
+<p>Here is where the border shows up. The phases share an interface and share almost nothing else.</p>
+<p><strong>Immediate.</strong> The freeze phase is a beat where the step has begun and nothing has moved. Its <code>execute</code> is an empty function with a comment saying so. It exists because other systems need a defined moment to hang off — the undo cache captures the scene during freeze, precisely because it is the one point in a step guaranteed to be quiet.</p>
+<p><strong>JavaScript-driven, per frame.</strong> The trajectory phase animates an object along a Bézier curve. JavaScript owns this completely: it samples the curve each frame and writes the resulting pose into the shared override buffer that the 3D runtime reads at the end of its update. Nobody is asked for permission. The phase finishes when the curve is exhausted.</p>
+<p><strong>Runtime-driven, over an unknown number of frames.</strong> The simulation phase posts the world to a physics backend and plays back the response. JavaScript cannot know how long that takes — it depends on the network, the solver, and the length of the simulated window. It cannot poll a float in a buffer for this, because "done" is not a number, it is an event with a payload.</p>
+<p>That third category is why there is a protocol.</p>
+<h3>The buffer cannot say "wake me when you are done"</h3>
+<p>The per-frame channel between the two sides is a pair of flat float arrays in shared memory. It is superb at continuous state — poses, camera, time — and structurally incapable of expressing completion with a result.</p>
+<p>You could fake it. Reserve a float, have the runtime set it to 1 when finished, poll it every frame. People do this, and it works right up until you need to know <em>which</em> thing finished, or you need a payload attached, or two things can finish in the same frame. Then you are inventing a message queue out of floats, badly.</p>
+<p>So long-running phases use the other channel — the one built out of two one-way string pipes — and JavaScript gets a promise:</p>
+<pre><code class="language-js">start(phaseName, payload) {
+    return new Promise((resolve) =&gt; {
+        this.#pending = { phase: phaseName, resolve };
+        const json = JSON.stringify({ phase: phaseName, ...payload });
+        this.#engine.sendMessage('JsBridge', 'OnPhaseStart', json);
+    });
+}</code></pre>
+<p>Outbound goes over the runtime's own string-message entry point. Inbound arrives through the WebAssembly callback shim as a JSON string, which lands on a handler that matches it against the pending phase and resolves.</p>
+<p>Neither pipe knows anything about requests or responses. The request/response semantics are entirely a JavaScript-side construction: a stored resolver and a name to match against.</p>
+<h3>The protocol has four legs, and each one earns its place</h3>
+<p>JavaScript sends <strong>Start</strong>. The runtime acknowledges with <strong>Started</strong>. When the work is done, the runtime sends <strong>Complete</strong> with a result. JavaScript then sends <strong>End</strong>, and the runtime confirms with <strong>Ended</strong>.</p>
+<p>The obvious question is why Start and Complete are not sufficient. Two reasons, both learned rather than designed.</p>
+<p><strong>Started</strong> is an entry acknowledgement. It confirms the runtime received the message, parsed it, and entered the phase — as distinct from having dropped it, or not having a handler for it. Without it, a phase that never begins and a phase that begins and takes a long time are indistinguishable from the outside. With it, the failure has a shape.</p>
+<p><strong>End / Ended</strong> is the cleanup leg, and it exists because completion and teardown are not the same moment. The runtime finishing a simulation does not mean JavaScript is finished with the results — it still has to apply them, transition the scene, decide what happens next. <code>End</code> says: I have consumed the result, you may release what you were holding. Merging that into <code>Complete</code> means the runtime tears down while JavaScript is still reading.</p>
+<p>The undo flow uses the same split for the same reason, and it is where the split visibly matters: the finish signal is deliberately delayed by two animation frames so that pose writes land before the runtime computes anything derived from them.</p>
+<h3>One pending slot, deliberately</h3>
+<p>The channel holds exactly one pending phase:</p>
+<pre><code class="language-js">#pending = null; // { phase, resolve, reject }</code></pre>
+<p>Not a map, not a queue. A single slot. Starting a second phase while one is in flight overwrites it.</p>
+<p>That looks like a bug and is a constraint. A step is strictly sequential — freeze, then camera, then gesture, then trajectory, then simulation — and there is never a legitimate reason for two phases to be in flight at once. Making the channel physically incapable of tracking two is how that invariant is enforced. If I ever genuinely need concurrent phases, the single slot will fail loudly and immediately rather than interleaving two step sequences.</p>
+<p>There is a matching guard on the inbound side:</p>
+<pre><code class="language-js">if (msg.phase !== phase) return;</code></pre>
+<p>Messages that do not name the pending phase are dropped. This is not paranoia — it is the abort case. When a student interrupts a step mid-simulation, the runtime may still be holding messages for the phase we have walked away from. They arrive after we have moved on, name a phase nobody is waiting for, and get discarded silently. Without that line, a late <code>Complete</code> from an abandoned phase resolves whatever happens to be pending now.</p>
+<h3>Abort resolves; it does not reject</h3>
+<pre><code class="language-js">abort() {
+    if (this.#pending) {
+        this.#pending.resolve({ phase: this.#pending.phase, result: null, aborted: true });
+        this.#pending = null;
+    }
+}</code></pre>
+<p>An interrupted phase is not an error. The student pressing Back during a simulation is a normal thing to do, and modelling it as a rejection means every <code>await</code> needs a <code>try/catch</code> whose only job is to recognise that nothing went wrong.</p>
+<p>Instead the promise resolves with <code>aborted: true</code> and callers branch on it. Exceptions stay reserved for actual failures, and the happy path stays free of defensive scaffolding.</p>
+<p>I would defend this generally: user-initiated cancellation is a normal outcome, not an exception. The moment you model it as one, you teach everybody to write <code>catch</code> blocks that swallow, and eventually a real error gets swallowed with it.</p>
+<h3>Nine tiny files and one enormous one</h3>
+<p>The phase modules total about ninety lines between them. The machine that runs them is over two thousand.</p>
+<p>That asymmetry bothered me for a while. The instinct is to push behaviour down into the phases — give each one an <code>execute</code>, let it own its logic, shrink the machine.</p>
+<p>I tried it on paper and stopped. The reason the machine is large is that most of what it does is not per-phase, it is <em>cross-phase</em>. A rotation interpolation that has to span both the return trajectory and the bridge lerp, continuously, because the object must not visibly re-orient at the seam. A trajectory player that stays seekable after it completes, so scrubbing still works. A set of object ids currently under runtime control, so the JavaScript side knows not to fight it. A camera pose captured at freeze and reused three phases later.</p>
+<p>None of that belongs to a phase. It belongs to the <em>sequence</em>, and pushing it into phase modules would mean each phase reaching into its neighbours — which is a worse coupling than a large file, because it is a distributed one.</p>
+<p>So the split I actually landed on is: phases declare, the machine performs. A phase file answers "should I run" and names itself. Everything about how work is done, and everything that spans a boundary between phases, lives in one place where you can read it in order.</p>
+<p>The honest cost is that the machine is a two-thousand-line file, and that is not a comfortable number. What makes it tolerable is that it reads sequentially — it is long because the sequence is long, not because it is tangled. What would make it intolerable is if the phases started needing to know about each other.</p>
+<h3>What I would change</h3>
+<p>The phase names are strings and they are matched by string comparison at four sites. That has not bitten me, but it is exactly the kind of thing that bites the week after you write an article saying it has not.</p>
+<p>And the two-frame delay in the undo finish deserves to be a real signal rather than a timer. It is documented, it is understood, and it is still a <code>requestAnimationFrame</code> sandwich standing in for an acknowledgement the runtime could send me directly. The protocol already has four legs. There is no principled reason it cannot have a fifth where one is genuinely needed.</p>
+<p>Everything else I would build the same way. The valuable idea, if there is one to take away, is that a phase abstraction is worth having even when the phases have nothing in common underneath — one is a no-op, one is a per-frame animation loop, one is a network round trip through another language. The sequencer does not care. It asks each phase whether it applies, runs it, and waits for it to say it is finished. How it finishes is the phase's business.</p>
+        </article>
+        <nav class="article-nav" aria-label="More essays">
+            <a class="prev" href="/blog/ordering-is-the-api/"><span>← Previous</span><strong>Ordering Is the API</strong></a>
+            <a class="next" href="/blog/an-engine-inside-the-engine/"><span>Next →</span><strong>An Engine Inside the Engine</strong></a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

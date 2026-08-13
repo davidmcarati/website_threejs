@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Writing — David Mkrtchian</title>
+    <meta name="description" content="Long-form engineering essays by David Mkrtchian — Unity, WebGL, WebAssembly, JavaScript architecture, and real-time systems, with the derivations left in.">
+    <link rel="canonical" href="https://www.davidmcarati.info/blog/">
+    <meta property="og:title" content="Writing — David Mkrtchian">
+    <meta property="og:description" content="Long-form engineering essays — Unity, WebGL, WebAssembly, JavaScript architecture, and real-time systems.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.davidmcarati.info/blog/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Writing — David Mkrtchian">
+    <meta name="twitter:description" content="Long-form engineering essays — Unity, WebGL, WebAssembly, JavaScript architecture, and real-time systems.">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "name": "David Mkrtchian — Writing",
+    "url": "https://www.davidmcarati.info/blog/",
+    "description": "Long-form engineering essays on Unity, WebGL, WebAssembly, JavaScript architecture, and real-time systems.",
+    "author": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "blogPost": [
+        {
+            "@type": "TechArticle",
+            "headline": "Two Float Arrays and a Function Call",
+            "url": "https://www.davidmcarati.info/blog/two-float-arrays-and-a-function-call/",
+            "datePublished": "2026-08-13"
+        },
+        {
+            "@type": "TechArticle",
+            "headline": "Four Attempts at Water",
+            "url": "https://www.davidmcarati.info/blog/four-attempts-at-water/",
+            "datePublished": "2026-08-13"
+        },
+        {
+            "@type": "TechArticle",
+            "headline": "Eighty Lines Instead of a Container",
+            "url": "https://www.davidmcarati.info/blog/eighty-lines-instead-of-a-container/",
+            "datePublished": "2026-08-13"
+        },
+        {
+            "@type": "TechArticle",
+            "headline": "A Constraint Solver With No Equations",
+            "url": "https://www.davidmcarati.info/blog/a-constraint-solver-with-no-equations/",
+            "datePublished": "2026-08-13"
+        },
+        {
+            "@type": "TechArticle",
+            "headline": "Undo When You Cannot Re-Simulate",
+            "url": "https://www.davidmcarati.info/blog/undo-when-you-cannot-re-simulate/",
+            "datePublished": "2026-08-13"
+        },
+        {
+            "@type": "TechArticle",
+            "headline": "Ordering Is the API",
+            "url": "https://www.davidmcarati.info/blog/ordering-is-the-api/",
+            "datePublished": "2026-08-13"
+        },
+        {
+            "@type": "TechArticle",
+            "headline": "A State Machine With a Border Running Through It",
+            "url": "https://www.davidmcarati.info/blog/state-machine-with-a-border-running-through-it/",
+            "datePublished": "2026-08-13"
+        },
+        {
+            "@type": "TechArticle",
+            "headline": "An Engine Inside the Engine",
+            "url": "https://www.davidmcarati.info/blog/an-engine-inside-the-engine/",
+            "datePublished": "2026-08-13"
+        },
+        {
+            "@type": "TechArticle",
+            "headline": "Your Designer Learned to Vibe-Code? Give Him a Playground",
+            "url": "https://www.davidmcarati.info/blog/your-designer-learned-to-vibe-code-give-him-a-playground/",
+            "datePublished": "2026-08-13"
+        }
+    ]
+}
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#playground">Playground</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="page-wrap">
+        <header class="blog-head">
+            <p class="blog-kicker">Writing</p>
+            <h1 class="blog-title">Essays from the trenches</h1>
+            <p class="blog-lede">Long-form engineering writing from building a Unity-WebGL virtual physics lab — architecture decisions with the derivations left in. Interop, shaders, state machines, and the occasional defence of an anti-pattern.</p>
+        </header>
+        <div class="writing-list">
+
+                <a class="writing-item" href="/blog/two-float-arrays-and-a-function-call/">
+                    <span class="wi-index">01</span>
+                    <span class="wi-body">
+                        <span class="wi-title">Two Float Arrays and a Function Call</span>
+                        <span class="wi-sub">How I replaced string-based interop with shared memory between a Unity WebAssembly build and the JavaScript driving it</span>
+                    </span>
+                    <span class="wi-tags">webassembly · unity · 14 min</span>
+                </a>
+
+                <a class="writing-item" href="/blog/four-attempts-at-water/">
+                    <span class="wi-index">02</span>
+                    <span class="wi-body">
+                        <span class="wi-title">Four Attempts at Water</span>
+                        <span class="wi-sub">Order-independent transparency, a per-fragment colour ramp, and the three approaches I had to throw away first</span>
+                    </span>
+                    <span class="wi-tags">unity · shaders · 16 min</span>
+                </a>
+
+                <a class="writing-item" href="/blog/eighty-lines-instead-of-a-container/">
+                    <span class="wi-index">03</span>
+                    <span class="wi-body">
+                        <span class="wi-title">Eighty Lines Instead of a Container</span>
+                        <span class="wi-sub">Our Unity WebGL build resolves its services through a static locator — the textbook anti-pattern. Here is the derivation that got us there, and why I think the derivation matters more than the answer.</span>
+                    </span>
+                    <span class="wi-tags">unity · architecture · 10 min</span>
+                </a>
+
+                <a class="writing-item" href="/blog/a-constraint-solver-with-no-equations/">
+                    <span class="wi-index">04</span>
+                    <span class="wi-body">
+                        <span class="wi-title">A Constraint Solver With No Equations</span>
+                        <span class="wi-sub">How a scene written as intent becomes exact metres and degrees — sixteen pure functions, one priority ladder, and no simultaneous system anywhere</span>
+                    </span>
+                    <span class="wi-tags">javascript · architecture · 14 min</span>
+                </a>
+
+                <a class="writing-item" href="/blog/undo-when-you-cannot-re-simulate/">
+                    <span class="wi-index">05</span>
+                    <span class="wi-body">
+                        <span class="wi-title">Undo When You Cannot Re-Simulate</span>
+                        <span class="wi-sub">Stepping backwards through a physics-driven lab, where the authored state, the simulated state, and the state on screen are three different things</span>
+                    </span>
+                    <span class="wi-tags">unity · architecture · 8 min</span>
+                </a>
+
+                <a class="writing-item" href="/blog/ordering-is-the-api/">
+                    <span class="wi-index">06</span>
+                    <span class="wi-body">
+                        <span class="wi-title">Ordering Is the API</span>
+                        <span class="wi-sub">Five load-bearing constraints in one wiring file, three different mechanisms, and not one of them expressible in a type system</span>
+                    </span>
+                    <span class="wi-tags">javascript · architecture · 7 min</span>
+                </a>
+
+                <a class="writing-item" href="/blog/state-machine-with-a-border-running-through-it/">
+                    <span class="wi-index">07</span>
+                    <span class="wi-body">
+                        <span class="wi-title">A State Machine With a Border Running Through It</span>
+                        <span class="wi-sub">Ten phases per step, split across a JavaScript orchestrator and a C# runtime, with three completely different ways of finishing</span>
+                    </span>
+                    <span class="wi-tags">javascript · unity · 8 min</span>
+                </a>
+
+                <a class="writing-item" href="/blog/an-engine-inside-the-engine/">
+                    <span class="wi-index">08</span>
+                    <span class="wi-body">
+                        <span class="wi-title">An Engine Inside the Engine</span>
+                        <span class="wi-sub">One Unity WebGL binary serves a lab player and a 3D scene editor. The trick was not unifying them — it was knowing which layer to share and which to leave alone.</span>
+                    </span>
+                    <span class="wi-tags">unity · webgl · 7 min</span>
+                </a>
+
+                <a class="writing-item" href="/blog/your-designer-learned-to-vibe-code-give-him-a-playground/">
+                    <span class="wi-index">09</span>
+                    <span class="wi-body">
+                        <span class="wi-title">Your Designer Learned to Vibe-Code? Give Him a Playground</span>
+                        <span class="wi-sub">Thirty-nine widgets and a design system, written by someone who is not an engineer, inside a boundary that makes it safe</span>
+                    </span>
+                    <span class="wi-tags">architecture · frontend · 8 min</span>
+                </a>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

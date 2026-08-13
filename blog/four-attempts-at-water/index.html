@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Four Attempts at Water — David Mkrtchian</title>
+    <meta name="description" content="Order-independent transparency, a per-fragment colour ramp, and the three approaches I had to throw away first">
+    <link rel="canonical" href="https://www.davidmcarati.info/blog/four-attempts-at-water/">
+    <meta property="og:title" content="Four Attempts at Water">
+    <meta property="og:description" content="Order-independent transparency, a per-fragment colour ramp, and the three approaches I had to throw away first">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.davidmcarati.info/blog/four-attempts-at-water/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta property="article:published_time" content="2026-08-13">
+    <meta property="article:author" content="David Mkrtchian">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Four Attempts at Water">
+    <meta name="twitter:description" content="Order-independent transparency, a per-fragment colour ramp, and the three approaches I had to throw away first">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Four Attempts at Water",
+    "description": "Order-independent transparency, a per-fragment colour ramp, and the three approaches I had to throw away first",
+    "url": "https://www.davidmcarati.info/blog/four-attempts-at-water/",
+    "datePublished": "2026-08-13",
+    "dateModified": "2026-08-13",
+    "wordCount": 3493,
+    "keywords": "unity, shaders, webgl, graphics, webassembly",
+    "author": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "publisher": {
+        "@type": "Person",
+        "name": "David Mkrtchian",
+        "url": "https://www.davidmcarati.info/"
+    },
+    "mainEntityOfPage": "https://www.davidmcarati.info/blog/four-attempts-at-water/",
+    "isPartOf": {
+        "@type": "Blog",
+        "name": "David Mkrtchian — Writing",
+        "url": "https://www.davidmcarati.info/blog/"
+    }
+}
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/#playground">Playground</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="article-wrap">
+        <a class="article-back" href="/blog/">← All essays</a>
+        <header class="article-header">
+            <h1 class="article-title">Four Attempts at Water</h1>
+            <p class="article-subtitle">Order-independent transparency, a per-fragment colour ramp, and the three approaches I had to throw away first</p>
+            <div class="article-meta">
+                <span><time datetime="2026-08-13">August 13, 2026</time></span>
+                <span class="gold">·</span>
+                <span>16 min read</span>
+                <span class="gold">·</span>
+                <span>unity</span><span class="gold">·</span><span>shaders</span><span class="gold">·</span><span>webgl</span><span class="gold">·</span><span>graphics</span><span class="gold">·</span><span>webassembly</span>
+            </div>
+        </header>
+        <article class="prose">
+<p>The liquid in my virtual lab is not authored by anyone. A physics backend simulates it and returns a mesh per keyframe — vertices, triangles, a volume, a colour field. My job is to take that stream of meshes and make it read as water inside a glass vessel, in a Unity WebGL build, on hardware that includes a Chromebook.</p>
+<p>I got that wrong three times before I got it right. This is what each attempt taught me, in the order I learned it.</p>
+<h3>Attempt zero: the obvious thing</h3>
+<p>A translucent surface. <code>Lab/LiquidSurface</code>, transparent queue, <code>ZWrite Off</code>, <code>Cull Off</code>, alpha blend, colour and opacity from config. Swap the mesh each keyframe, done.</p>
+<p>It looked fine until the camera moved. Then three artefacts showed up, and they turned out to be the same artefact wearing different clothes:</p>
+<ul><li>A colour snap. Orbit past a certain angle and the liquid's composited colour changed discretely, as if someone had flipped a switch.</li><li>Cross-vessel bleed. Water in the far beaker painted over the near one.</li><li>Grazing-angle darkening. The liquid got noticeably heavier near its own silhouette.</li></ul>
+<p>I established the cause by reading the assets rather than guessing at it, which in hindsight was the only good decision I made that week. The liquid sat in the transparent queue at 3000 with <code>ZWrite Off</code>. The glass vessel — a stock URP Lit transparent — sat in the same queue, also not writing depth. With neither writing depth, Unity sorts them per object, by distance from the camera to the object centre. Two objects, one of which is inside the other. The sort order flips as you orbit.</p>
+<p>That is the snap. It is not a shading bug. It is a draw-order bug, and it was visible only because the liquid was fairly opaque: config opacity <code>0.4</code>, and <code>Cull Off</code> double-blends the front and back faces to roughly <code>0.64</code> effective.</p>
+<h3>Attempt one: write depth</h3>
+<p>The direct fix. Set the liquid to <code>ZWrite On</code>, <code>Cull Back</code>, and force its render queue to 2900 so it draws below the glass.</p>
+<p>It worked, in the narrow sense. Depth resolves ordering per pixel instead of per object, so the snap and the bleed both vanished deterministically.</p>
+<p>It also destroyed the thing I was trying to render. <code>ZWrite On</code> on the front surface hard-hides everything behind it, so the glass wall stopped showing through the water and the liquid read as a solid puck sitting in the vessel.</p>
+<p>And <code>Cull Back</code> broke pouring, for a reason worth explaining because it constrains everything that follows.</p>
+<h3>The pour stream is the same mesh</h3>
+<p>When a vessel pours, I do not spawn a separate stream object. <code>PourStreamRenderer</code> extends the source fluid's own mesh with a tube of ring vertices arcing from the lip to the receiving surface, and stitches the tube's first ring directly to the fluid's near-lip surface vertices with bridge triangles.</p>
+<p>One mesh. One material. One draw.</p>
+<p>That design exists because the alternative is worse: a separate stream object means a transparent surface overlapping another transparent surface at exactly the place the eye is looking, plus a visible cone artefact where the stream leaves the liquid. Stitching it into the source mesh makes both problems structurally impossible.</p>
+<p>The cost is that the liquid material must now render a thin, long, diagonal, open-ended tube as well as a fat volume sitting in a cup. <code>Cull Back</code> drops the tube's back-facing triangles, which produces dark holes at the spout and the lip during a pour.</p>
+<p>So: no <code>Cull Back</code> on the liquid, ever. That is a hard constraint, discovered by breaking it.</p>
+<h3>Attempt two: be clever about it</h3>
+<p>This is the one I am least proud of and learned the most from.</p>
+<p>I had a working volumetric shader for steam — object-space ray, clipped against the mesh AABB, accumulate along the segment. And the steam never visibly snapped, despite being the same <code>ZWrite Off</code>, same-queue setup that broke the liquid.</p>
+<p>I reasoned my way to what felt like an insight. The steam does not snap because it is <em>faint</em>. Compositing two low-alpha layers gives you nearly identical pixels whichever draws first, so the order flip falls below the perceptual threshold. Plain alpha blending already lets you see one transparent through another; order-independent transparency only removes the <em>flip</em>, and the flip is visible only when the front layer is fairly opaque.</p>
+<p>Therefore: make the liquid a translucent absorbing medium like the steam, and I get see-through <em>and</em> an imperceptible snap, with no pipeline work at all. Beer–Lambert over the clipped path length, <code>alpha = 1 - exp(-absorption * thickness)</code>. Deep column, deeper tint. Thin edge, see-through.</p>
+<p>I built it. It failed twice over.</p>
+<p>The snap persisted. "Translucency hides the flip" did not survive contact with the actual scene at the opacities I actually wanted. The hypothesis was clean, plausible, and wrong.</p>
+<p>And pouring broke completely — almost no water visible during a pour. Beer–Lambert over a mesh AABB is meaningless for a thin diagonal tube. The AABB of that tube is a large, mostly empty box; the clipped path length through the actual geometry is tiny relative to it; accumulated alpha collapses to roughly zero. The stream evaporated.</p>
+<p>The revert took two goes. First I went back to the depth-write state, and discovered that was not a clean baseline either — it traded the snap for pour holes plus the puck. So I reverted the whole way to the original translucent version, snap and all, and wrote down what was now ruled out by evidence rather than by opinion:</p>
+<ul><li>No per-mesh-AABB volumetric model, unless the pour stream is split onto its own material first.</li><li>No <code>Cull Back</code> on the shared liquid material.</li><li>No front-surface <code>ZWrite On</code> — it kills see-through.</li><li>"Low opacity makes the order flip imperceptible" is not a substitute for resolving transparent ordering. The flip is visible at the opacities the product wants.</li></ul>
+<p>That list is the most useful artefact of the whole failed attempt. Every cheap shader-level lever — cull mode, depth write, queue, opacity — either breaks the pour, kills see-through, or fails to remove the snap. The lane was exhausted, and the exhaustion was documented rather than felt.</p>
+<p>Which leaves exactly one option. If the problem is draw order, stop having a draw order.</p>
+<h3>Attempt three: weighted-blended OIT</h3>
+<p>Weighted-blended order-independent transparency (McGuire &amp; Bavoil, 2013) composites overlapping transparent fragments without sorting anything. Each fragment goes into two buffers:</p>
+<ul><li>accum (RGBA16F), additive: <code>rgb += color * alpha * w</code>, <code>a += alpha * w</code></li><li>reveal (R16F), initialised to 1, multiplicative: <code>reveal *= (1 - alpha)</code></li></ul>
+<p>A full-screen pass then resolves them:</p>
+<pre><code class="language-hlsl">float3 avgColor = accum.rgb / max(accum.a, 1e-5);
+float  alpha    = saturate(1.0 - reveal);
+return half4(avgColor, alpha);</code></pre>
+<p><code>w</code> is a depth weight that biases nearer fragments to contribute more, so the average reads roughly front-to-back without anybody sorting anything.</p>
+<p>The property I leaned on hardest during development is the identity case. A pixel no transparent fragment touched has <code>accum = 0</code> and <code>reveal = 1</code>, which yields alpha 0 and leaves the camera colour completely untouched. That meant I could ship the entire feature — targets, gate, resolve, pass ordering — with <em>nothing</em> tagged to use it, and verify the plumbing in isolation against a scene that had to render pixel-identically. It did.</p>
+<p>Then I started routing surfaces into it, and WebGL2 began making decisions for me.</p>
+<h3>What WebGL2 dictated</h3>
+<p><strong>One blend function, globally.</strong> The textbook implementation writes accum and reveal in a single MRT pass with a different blend function per draw buffer. WebGL2 core has one global blend function for all draw buffers; per-target blend needs an extension the min-spec device may not have.</p>
+<p>Worse than "may not have": my capability gate tests <em>format</em> blending, not per-target blend functions. A device could pass the gate and then render the reveal buffer silently wrong. Not a crash, not a warning — just quietly incorrect coverage.</p>
+<p>So accum and reveal are two separate single-target geometry passes, each with its own blend state:</p>
+<pre><code>GalileoOitAccum  → accum RGBA16F, Blend One One
+GalileoOitReveal → reveal R16F,   Blend Zero OneMinusSrcColor</code></pre>
+<p>Every transparent surface is drawn twice in the OIT stage. At lab scale — a handful of vessels — that is nothing, and it is correct on every WebGL2 device rather than most of them.</p>
+<p><strong>No depth copies.</strong> <code>copyTextureSupport</code> is <code>None</code> on WebGL, so depth cannot be copied between targets. There is also a sample-count mismatch: the camera depth buffer is MSAA 4×, and the float OIT targets are single-sample. Binding a depth attachment was off the table twice over.</p>
+<p>Instead the OIT passes sample the resolved <code>_CameraDepthTexture</code> in the fragment and discard when the fragment is behind opaque geometry. A manual reject, which turned out to be a good thing anyway, for reasons in a moment.</p>
+<p><strong>The weight function needed rescaling.</strong> McGuire's reference curve is tuned for large scenes — its depth term is on the order of <code>z/200</code>. My lab is sub-metre to a few metres. So the depth term gets a scale factor:</p>
+<pre><code class="language-hlsl">float OitWeight(float viewZ)
+{
+    float z = max(viewZ, 1e-4) * _OitWeightScale;
+    return clamp(0.03 / (1e-5 + pow(z, 4.0)), 1e-2, 3e3);
+}</code></pre>
+<p>Note it scales the depth term, not <code>w</code> uniformly. A uniform scale on <code>w</code> cancels out in the <code>accum.rgb / accum.a</code> average and does exactly nothing. It took me an embarrassing minute to work out why my tuning knob had no effect.</p>
+<p><strong>The fallback is gated, not deleted.</strong> Every OIT-routed shader keeps its original alpha-blend pass. The feature sets a global <code>_GalileoOitOn</code>, and that pass discards when it is set. When the runtime capability gate fails — no float blend, fewer than two render targets — the global stays 0 and the old pass renders yesterday's look. A device that cannot do this gets the snap, not a black screen.</p>
+<p>The gate itself prefers half-float, falls back to full-float, and disables otherwise. It logs its verdict once, which has saved me more debugging time than any other single line in the feature.</p>
+<h3>The glass had to be forked too</h3>
+<p>Fixing the liquid without fixing the glass fixes nothing — the snap is a <em>liquid against glass</em> order flip. So the glass had to go through OIT as well, and that meant discovering that "the transparent material" was actually two materials assigned at GLB import.</p>
+<p>Variant one is the clear glass body: URP Lit, metallic, smoothness <code>0.948</code>, base alpha <code>0.149</code>, environment reflections. Genuinely alpha-blended, and the snap's other half. This got forked into a custom shader carrying the two OIT passes, approximating the Lit look with a reflection-probe sample and a Schlick fresnel rim:</p>
+<pre><code class="language-hlsl">float nv = saturate(dot(N, V));
+float fresnel = pow(1.0 - nv, 5.0);
+float3 R = reflect(-V, N);
+half3 env = GlossyEnvironmentReflection(R, saturate(1.0 - _Smoothness), 1.0);
+
+color = env * lerp(tint, 1.0, saturate(_Metallic)) + tint * baseA;
+alpha = saturate(baseA + fresnel * (1.0 - baseA) + reflLum * 0.25);</code></pre>
+<p>Variant two is the printed markings — graduation scales, numbers. These are alpha-<em>tested</em> cutouts that had merely inherited the transparent queue and <code>ZWrite 0</code> from being a Lit transparent surface. They are not blended glass at all.</p>
+<p>Routing them through OIT would have been actively wrong. Weighted blending averages overlapping fragments, which is right for glass and destroys a crisp cutout — it softens the edges and lets liquid bleed through the numbers. So they went the other way: promoted to alpha-tested opaque, <code>ZWrite On</code>, queue 2450. Now they write depth, the OIT depth-reject correctly hides liquid and glass behind them, and they stay sharp. That also fixed a latent oddity nobody had noticed — a cutout sitting in the transparent queue not writing depth.</p>
+<p>Two transparent materials, opposite treatments, and the tell was that one of them was never really transparent.</p>
+<h3>The Chromebook, and an honest regression</h3>
+<p>The build went to a Mali-G52 Chromebook and the adaptive quality tier fell to Potato at 15–30 fps. Before OIT it held Medium at 35–40.</p>
+<p>The diagnosis had two parts, and the first one is the interesting one.</p>
+<p>My adaptive quality controller ramps render scale, MSAA, shadows and HDR down as frame time degrades. It never touched OIT. So OIT ran at full cost on every tier, and every downgrade stripped things that were not the bottleneck. Potato could not recover the loss because Potato had no lever attached to the actual cost.</p>
+<p>The costs OIT had added: a depth texture the render pipeline asset previously did not require at all; two extra transparent geometry passes; and an RGBA16F accum plus an R16F reveal full-screen target with a full-screen resolve read-back, which on a tiler is a lot of bandwidth.</p>
+<p>The depth texture was the cheapest win and the dumbest bug. The depth request was <code>ConfigureInput(Depth)</code> in the pass constructor — unconditional. The constructor runs before config is read, so the <code>depth_reject: false</code> config toggle could not remove the cost it was supposed to control. Moving the request into the per-frame setup, gated on the setting, made it both correct and measurable.</p>
+<p>Then the tier got wired to OIT properly: at or under the Low tier, OIT runs at half-resolution targets and the resolve upsamples with a linear sampler; at or under Potato, OIT switches off entirely and the alpha-blend fallback takes over. Both boundaries are config, both can be disabled.</p>
+<h3>The bug that ate the graduation marks</h3>
+<p>Bundling half-resolution mode with depth-reject-off — which is what I did first, to save the depth texture at low tiers — produced a specific and initially baffling artefact: the graduation markings on the glassware faded out.</p>
+<p>The chain is worth tracing. With reject off, glass fragments <em>behind</em> the opaque cutout markings are no longer discarded. They accumulate. The resolve then composites glass over the marking, and the marking washes out. Exactly the surface I had just promoted to opaque so it would stay crisp.</p>
+<p>The reason I had bundled them at all was that the reject sampled depth through <code>GetNormalizedScreenSpaceUV</code>, which divides by the camera screen size — so at half-resolution targets it samples the wrong texels.</p>
+<p>The fix was to stop using a resolution-dependent UV. Compute a homogeneous screen position in the vertex shader and divide in the fragment:</p>
+<pre><code class="language-hlsl">float4 OitScreenPos(float4 positionCS)
+{
+    float4 o = positionCS * 0.5;
+    o.xy = float2(o.x, o.y * _ProjectionParams.x) + o.w;
+    o.zw = positionCS.zw;
+    return o;
+}</code></pre>
+<p>That is the deprecated <code>ComputeScreenPos</code> math inlined, with <code>_ProjectionParams.x</code> handling the platform Y flip. <code>screenPos.xy / screenPos.w</code> is <code>[0,1]</code> across the camera viewport regardless of what resolution the target happens to be. Depth-reject became independent of the reduced mode, and the markings stayed crisp at the low tier.</p>
+<p>Two features that had no business being coupled were coupled by an implementation detail in a UV helper.</p>
+<h3>Colour, and a lesson about interpolation</h3>
+<p>The transparency work was the platform. The reason it was urgent was colour: the backend computes a per-vessel liquid colour from the dissolved species and emits it as an OKLab field. Clear water hides an ordering flip. A dye does not.</p>
+<p>Two kinds of field arrive. A <code>constant</code> — one colour for the whole volume. And a <code>profile_1d</code> — a vertical gradient with colour stops at coordinates along an axis, which is how density stratification comes back: distinct layers that blur into each other as the run progresses.</p>
+<p>Uniform colour was easy. Push it through a <code>MaterialPropertyBlock</code> per keyframe, lerp between keyframes so diffusion reads as a continuous shift rather than a series of jumps, take the hue from the field and keep the alpha from config. (Opacity stays a viewer concern — the backend's alpha would make water an opaque puck.)</p>
+<p>The gradient is where I got a genuinely instructive result.</p>
+<p>I evaluated the field per vertex and wrote <code>mesh.colors</code>. Two-band profiles rendered correctly. A three-band blue/red/yellow receiver rendered blue to yellow with a washed-out middle — the red band simply was not there.</p>
+<p>I dumped the mesh at runtime rather than theorising. The liquid mesh is coarse: about 217 vertices, clustered at the bottom of the volume and along the top surface, with almost none across the middle. Per-vertex colour can only place a hue where a vertex exists. There were no vertices in the red band, so the GPU interpolated blue straight to yellow across the tall wall triangles, and the band was interpolated out of existence.</p>
+<p>That is not a colour-space bug or a data bug. The field, the resolver, the OKLab conversion and the axis were all verified correct. It is a hard limitation of the technique on a mesh I do not control.</p>
+<p>The fix is the part I would tell someone else:</p>
+<blockquote>Interpolate the coordinate, not the value.</blockquote>
+<p>Per vertex I now bake a single scalar — the vertex's normalized height along the profile axis — into <code>UV0.x</code>:</p>
+<pre><code class="language-csharp">float span = maxY - minY;
+for (int i = 0; i &lt; n; i++)
+    uv[i] = new Vector2(span &gt; 1e-6f ? (verts[i].y - minY) / span : 0f, 0f);
+mesh.uv = uv;</code></pre>
+<p>A scalar interpolates linearly and correctly across a face whether or not any vertex sits inside the band. The colour profile itself is baked into a 128-pixel 1-D ramp texture once per keyframe, in a linear texture so the sampled value matches the CPU-side OKLab conversion exactly. The shader then looks colour up per fragment:</p>
+<pre><code class="language-hlsl">half3 rgb = _ProfileOn &gt; 0.5
+    ? SAMPLE_TEXTURE2D(_ProfileRamp, sampler_ProfileRamp, float2(i.uv.x, 0.5)).rgb
+    : _BaseColor.rgb;</code></pre>
+<p>Any number of bands, at any height, on a mesh of any density. The per-vertex colour path and its vertex-colour multiply were deleted.</p>
+<h3>The rim that tells you how full the glass is</h3>
+<p>One last piece, and it is a user-experience fix wearing a shader's clothes.</p>
+<p>I dropped the liquid opacity to <code>0.2</code> so that near-white clean water reads as clear rather than as a milky film. That looked much better and introduced a real usability problem: a nearly clear liquid gives you no idea how full the vessel is. The waterline disappears.</p>
+<p>So the liquid silhouette gets a Fresnel rim. At grazing angles, alpha lifts from <code>0.2</code> toward <code>0.9</code> and the colour lifts slightly toward white — enough to draw a bright waterline and edge without washing out the body.</p>
+<p>There is a catch. The fluid mesh normals are baked flat, every one of them <code>Vector3.up</code>, so there is no usable surface normal to take a Fresnel term against. The rim reconstructs the true geometric face normal per fragment from world-position derivatives instead:</p>
+<pre><code class="language-hlsl">float LiquidRim(float3 posWS, float power, float strength)
+{
+    float3 N = normalize(cross(ddx(posWS), ddy(posWS)));
+    float3 V = normalize(_WorldSpaceCameraPos.xyz - posWS);
+    return pow(1.0 - saturate(abs(dot(N, V))), power) * strength;
+}</code></pre>
+<p>The <code>abs</code> matters: the pour tube renders <code>Cull Off</code>, so the reconstructed normal can face either way, and the rim has to be winding-agnostic.</p>
+<p>And the whole thing lives in a shared include that all three passes call — the fallback, the accum, and the reveal. That is not tidiness. If the accum and reveal passes computed even slightly different alphas, the OIT coverage and the OIT colour would disagree, and the surface would composite wrong in a way that is very hard to look at and diagnose. The alpha has exactly one definition and three callers.</p>
+<h3>What I would tell myself at the start</h3>
+<p>Four attempts, and only the last one is in the build. Looking back, three things separate the attempt that worked from the ones that did not.</p>
+<p>I found the cause by reading the assets rather than by reasoning about the symptom. Two materials in the same queue with neither writing depth is a fact you can go and check in ten minutes. It is not something you can infer from a colour changing when you orbit.</p>
+<p>The clever attempt failed on a hypothesis that sounded like an insight. "Translucency makes the order flip imperceptible" was elegant, was supported by an existing shader that genuinely does behave that way, and was false at the opacities I needed. Elegance is not evidence.</p>
+<p>And reverting all the way was worth more than the code I threw away. What survived that failure was a written list of what had been ruled out and why — which is precisely what made the case for a renderer feature obvious instead of arguable. The next attempt was not another clever shader. It was the only remaining option, and it was easy to commit to because the alternatives were all crossed out on paper.</p>
+<p>The water is see-through now. It does not snap, it does not bleed, it holds a colour gradient that blurs as things diffuse, and it tells you where the waterline is. On a device that cannot render any of that, it quietly goes back to being a flat blue surface, which is fine, because a flat blue surface is still water.</p>
+        </article>
+        <nav class="article-nav" aria-label="More essays">
+            <a class="prev" href="/blog/two-float-arrays-and-a-function-call/"><span>← Previous</span><strong>Two Float Arrays and a Function Call</strong></a>
+            <a class="next" href="/blog/eighty-lines-instead-of-a-container/"><span>Next →</span><strong>Eighty Lines Instead of a Container</strong></a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sprite_editor/">Sprite editor</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+</body>
+</html>
