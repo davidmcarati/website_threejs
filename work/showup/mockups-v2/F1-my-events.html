@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — F1 My Events</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">F1</span> · My Events</h1>
+    <p>The weekend workbench. <b>Interested</b> collects a shortlist grouped by day — accumulate
+    favourites, then decide where you're actually going.</p>
+  </div>
+
+  <div class="device">
+    <div class="status"><span>23:04</span><span>YEREVAN</span></div>
+
+    <div class="topbar"><div class="topttl">My events</div></div>
+
+    <div class="pad">
+      <div class="chips">
+        <span class="chip on">Interested 7</span>
+        <span class="chip">Going 3</span>
+      </div>
+      <div class="strip">Tap a saved event to move it into <b>Going</b>.</div>
+
+      <div class="day"><span class="d1">Friday</span><span class="d2">19 JUL</span><span class="ln"></span></div>
+      <div class="rows">
+        <div class="row">
+          <span class="thumb"><canvas data-hero="7" width="56" height="56"></canvas></span>
+          <div>
+            <div class="venue" style="margin-bottom:4px">Poligraph Club</div>
+            <div class="ttl">Analog Only — Techno Night</div>
+            <div class="sub"><span class="mono">23:00</span> · 42 going</div>
+          </div>
+          <span class="amber">♥</span>
+        </div>
+        <div class="row">
+          <span class="thumb"><canvas data-hero="44" width="56" height="56"></canvas></span>
+          <div>
+            <div class="venue" style="margin-bottom:4px">Saryan Lounge</div>
+            <div class="ttl">Jazz Vinyl — Friday Set</div>
+            <div class="sub"><span class="mono">20:30</span> · 18 going</div>
+          </div>
+          <span class="amber">♥</span>
+        </div>
+      </div>
+
+      <div class="day"><span class="d1">Saturday</span><span class="d2">20 JUL</span><span class="ln"></span></div>
+      <div class="rows">
+        <div class="row">
+          <span class="thumb"><canvas data-hero="63" width="56" height="56"></canvas></span>
+          <div>
+            <div class="venue" style="margin-bottom:4px">Cascade Rooftop</div>
+            <div class="ttl">Sunset Sessions — House</div>
+            <div class="sub"><span class="mono">19:00</span> · 63 going</div>
+          </div>
+          <span class="amber">♥</span>
+        </div>
+        <div class="row">
+          <span class="thumb"><canvas data-hero="31" width="56" height="56"></canvas></span>
+          <div>
+            <div class="venue alias" style="margin-bottom:4px">DrunkBeaver67</div>
+            <div class="ttl">Vernissage Yard — Craft Market</div>
+            <div class="sub"><span class="mono">10:00</span> · 27 going</div>
+          </div>
+          <span class="amber">♥</span>
+        </div>
+      </div>
+
+      <div class="day"><span class="d1">Sunday</span><span class="d2">21 JUL</span><span class="ln"></span></div>
+      <div class="rows">
+        <div class="row">
+          <span class="thumb"><canvas data-hero="52" width="56" height="56"></canvas></span>
+          <div>
+            <div class="venue alias" style="margin-bottom:4px">DrunkBeaver67</div>
+            <div class="ttl">Sunday Climb — Hatis Trail</div>
+            <div class="sub"><span class="mono">08:00</span> · 9 going</div>
+          </div>
+          <span class="amber">♥</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <span>FEED</span><span>DISCOVER</span><span class="add">+</span><span class="on">EVENTS</span><span>ME</span>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> Interested is a lightweight bookmark — it does <b>not</b> put you in
+  the event, does not mint a door code, and crucially does <b>not</b> consume capacity. Only
+  <code>status='joined'</code> counts against a capacity limit. Grouping by day rather than by list
+  order is deliberate: the decision people actually make is "what am I doing Friday", not "what did I
+  save first".</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

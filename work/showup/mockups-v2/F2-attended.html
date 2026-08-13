@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — F2 Attended</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">F2</span> · Attended</h1>
+    <p>The memory shelf. Once an event ends it leaves the forward feed and lands here <b>forever</b>,
+    grouped by month, with the photos from the night.</p>
+  </div>
+
+  <div class="device">
+    <div class="status"><span>23:04</span><span>YEREVAN</span></div>
+
+    <div class="topbar"><div class="topttl">My events</div></div>
+
+    <div class="pad">
+      <div class="chips">
+        <span class="chip">Going 3</span>
+        <span class="chip on">Attended 24</span>
+      </div>
+
+      <div class="day"><span class="d1">July 2026</span><span class="d2">2 EVENTS</span><span class="ln"></span></div>
+
+      <div style="padding:10px 0 14px;border-bottom:1px solid var(--rule)">
+        <div class="venue">Poligraph Club <span class="vf">/ verified</span></div>
+        <div class="h-l">Analog Only — Techno Night</div>
+        <div class="mono dim" style="font-size:10px;letter-spacing:.12em">SAT 12 JUL · 23:00</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:11px">
+          <canvas data-hero="3" width="80" height="80" style="width:100%;height:62px"></canvas>
+          <canvas data-hero="9" width="80" height="80" style="width:100%;height:62px"></canvas>
+          <canvas data-hero="15" width="80" height="80" style="width:100%;height:62px"></canvas>
+          <div style="background:var(--surface);display:grid;place-items:center;height:62px" class="mono dim">+38</div>
+        </div>
+        <div class="going">
+          <span class="avs"><span class="av a">Y</span><span class="av d">N</span><span class="av g">+</span></span>
+          <span>You and <b>41 others</b> attended</span>
+        </div>
+      </div>
+
+      <div style="padding:14px 0 14px;border-bottom:1px solid var(--rule)">
+        <div class="venue">Cascade Rooftop <span class="vf">/ verified</span></div>
+        <div class="h-l">Sunset Sessions — House</div>
+        <div class="mono dim" style="font-size:10px;letter-spacing:.12em">SAT 05 JUL · 19:00</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:11px">
+          <canvas data-hero="4" width="80" height="80" style="width:100%;height:62px"></canvas>
+          <canvas data-hero="12" width="80" height="80" style="width:100%;height:62px"></canvas>
+          <div style="background:var(--surface);display:grid;place-items:center;height:62px" class="mono dim">+29</div>
+          <div></div>
+        </div>
+        <div class="going">
+          <span class="avs"><span class="av a">Y</span><span class="av g">M</span></span>
+          <span>You and <b>62 others</b> attended</span>
+        </div>
+      </div>
+
+      <div class="day"><span class="d1">June 2026</span><span class="d2">1 EVENT</span><span class="ln"></span></div>
+
+      <div style="padding:10px 0 0">
+        <div class="venue alias">DrunkBeaver67 <span class="vf">/ user event</span></div>
+        <div class="h-l">Vernissage Yard — Craft Market</div>
+        <div class="mono dim" style="font-size:10px;letter-spacing:.12em">SUN 22 JUN · 10:00</div>
+        <div class="going">
+          <span class="avs"><span class="av a">Y</span><span class="av g">M</span></span>
+          <span>You and <b>26 others</b> attended</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <span>FEED</span><span>DISCOVER</span><span class="add">+</span><span class="on">EVENTS</span><span>ME</span>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> When <code>end_at</code> passes, an event drops off the forward feed
+  and is kept here permanently. This shelf is also what makes venue reviews possible: it is backed by
+  the durable <code>attendance.attended</code> boolean, which survives the 30-day purge of the
+  check-in log. Photos outlive a deleted account by design — deletion anonymises the person, it does
+  not erase everyone else's night.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

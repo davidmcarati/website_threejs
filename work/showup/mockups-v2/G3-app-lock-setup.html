@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — G3 App-Lock Setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">G3</span> · App-Lock Setup</h1>
+    <p>A local device lock. Require a PIN to open ShowUP, pair it with Face ID, and blur content in
+    the app switcher. <b>This lock never leaves the phone.</b></p>
+  </div>
+
+  <div class="device">
+    <div class="status"><span>23:04</span><span>YEREVAN</span></div>
+
+    <div class="topbar">
+      <button class="back">‹</button>
+      <div class="topttl">App lock</div>
+    </div>
+
+    <div class="pad">
+      <div class="sect"><span class="h-s">Protection</span></div>
+      <div class="opt">
+        <div>
+          <div class="t">App Lock</div>
+          <div class="d">Require a PIN to open ShowUP</div>
+        </div>
+        <span class="sw on"></span>
+      </div>
+      <div class="opt">
+        <div>
+          <div class="t">PIN</div>
+          <div class="d">6-digit code, set on this device</div>
+        </div>
+        <span class="mono amber" style="font-size:10px;letter-spacing:.1em">CHANGE ›</span>
+      </div>
+
+      <div class="sect"><span class="h-s">Convenience</span></div>
+      <div class="opt">
+        <div>
+          <div class="t">Unlock with Face ID</div>
+          <div class="d">The PIN stays as the fallback</div>
+        </div>
+        <span class="sw on"></span>
+      </div>
+      <div class="opt">
+        <div>
+          <div class="t">Hide content when switching apps</div>
+          <div class="d">Blurs ShowUP in the multitasking view</div>
+        </div>
+        <span class="sw on"></span>
+      </div>
+
+      <div class="sect"><span class="h-s">Lock timing</span></div>
+      <div class="chips" style="margin-top:12px">
+        <span class="chip on">Immediately</span>
+        <span class="chip">After 1 min</span>
+        <span class="chip">After 5 min</span>
+      </div>
+
+      <div class="strip">
+        <b>If someone takes your unlocked phone</b>, they still can't see your events, your chats or
+        your door codes.
+      </div>
+
+      <div class="strip warn">
+        <b>Forgot your PIN?</b> Sign out and back in. There is no reset code, because a reset code
+        would be a backdoor.
+      </div>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> The PIN is verified <b>locally only</b> — it is never sent to or
+  checked against the server, so there is nothing to leak and nothing to reset. This is a physical-
+  access defence, not an account defence: it protects against the person who picks up your unlocked
+  phone at a bar, which for this product's threat model is a more likely event than a remote attacker.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

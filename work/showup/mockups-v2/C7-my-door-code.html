@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — C7 My Door Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">C7</span> · My Door Code</h1>
+    <p>The guest's full-screen pass — the brightness-boosted ticket you hold up at the door. This is
+    the screen the whole stub metaphor was designed for.</p>
+  </div>
+
+  <div class="device">
+    <div class="status"><span>23:04</span><span>BRIGHTNESS BOOSTED</span></div>
+
+    <div class="topbar">
+      <button class="back">‹</button>
+      <div class="topttl">Your pass</div>
+    </div>
+
+    <div class="pad" style="padding-top:26px;text-align:center">
+      <div class="venue" style="justify-content:center">Poligraph Club <span class="vf">/ verified</span></div>
+      <div class="h-l" style="font-size:19px">Analog Only — Techno Night</div>
+      <div class="mono dim" style="font-size:10px;letter-spacing:.14em;margin-bottom:22px">SAT 20 JUL · 23:00</div>
+
+      <div class="stub" style="text-align:left;padding:18px 16px 17px">
+        <div class="top">
+          <span class="lbl">Your door code</span>
+          <span class="state">● NOT YET USED</span>
+        </div>
+
+        <div style="background:var(--ink);padding:9px;display:inline-block;margin:4px 0 14px;width:100%;text-align:center">
+          <canvas data-qr width="21" height="21" style="width:148px;height:148px;image-rendering:pixelated"></canvas>
+        </div>
+
+        <div class="mono" style="font-size:31px;font-weight:800;letter-spacing:.08em;text-align:center;line-height:1">
+          K7Q9·MXR4
+        </div>
+        <div class="foot" style="text-align:center;margin-top:10px">
+          The QR and the typed code are the same token — the door works with or without a camera.
+        </div>
+      </div>
+
+      <div class="strip" style="text-align:left;margin-top:16px">
+        <b>Single use.</b> It stops working the instant the door resolves it. No re-entry, and a
+        screenshot is worthless to anyone else.
+      </div>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> One <code>attendance</code> row → one 8-character code, minted at Join
+  — Interested never gets one. Characters come from an unambiguous alphabet with <code>0/O</code> and
+  <code>1/I/L</code> removed, because this gets read aloud in a dark doorway. The screen caches so it
+  still works with no signal, and the client raises brightness on open.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

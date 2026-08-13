@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — C1 Event Detail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">C1</span> · Event Detail — joined state</h1>
+    <p>The atomic unit, shown after you've Joined, so it surfaces the two things unique to this
+    screen: your <b>door code</b> and the <b>event chat</b> entry.</p>
+  </div>
+
+  <div class="device">
+    <div class="hero tall">
+      <canvas data-hero="7" width="392" height="250"></canvas>
+      <div class="heronav"><button class="back">‹</button></div>
+      <div class="heroslot">PHOTO · 392×250</div>
+      <div class="ribbon"><i></i>LIVE SOON</div>
+    </div>
+
+    <div class="pad">
+      <div class="venue">Poligraph Club <span class="vf">/ verified</span></div>
+      <div class="h-xl" style="font-size:31px">Analog Only —<br>Techno Night</div>
+
+      <div class="facts">
+        <div class="fact"><span class="k">When</span><span class="v">Sat 20 July<small>23:00 — late</small></span></div>
+        <div class="fact"><span class="k">Where</span><span class="v">Tumanyan St 34<small><a href="#">Open in Google Maps</a></small></span><span class="go">›</span></div>
+        <div class="fact"><span class="k">Door</span><span class="v">18+<small>Strict face control</small></span></div>
+      </div>
+
+      <p class="prose">Vinyl-only techno, no laptops — just a warm room and a proper sound system.
+      Resident selectors run deep dub-techno from open to close. <b>No headliners, no phones on the
+      floor.</b> Bring your code and an open mind.</p>
+
+      <div class="stub">
+        <div class="top">
+          <span class="lbl">Your door code</span>
+          <span class="state">● VALID</span>
+        </div>
+        <div class="digits">
+          <span class="qr"><canvas data-qr width="21" height="21" style="width:48px;height:48px"></canvas></span>
+          <span class="num">K7Q9·MXR4</span>
+        </div>
+        <div class="foot">Show at the door — works once, then it's spent.</div>
+      </div>
+
+      <div class="btnrow">
+        <button class="icbtn" aria-label="Save event">♡</button>
+        <button class="btn btn-p">Open event chat <span class="n">12</span></button>
+      </div>
+
+      <div class="going">
+        <span class="avs"><span class="av a">A</span><span class="av d">N</span><span class="av g">+</span></span>
+        <span><b>Anna</b> and <b>Narek</b> are going · 12 others</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> The door code lives on the <code>attendance</code> row — per guest,
+  single use, 8 characters from an unambiguous alphabet. Chat and photos are gated on
+  <code>status='joined'</code>. "Anna, Narek…" names only your friends; private attendees fold into
+  the count. Location is a plain address deep-linked to Google Maps — there is no map SDK in v1.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

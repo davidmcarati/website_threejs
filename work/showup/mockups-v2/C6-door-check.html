@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — C6 Door Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">C6</span> · Door Check — face control</h1>
+    <p>The bouncer's tool, not the feed. Info-dense and readable at arm's length in the dark, with one
+    hand, while a queue waits. <b>The loud moment here is the verdict</b>, not the branding.</p>
+  </div>
+
+  <div class="device">
+    <div class="status"><span>23:14</span><span>DOOR MODE</span></div>
+
+    <div class="topbar">
+      <button class="back">‹</button>
+      <div style="flex:1;min-width:0">
+        <div class="topttl">Door check</div>
+        <div class="mono dim" style="font-size:9px;letter-spacing:.12em">ANALOG ONLY — TECHNO NIGHT</div>
+      </div>
+    </div>
+
+    <div class="pad">
+      <div class="counter" style="padding-bottom:14px;border-bottom:1px solid var(--rule)">
+        <span class="big amber">142</span>
+        <span class="mono dim" style="font-size:13px">/ 210</span>
+        <span class="eyebrow" style="margin-left:auto">Checked in</span>
+      </div>
+
+      <div class="going" style="margin-top:0;border-top:0;padding-top:11px">
+        <span class="av g" style="width:20px;height:20px;font-size:8px">N</span>
+        <span>Operated by <b>Narek K.</b></span>
+        <span class="mono dim" style="margin-left:auto;font-size:9px;letter-spacing:.12em">DOOR STAFF</span>
+      </div>
+
+      <button class="btn btn-p btn-w" style="margin:14px 0 12px;padding:16px">Scan guest code</button>
+
+      <div style="display:flex;align-items:center;gap:11px;margin:0 0 12px">
+        <span style="flex:1;height:1px;background:var(--rule)"></span>
+        <span class="eyebrow">or enter manually</span>
+        <span style="flex:1;height:1px;background:var(--rule)"></span>
+      </div>
+
+      <div class="mono" style="text-align:center;font-size:25px;font-weight:800;letter-spacing:.14em;padding:6px 0 14px">
+        K7Q9<span class="amber">·</span>MXR<span class="dim">_</span>
+      </div>
+
+      <div class="pad-grid">
+        <div class="key">1</div><div class="key">2</div><div class="key">3</div>
+        <div class="key">4</div><div class="key">5</div><div class="key">6</div>
+        <div class="key">7</div><div class="key">8</div><div class="key">9</div>
+        <div class="key sub">A–Z</div><div class="key">0</div><div class="key sub">DEL</div>
+      </div>
+
+      <div class="result" style="margin-top:16px">
+        <span class="av lg d">N</span>
+        <div>
+          <div class="badge">✓ CHECKED IN</div>
+          <div style="font-weight:700;font-size:14px;margin-top:2px">Narek K.</div>
+          <div class="mono dim" style="font-size:10px">K7Q9·MXR4 · 23:14</div>
+        </div>
+        <span class="big">✓</span>
+      </div>
+
+      <div class="sect"><span class="h-s">Recent</span></div>
+      <div class="rows">
+        <div class="row">
+          <span class="mint mono">✓</span>
+          <div><div class="ttl" style="font-size:13px">Anna S.</div></div>
+          <span class="mono dim" style="font-size:11px">23:12</span>
+        </div>
+        <div class="row">
+          <span class="mono" style="color:#FF8378">✕</span>
+          <div>
+            <div class="ttl" style="font-size:13px;color:#FF8378">Already used</div>
+            <div class="sub"><span class="mono">K7Q9·MXR4</span></div>
+          </div>
+          <span class="mono dim" style="font-size:11px">23:09</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> A scan or a typed code resolves against <code>attendance</code> for
+  <em>this event only</em>. The first hit flips <code>checked_in_at</code> and increments the counter;
+  a second hit returns the red <b>Already used</b> reject — codes are single-use, enforced with
+  <code>SELECT … FOR UPDATE</code> so two doors can't both admit the same code. The tool runs under an
+  assigned door-staff identity, and every check-in records which device performed it.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

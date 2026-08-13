@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Can't We Mimic Even a Fraction of Our Brain — Yet · Research Synthesis by David Mkrtchian</title>
+<meta name="description" content="A research synthesis by David Mkrtchian: why simulating even a fraction of the brain remains out of reach — from Hodgkin–Huxley membranes to Frontier-scale energy budgets, dendritic computation, and what neuromorphic hardware still misses.">
+<meta name="author" content="David Mkrtchian">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.davidmcarati.info/research/brain-simulation-gap/">
+<meta property="og:title" content="Why can't we mimic even a fraction of our brain — yet">
+<meta property="og:description" content="From Hodgkin–Huxley membranes to Frontier-scale energy budgets: a cited synthesis of where brain simulation actually stands.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.davidmcarati.info/research/brain-simulation-gap/">
+<meta property="og:site_name" content="David Mkrtchian">
+<meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why can't we mimic even a fraction of our brain — yet">
+<meta name="twitter:description" content="A cited synthesis of where brain simulation actually stands — and why the gap is architectural, not just computational.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Why can't we mimic even a fraction of our brain — yet",
+    "description": "A research synthesis on the brain-simulation gap: single-neuron biophysics, network-scale energy budgets, dendritic computation, and the architectural mismatch between neurons and silicon.",
+    "url": "https://www.davidmcarati.info/research/brain-simulation-gap/",
+    "datePublished": "2026-08-13",
+    "author": { "@type": "Person", "name": "David Mkrtchian", "url": "https://www.davidmcarati.info/" }
+}
+</script>
+
+<style>
+  /* ---------- Tokens: complete light palette on bare :root ---------- */
+  :root {
+    --paper:     #F1F3F2;
+    --surface:   #FAFBFA;
+    --surface-2: #E8ECEA;
+    --ink:       #171C1F;
+    --ink-2:     #454F55;
+    --ink-3:     #6C777E;
+    --rule:      #CFD6D3;
+    --rule-soft: #E1E6E4;
+
+    /* Na+ — biology, the living cell */
+    --na:        #A9551C;
+    --na-soft:   #EFE1D4;
+    /* K+ — silicon, our simulation of it */
+    --k:         #2A6383;
+    --k-soft:    #DCE8EE;
+
+    --shadow: 0 1px 2px rgba(23,28,31,.06);
+
+    --font-display: "Segoe UI", "Helvetica Neue", Helvetica, system-ui, -apple-system, Arial, sans-serif;
+    --font-body: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Source Serif 4", Georgia, serif;
+    --font-mono: "Cascadia Mono", "SF Mono", Consolas, "DejaVu Sans Mono", ui-monospace, monospace;
+
+    --fs-xs:   0.72rem;
+    --fs-sm:   0.83rem;
+    --fs-base: 1.06rem;
+    --fs-lg:   1.22rem;
+    --fs-xl:   1.5rem;
+    --fs-2xl:  2rem;
+    --fs-3xl:  2.6rem;
+    --fs-4xl:  3.4rem;
+
+    --measure: 68ch;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:     #0D1114;
+      --surface:   #141A1E;
+      --surface-2: #1B2328;
+      --ink:       #E4E9E7;
+      --ink-2:     #A8B3B4;
+      --ink-3:     #79858A;
+      --rule:      #2B343A;
+      --rule-soft: #1D252A;
+
+      --na:        #E39055;
+      --na-soft:   #38251A;
+      --k:         #6BA9C9;
+      --k-soft:    #152F3C;
+
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:     #0D1114;
+    --surface:   #141A1E;
+    --surface-2: #1B2328;
+    --ink:       #E4E9E7;
+    --ink-2:     #A8B3B4;
+    --ink-3:     #79858A;
+    --rule:      #2B343A;
+    --rule-soft: #1D252A;
+
+    --na:        #E39055;
+    --na-soft:   #38251A;
+    --k:         #6BA9C9;
+    --k-soft:    #152F3C;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+
+  /* ---------- Base ---------- */
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    line-height: 1.65;
+    margin: 0;
+    padding: 0 1.25rem 6rem;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection { background: var(--na-soft); color: var(--ink); }
+
+  a {
+    color: var(--k);
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--na);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* ---------- Grid shell ---------- */
+  .doc {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(var(--measure), 100%) minmax(0, 1fr);
+    row-gap: 1.35rem;
+  }
+  .doc > * { grid-column: 2; margin: 0; }
+  .doc > .wide { grid-column: 1 / -1; }
+
+  /* ---------- Masthead ---------- */
+  .masthead { padding-top: 4.5rem; }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--na);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 6vw, var(--fs-4xl));
+    line-height: 1.04;
+    letter-spacing: -0.033em;
+    font-weight: 700;
+    text-wrap: balance;
+    margin: .8rem 0 0;
+  }
+  h1 .yet {
+    color: var(--na);
+    font-style: italic;
+    font-family: var(--font-body);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .standfirst {
+    font-size: var(--fs-lg);
+    color: var(--ink-2);
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+
+  .record {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .3rem 1.4rem;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: .9rem 0;
+    color: var(--ink-2);
+  }
+  .record dt { color: var(--ink-3); letter-spacing: .1em; text-transform: uppercase; }
+  .record dd { margin: 0; }
+
+  /* ---------- Headings ---------- */
+  .part {
+    border-top: 2px solid var(--ink);
+    padding-top: .7rem;
+    margin-top: 3.2rem;
+  }
+  .part .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .part .eyebrow .num { color: var(--na); }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.4vw, var(--fs-2xl));
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    text-wrap: balance;
+    margin: .35rem 0 0;
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+    font-weight: 700;
+    text-wrap: balance;
+    margin-top: 1.9rem;
+  }
+
+  h4 {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 600;
+    margin-top: 1.5rem;
+  }
+
+  p { margin: 0; text-wrap: pretty; }
+
+  strong { font-weight: 700; }
+  em { font-style: italic; }
+
+  ul, ol { margin: 0; padding-left: 1.35rem; }
+  li { margin-bottom: .45rem; }
+  li::marker { color: var(--na); font-family: var(--font-mono); font-size: .85em; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: .86em;
+    background: var(--surface-2);
+    padding: .1em .34em;
+    border-radius: 3px;
+  }
+
+  .num-cell, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* ---------- Thesis block ---------- */
+  .thesis {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--na);
+    padding: 1.4rem 1.6rem;
+    display: grid;
+    gap: .8rem;
+  }
+  .thesis p { font-size: var(--fs-lg); }
+  .thesis .label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--na);
+  }
+
+  /* ---------- Callout ---------- */
+  .note {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1rem 1.2rem;
+    display: grid;
+    gap: .5rem;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+  .note .label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--k);
+  }
+  .note.bio { border-left: 3px solid var(--na); }
+  .note.bio .label { color: var(--na); }
+  .note.si { border-left: 3px solid var(--k); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap {
+    overflow-x: auto;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+    font-family: var(--font-display);
+  }
+  caption {
+    caption-side: bottom;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+    padding-top: .7rem;
+    line-height: 1.5;
+  }
+  th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 600;
+    padding: .65rem .9rem .65rem 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: bottom;
+  }
+  td {
+    padding: .62rem .9rem .62rem 0;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+  td:first-child { color: var(--ink); }
+  tr:last-child td { border-bottom: none; }
+  td.n {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  td.bio { color: var(--na); font-family: var(--font-mono); white-space: nowrap; }
+  td.si  { color: var(--k);  font-family: var(--font-mono); white-space: nowrap; }
+
+  /* log-scale bar for the loss table */
+  .bar {
+    display: block;
+    height: 7px;
+    background: var(--k);
+    border-radius: 1px;
+    min-width: 3px;
+    width: calc(var(--w) * 1%);
+  }
+  .bar-cell { width: 130px; padding-top: 1.05rem; }
+
+  /* ---------- Figures ---------- */
+  figure {
+    margin: 1rem 0;
+    display: grid;
+    gap: .8rem;
+  }
+  figure svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: .5rem;
+  }
+  figcaption {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    line-height: 1.55;
+    color: var(--ink-3);
+    max-width: 74ch;
+  }
+  figcaption b { color: var(--ink-2); font-weight: 600; }
+
+  .svg-bio    { stroke: var(--na); }
+  .svg-si     { stroke: var(--k); }
+  .t-bio      { fill: var(--na); }
+  .t-si       { fill: var(--k); }
+  .t          { fill: var(--ink-2); }
+  .t-dim      { fill: var(--ink-3); }
+  .box        { fill: var(--surface-2); stroke: var(--rule); }
+  .stroke     { stroke: currentColor; }
+
+  figure svg text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  figure svg text.lab {
+    font-size: 11px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Verdict strip ---------- */
+  .verdict {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+  .verdict > div {
+    background: var(--surface);
+    padding: 1.1rem 1.2rem;
+    display: grid;
+    gap: .35rem;
+    align-content: start;
+  }
+  .verdict .h {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .verdict .v {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .verdict .v.no  { color: var(--na); }
+  .verdict .v.yes { color: var(--k); }
+  .verdict p { font-size: var(--fs-sm); color: var(--ink-2); }
+
+  /* ---------- Appendix ---------- */
+  details {
+    border-top: 1px solid var(--rule);
+    padding: .8rem 0;
+  }
+  summary {
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: baseline;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "+";
+    font-family: var(--font-mono);
+    color: var(--na);
+    font-weight: 400;
+  }
+  details[open] summary::after { content: "\2212"; }
+  details > *:not(summary) { margin-top: 1rem; }
+
+  footer {
+    border-top: 2px solid var(--ink);
+    margin-top: 3.5rem;
+    padding-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+    line-height: 1.7;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--rule-soft);
+    margin: .6rem 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+</head>
+<body>
+<article class="doc">
+
+  <header class="masthead">
+    <div class="kicker" style="margin-bottom:1.6rem"><a href="/" style="color:var(--ink-3);text-decoration:none">← davidmcarati.info</a></div>
+    <div class="kicker">Research synthesis · Computational neuroscience</div>
+    <h1>Why can't we mimic even a fraction of our brain<span class="yet">, yet</span></h1>
+  </header>
+
+  <p class="standfirst">Four separate walls stand between a working simulation of one nerve cell and anything resembling a brain. Only one of them is about hardware — and it is the least interesting of the four.</p>
+
+  <dl class="record">
+    <dt>Subject</dt><dd>Biological neurons vs. artificial ones; the limits of simulation</dd>
+    <dt>Compiled</dt><dd>13 August 2026</dd>
+    <dt>Status</dt><dd>Working draft — synthesis, not primary research</dd>
+    <dt>Numbers</dt><dd>Order-of-magnitude unless a source is named</dd>
+  </dl>
+
+  <div class="thesis">
+    <div class="label">Thesis</div>
+    <p>The obstacle is not that biological neurons are complicated. It is that <strong>simulating a mechanism and being that mechanism are different activities with different costs</strong> — and that the one method we have for training large networks does not work on the thing brains actually emit.</p>
+  </div>
+
+  <!-- ===================== PART 1 ===================== -->
+  <section class="part">
+    <div class="eyebrow"><span class="num">Part 01</span><span>The unit</span></div>
+    <h2>An artificial neuron is not a simplified neuron</h2>
+  </section>
+
+  <p>It is a different object that shares one idea: <em>weighted sum, then threshold</em>. Everything else diverges, and the divergence is not a matter of detail still to be filled in. Deep learning stopped consulting biology somewhere in the 1980s. The word <em>neural</em> is vestigial — a courtesy to McCulloch and Pitts, who in 1943 tried to guess how the brain worked using what was known in 1943.</p>
+
+  <p>The artificial neuron holds a startlingly small amount of state: one weight per input, plus a bias. That is the whole object. No stored value, no clock, no history. In practice it is not even an object — it is one row of a matrix, and the activation function is code applied afterward, not a property the unit owns.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 900 400" role="img" aria-label="Side-by-side comparison: a biological neuron computes locally in its dendrites and emits spikes positioned in time, while an artificial neuron performs a single weighted sum and emits one number with no time axis.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <!-- divider -->
+      <line x1="450" y1="30" x2="450" y2="370" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5" opacity=".35"/>
+
+      <!-- ============ BIOLOGICAL ============ -->
+      <text class="lab t-bio" x="30" y="34">Biological neuron</text>
+
+      <!-- dendritic tree -->
+      <g class="svg-bio" fill="none" stroke-width="1.6">
+        <path d="M120 205 L82 152 L52 112"/>
+        <path d="M82 152 L96 108"/>
+        <path d="M120 205 L162 152 L192 112"/>
+        <path d="M162 152 L150 106"/>
+        <circle cx="82" cy="152" r="6" fill="var(--na-soft)"/>
+        <circle cx="162" cy="152" r="6" fill="var(--na-soft)"/>
+        <circle cx="120" cy="205" r="15" fill="var(--na-soft)"/>
+      </g>
+
+      <!-- input arrows -->
+      <g class="svg-bio" stroke-width="1.2" marker-end="url(#ar)" opacity=".8">
+        <line x1="30" y1="92" x2="46" y2="106"/>
+        <line x1="92" y1="80" x2="95" y2="100"/>
+        <line x1="146" y1="78" x2="149" y2="98"/>
+        <line x1="212" y1="92" x2="197" y2="106"/>
+      </g>
+
+      <text class="t-bio" x="26" y="172" font-size="11">local</text>
+      <text class="t-bio" x="26" y="185" font-size="11">non-linearity</text>
+      <line x1="62" y1="168" x2="76" y2="157" stroke="var(--na)" stroke-width="1"/>
+
+      <!-- axon -->
+      <line x1="135" y1="205" x2="228" y2="205" class="svg-bio" stroke-width="1.6" marker-end="url(#ar)"/>
+
+      <!-- spike train -->
+      <polyline points="240,258 268,258 272,208 276,272 280,258 322,258 326,208 330,272 334,258 388,258 392,208 396,272 400,258 424,258"
+                fill="none" class="svg-bio" stroke-width="1.7"/>
+      <line x1="240" y1="300" x2="424" y2="300" stroke="currentColor" stroke-width="1" opacity=".5" marker-end="url(#ar)"/>
+      <text class="t-dim" x="240" y="318" font-size="11">time  ·  ms</text>
+
+      <text class="t" x="30" y="352" font-size="12">Output: spikes positioned in time</text>
+      <text class="t-dim" x="30" y="370" font-size="11">Amplitude carries nothing. Timing carries everything.</text>
+
+      <!-- ============ ARTIFICIAL ============ -->
+      <text class="lab t-si" x="486" y="34">Artificial neuron</text>
+
+      <g class="svg-si" stroke-width="1.4" marker-end="url(#ar)">
+        <line x1="492" y1="150" x2="612" y2="192"/>
+        <line x1="492" y1="205" x2="612" y2="205"/>
+        <line x1="492" y1="260" x2="612" y2="218"/>
+      </g>
+      <text class="t-si" x="522" y="142" font-size="11">w&#8321;</text>
+      <text class="t-si" x="522" y="198" font-size="11">w&#8322;</text>
+      <text class="t-si" x="522" y="278" font-size="11">w&#8323;</text>
+
+      <circle cx="638" cy="205" r="21" fill="var(--k-soft)" class="svg-si" stroke-width="1.6"/>
+      <text class="t-si" x="638" y="211" text-anchor="middle" font-size="15">&#931;</text>
+
+      <line x1="661" y1="205" x2="700" y2="205" class="svg-si" stroke-width="1.4" marker-end="url(#ar)"/>
+      <rect x="704" y="185" width="46" height="40" fill="var(--k-soft)" class="svg-si" stroke-width="1.6"/>
+      <text class="t-si" x="727" y="211" text-anchor="middle" font-size="14">f</text>
+
+      <line x1="752" y1="205" x2="790" y2="205" class="svg-si" stroke-width="1.4" marker-end="url(#ar)"/>
+      <text class="t-si" x="798" y="210" font-size="14">0.734</text>
+
+      <line x1="492" y1="300" x2="676" y2="300" stroke="currentColor" stroke-width="1" opacity=".25"/>
+      <text class="t-dim" x="492" y="318" font-size="11">(no time axis)</text>
+
+      <text class="t" x="486" y="352" font-size="12">Output: one real number</text>
+      <text class="t-dim" x="486" y="370" font-size="11">Stateless. Same input in, same number out, forever.</text>
+    </svg>
+    <figcaption><b>Figure 1 — the unit gap.</b> The living cell computes inside its dendrites before anything reaches the soma, and encodes its answer in <em>when</em> it fires. The artificial unit performs one weighted sum and returns a scalar; it has no internal state and no notion of time. Throughout this document, <span style="color:var(--na)">amber marks biology</span> and <span style="color:var(--k)">blue marks silicon</span>.</figcaption>
+  </figure>
+
+  <h3>Where they part company</h3>
+
+  <div class="table-wrap wide">
+    <table>
+      <caption>Sources: standard electrophysiology; synapse count and firing rates are cortical averages.</caption>
+      <thead>
+        <tr><th style="width:22%">Property</th><th style="width:39%">Biological</th><th style="width:39%">Artificial</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Output</td><td>Spike — all-or-nothing, fixed amplitude; information in rate and timing</td><td>One continuous value</td></tr>
+        <tr><td>Time</td><td>Continuous; membrane potential accumulates and leaks; ~1–2 ms refractory period</td><td>Absent. A pure function</td></tr>
+        <tr><td>Internal complexity</td><td>Dendrites compute locally — one cell approximates a 5–8 layer network</td><td>A single weighted sum</td></tr>
+        <tr><td>Learning</td><td>Local: spike-timing-dependent plasticity, plus neuromodulator reward signals</td><td>Global gradient via backpropagation</td></tr>
+        <tr><td>Output sign</td><td>Fixed — a cell is excitatory or inhibitory to <em>all</em> its targets (Dale's law)</td><td>Any mix of signs, per connection</td></tr>
+        <tr><td>Reliability</td><td>Probabilistic; vesicle release frequently fails outright</td><td>Deterministic</td></tr>
+        <tr><td>Fan-out</td><td class="bio">~7,000</td><td class="si">architecture-defined</td></tr>
+        <tr><td>Rate</td><td class="bio">~1 Hz average</td><td class="si">hardware-limited</td></tr>
+        <tr><td>Power</td><td class="bio">~20 W whole brain</td><td class="si">MW-scale training</td></tr>
+        <tr><td>Sparsity</td><td class="bio">1–5% active</td><td class="si">~100% active</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note bio">
+    <div class="label">The finding that reframes this</div>
+    <p>Beniaguev, Segev &amp; London (2021) asked what it takes to reproduce the input–output behaviour of a <em>single</em> layer-5 cortical pyramidal cell. The answer was a temporally-convolutional deep network roughly 5–8 layers deep. One living neuron is already a small neural network — which is why treating it as one row of a matrix is not a simplification so much as a different design.</p>
+  </div>
+
+  <p>The right analogy is aviation and ornithology. Both a wing and a bird use lift — that shared physics is real, not metaphor. But aircraft do not flap, and nobody designs an airliner by studying pigeons. Deep learning grew out of neuroscience and left.</p>
+
+  <div class="note si">
+    <div class="label">Where the resemblance is genuine</div>
+    <p>Not at the unit, but at the system. Convolutional networks trained on images spontaneously learn oriented edge detectors in their first layers — close to what Hubel and Wiesel found with electrodes in cat visual cortex in the 1960s. Work from Yamins and DiCarlo showed that mid-layer CNN activations predict responses of neurons in primate visual cortex better than any hand-designed model. The <em>hierarchy of features</em> appears to be universal. The computing element is not.</p>
+  </div>
+
+  <!-- ===================== PART 2 ===================== -->
+  <section class="part">
+    <div class="eyebrow"><span class="num">Part 02</span><span>One cell</span></div>
+    <h2>Simulating a single neuron is a solved problem — with two holes in it</h2>
+  </section>
+
+  <p>This is not speculative. Hodgkin and Huxley recorded the squid giant axon and in 1952 described the action potential with four differential equations: membrane voltage plus three gating variables tracking how open the sodium and potassium channels are. It reproduces the shape of a real spike quantitatively. It won the Nobel Prize in 1963 and it still runs.</p>
+
+  <p>A detailed single-cell model is a few thousand coupled ODEs. <strong>That runs on a laptop in minutes.</strong> Compute is not the constraint here, not remotely.</p>
+
+  <h3>The ladder of detail</h3>
+
+  <div class="table-wrap wide">
+    <table>
+      <caption>Each rung buys accuracy at a steep price. Practical research today lives on the fourth.</caption>
+      <thead>
+        <tr><th style="width:26%">Level</th><th style="width:44%">What is modelled</th><th style="width:30%">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Integrate-and-fire</td><td>One equation; the neuron is a point; the spike is inserted by hand</td><td class="si">trivial</td></tr>
+        <tr><td>Izhikevich (2003)</td><td>Two equations; reproduces ~20 observed cortical firing patterns</td><td class="si">trivial</td></tr>
+        <tr><td>Hodgkin–Huxley</td><td>Four ODEs; real ion-channel kinetics; single compartment</td><td class="si">solved</td></tr>
+        <tr><td>Multi-compartment</td><td>Reconstructed 3D dendritic geometry split into hundreds or thousands of segments, each with its own channels</td><td class="si">done routinely</td></tr>
+        <tr><td>Stochastic molecular</td><td>Individual channels as probabilistic state machines; calcium diffusion; vesicle release</td><td class="si">fragments only</td></tr>
+        <tr><td>Atomistic</td><td>Every molecule</td><td class="bio">impossible</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>On that last rung: a cortical neuron contains on the order of 10<sup>14</sup>–10<sup>15</sup> molecules. State-of-the-art molecular dynamics handles 10<sup>6</sup>–10<sup>9</sup> atoms for nanoseconds. That is six to eight orders of magnitude short in size and another six in time. This is not a Moore's-law problem; it is a different category of problem.</p>
+
+  <h3>Hole one: we fit what we cannot measure</h3>
+
+  <p>Split "do we have the data" into four questions and the picture becomes uneven fast.</p>
+
+  <div class="table-wrap wide">
+    <table>
+      <caption>Morphology and electrophysiology are abundant and open. The other two are not.</caption>
+      <thead>
+        <tr><th style="width:20%">Data type</th><th style="width:12%">Status</th><th style="width:68%">Detail</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Shape</td><td class="si">excellent</td>
+          <td>NeuroMorpho.Org holds over 100,000 reconstructed morphologies. Whole-volume electron microscopy exists: MICrONS released a cubic millimetre of mouse visual cortex (~200,000 cells, ~523 million synapses); FlyWire published the complete adult fly connectome in 2024 (~140,000 neurons); <em>C. elegans</em> has had all 302 neurons mapped since 1986.</td>
+        </tr>
+        <tr>
+          <td>Behaviour</td><td class="si">good</td>
+          <td>The Allen Cell Types Database provides patch-clamp recordings, morphology and transcriptome for the same individual cells — including human neurons, obtained from tissue resected during neurosurgery.</td>
+        </tr>
+        <tr>
+          <td>Channel densities</td><td class="bio">partial</td>
+          <td>RNA sequencing reveals which of the several hundred ion-channel genes are expressed. But mRNA level is not protein count, is not channel density, and is certainly not <em>spatial distribution along the dendritic tree</em> — which is what determines behaviour. In practice, modellers <strong>optimise these values until the model reproduces recorded spikes</strong>.</td>
+        </tr>
+        <tr>
+          <td>Synaptic inputs</td><td class="bio">absent</td>
+          <td>To simulate a neuron doing its actual job you need to know what its 7,000–30,000 inputs are doing, to millisecond precision. This data does not exist for any human neuron and will not soon. Simulations substitute invented Poisson noise.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>So the honest statement is narrow: <strong>we simulate a neuron in isolation, responding to injected current, very well. We cannot simulate a neuron in context</strong> — because a neuron in context is defined by its inputs, and we do not have them.</p>
+
+  <h3>Hole two: matching the data does not mean the model is right</h3>
+
+  <div class="note bio">
+    <div class="label">The degeneracy problem</div>
+    <p>Prinz, Bucher and Marder (2004) took a small, completely characterised circuit from the lobster stomatogastric ganglion and swept millions of parameter combinations. They found many wildly different sets of channel densities producing <em>indistinguishable</em> output.</p>
+    <p>In machine-learning terms: the inverse problem is non-identifiable. "It matches the recordings" does not imply "the parameters are the real ones." You may have fit a biologically absurd cell that behaves correctly — and every fitted biophysical model carries this risk.</p>
+  </div>
+
+  <h4>On human cells specifically</h4>
+
+  <p>Almost all detailed physiology is rodent. Human cortical neurons are not scaled-up mice: dendritic trees are substantially longer and the cable properties differ, with dendrites more electrically isolated from one another (Beaulieu-Laroche et al., 2018).</p>
+
+  <p>And one result closes a loop worth noticing. Gidon and colleagues (Science, 2020) recorded dendrites of human layer 2/3 pyramidal neurons and found calcium spikes with an unusual tuning: the response grows with input strength and then <em>falls</em>. That curve implements XOR.</p>
+
+  <p>XOR is precisely the function Minsky used in 1969 to discredit the perceptron — the one requiring a hidden layer. <strong>A single dendritic branch of a human neuron does it alone.</strong></p>
+
+  <!-- ===================== PART 3 ===================== -->
+  <section class="part">
+    <div class="eyebrow"><span class="num">Part 03</span><span>Scale</span></div>
+    <h2>Why you cannot stack these into a language model</h2>
+  </section>
+
+  <p>Four independent walls, in increasing order of how permanent they are.</p>
+
+  <h3>Wall 1 — arithmetic (the soft one)</h3>
+
+  <p>Blue Brain simulated a microcircuit of rat somatosensory cortex in 2015: <strong>31,000</strong> detailed neurons, requiring a supercomputer, and running slower than real time. Call it roughly 0.3 CPU cores per biophysical neuron merely to keep pace with biology.</p>
+
+  <div class="table-wrap wide">
+    <table>
+      <caption>Back-of-envelope extrapolation from the Blue Brain figure. Treat as an order of magnitude, not an estimate — but the conclusion survives being wrong by a factor of 100.</caption>
+      <thead>
+        <tr><th style="width:60%">Quantity</th><th style="width:40%">Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Neurons in human cortex</td><td class="n">~16 × 10<sup>9</sup></td></tr>
+        <tr><td>Cores implied, at real-time speed</td><td class="n">~5 × 10<sup>9</sup></td></tr>
+        <tr><td>Cores in Frontier (a leading supercomputer)</td><td class="n">~8.7 × 10<sup>6</sup></td></tr>
+        <tr><td><strong>Frontier-equivalents required</strong></td><td class="n" style="color:var(--na)">~500</td></tr>
+        <tr><td>Power draw</td><td class="n">~10 GW  (≈ ten reactor units)</td></tr>
+        <tr><td>The brain doing the same thing</td><td class="n" style="color:var(--na)">20 W</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>And that is <em>inference only</em> — running it once, at human speed, already trained. Training a language model means thousands of passes over terabytes. Multiply by another 10<sup>4</sup>–10<sup>5</sup>.</p>
+
+  <h3>Wall 2 — there is no training signal (the hard one)</h3>
+
+  <p>This matters more than compute, because hardware gets cheaper and mathematics does not.</p>
+
+  <p>A language model can speak because it was trained by gradient descent on enormous corpora. The only known way to assign credit across billions of parameters is to take a derivative. <strong>A spike has no useful derivative</strong> — it is a step function, zero slope everywhere, undefined at threshold. Gradients do not flow through it.</p>
+
+  <p>The workarounds are real, and all of them are compromises:</p>
+
+  <ul>
+    <li><strong>Surrogate gradients</strong> (Neftci, Mostafa &amp; Zenke, 2019) — lie during the backward pass, substituting a smooth function for the step. This works, and is the dominant method today.</li>
+    <li><strong>ANN-to-SNN conversion</strong> — train a conventional network, then map activations to firing rates. Works, but defeats the purpose: you now run a conventional network inefficiently.</li>
+    <li><strong>e-prop</strong> (Bellec et al., 2020) — a local, online approximation to backpropagation through time. More biologically plausible, less accurate.</li>
+  </ul>
+
+  <p>Critically, <strong>all of these operate on point neurons</strong>. Nobody trains networks of multi-compartment Hodgkin–Huxley cells by gradient descent. The one genuine exception, Jaxley (2024), is differentiable multi-compartment simulation built on JAX — and it exists to fit <em>single cells</em> to experimental data, not to train networks.</p>
+
+  <h3>Wall 3 — time runs the wrong way</h3>
+
+  <p>A transformer consumes a token in one forward pass. A spiking network must simulate tens to hundreds of milliseconds of biological time to settle on anything — hundreds of timesteps per token.</p>
+
+  <p>So on a GPU, spikes do not save energy; they <em>add</em> a hundredfold overhead. The efficiency argument only pays off on event-driven hardware where a silent neuron costs nothing. On a dense matrix multiplier you pay full price for every zero.</p>
+
+  <h3>Wall 4 — biophysics is a bad parameterisation (the permanent one)</h3>
+
+  <p>Return to the Beniaguev result: one cortical neuron ≈ an 5–8 layer network. Now invert it.</p>
+
+  <div class="thesis">
+    <div class="label">The argument that ends the discussion</div>
+    <p>If one biophysical neuron computes what an 8-layer network computes — <strong>then use the 8-layer network.</strong> It evaluates the same function for a millionth of the cost. Ion channels, stiff ODEs and a 0.025 ms timestep are an extraordinarily expensive encoding of an input–output mapping that two matrices express directly.</p>
+  </div>
+
+  <p>This is also the accumulated lesson of forty years of neural networks: <strong>the unit barely matters.</strong> Sigmoid, tanh, ReLU, GELU — differences of a few percent. Architecture, objective and data scale are what move results. Making the unit a thousand times more biologically faithful would not improve a language model; it would multiply the electricity bill.</p>
+
+  <!-- ===================== PART 4 ===================== -->
+  <section class="part">
+    <div class="eyebrow"><span class="num">Part 04</span><span>Energy</span></div>
+    <h2>The 20-watt question</h2>
+  </section>
+
+  <p>The brain runs on about 20 watts — roughly a third of a single old 60 W incandescent bulb, burning continuously. Our simulations of it consume gigawatts. The natural question is why silicon is so hopeless.</p>
+
+  <p>The question contains a category error, and unpacking it is the most useful thing in this document.</p>
+
+  <h3>The hurricane</h3>
+
+  <p>A hurricane moves billions of tonnes of air and water. How many operations does it perform? None. It simply <em>is</em> — physics does the work at no computational cost.</p>
+
+  <p>Forecasting that same hurricane 24 hours ahead takes a supercomputer, megawatts and hours of compute. Nobody asks why weather models are so inefficient compared to the atmosphere, because the mismatch is obvious: the atmosphere does not solve Navier–Stokes. Navier–Stokes is <em>our description</em> of the atmosphere.</p>
+
+  <p>The brain is the same, only less obviously so. <strong>The brain does not compute the Hodgkin–Huxley equations. Ion channels simply open.</strong> Those equations are our attempt to describe them, and every simulation pays a translation tax the brain never sees.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Two paths from ion channels to a spike. The brain's path has no intermediate steps and costs 20 watts. The simulation's path adds four intermediate stages — model, discretise, arithmetic, data movement — and this added chain is the translation tax.">
+      <defs>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <!-- ROW 1: brain -->
+      <text class="lab t-bio" x="30" y="34">The brain</text>
+
+      <rect x="30" y="62" width="112" height="52" rx="2" fill="var(--na-soft)" stroke="var(--na)" stroke-width="1.4"/>
+      <text class="t" x="86" y="84" text-anchor="middle" font-size="11">ion</text>
+      <text class="t" x="86" y="99" text-anchor="middle" font-size="11">channels</text>
+
+      <line x1="150" y1="88" x2="748" y2="88" class="svg-bio" stroke-width="1.6" marker-end="url(#ar2)"/>
+      <text class="t-bio" x="449" y="76" text-anchor="middle" font-size="12">physics does it &#183; zero operations</text>
+
+      <rect x="756" y="62" width="112" height="52" rx="2" fill="var(--na-soft)" stroke="var(--na)" stroke-width="1.4"/>
+      <text class="t" x="812" y="93" text-anchor="middle" font-size="11">spike</text>
+
+      <text class="t-bio" x="30" y="136" font-size="12">Cost: 20 W</text>
+
+      <!-- ROW 2: simulation -->
+      <text class="lab t-si" x="30" y="196">Our simulation</text>
+
+      <rect x="30" y="222" width="112" height="52" rx="2" fill="var(--na-soft)" stroke="var(--na)" stroke-width="1.4"/>
+      <text class="t" x="86" y="244" text-anchor="middle" font-size="11">ion</text>
+      <text class="t" x="86" y="259" text-anchor="middle" font-size="11">channels</text>
+
+      <rect x="175" y="222" width="112" height="52" rx="2" fill="var(--k-soft)" stroke="var(--k)" stroke-width="1.4"/>
+      <text class="t" x="231" y="244" text-anchor="middle" font-size="11">describe</text>
+      <text class="t-dim" x="231" y="259" text-anchor="middle" font-size="10">4 ODEs</text>
+
+      <rect x="320" y="222" width="112" height="52" rx="2" fill="var(--k-soft)" stroke="var(--k)" stroke-width="1.4"/>
+      <text class="t" x="376" y="244" text-anchor="middle" font-size="11">discretise</text>
+      <text class="t-dim" x="376" y="259" text-anchor="middle" font-size="10">&#916;t = 0.025 ms</text>
+
+      <rect x="465" y="222" width="112" height="52" rx="2" fill="var(--k-soft)" stroke="var(--k)" stroke-width="1.4"/>
+      <text class="t" x="521" y="244" text-anchor="middle" font-size="11">compute</text>
+      <text class="t-dim" x="521" y="259" text-anchor="middle" font-size="10">float64</text>
+
+      <rect x="610" y="222" width="112" height="52" rx="2" fill="var(--k-soft)" stroke="var(--k)" stroke-width="1.4"/>
+      <text class="t" x="666" y="244" text-anchor="middle" font-size="11">move data</text>
+      <text class="t-dim" x="666" y="259" text-anchor="middle" font-size="10">DRAM</text>
+
+      <rect x="756" y="222" width="112" height="52" rx="2" fill="var(--na-soft)" stroke="var(--na)" stroke-width="1.4"/>
+      <text class="t" x="812" y="253" text-anchor="middle" font-size="11">spike</text>
+
+      <g class="svg-si" stroke-width="1.4" marker-end="url(#ar2)">
+        <line x1="144" y1="248" x2="169" y2="248"/>
+        <line x1="289" y1="248" x2="314" y2="248"/>
+        <line x1="434" y1="248" x2="459" y2="248"/>
+        <line x1="579" y1="248" x2="604" y2="248"/>
+        <line x1="724" y1="248" x2="750" y2="248"/>
+      </g>
+
+      <!-- bracket under the added stages -->
+      <path d="M175 288 L175 296 L722 296 L722 288" fill="none" stroke="var(--k)" stroke-width="1.2"/>
+      <text class="t-si" x="449" y="314" text-anchor="middle" font-size="12">the translation tax &#183; every stage here is ours, not biology's</text>
+    </svg>
+    <figcaption><b>Figure 2 — simulating a mechanism versus being one.</b> Both paths start and end identically. The brain's path contains no intermediate stages, which is why it costs nothing to "run." Everything between the two blue brackets is machinery we introduced in order to <em>predict</em> the outcome, and it is where the eight orders of magnitude go.</figcaption>
+  </figure>
+
+  <h3>The uncomfortable part: biology is not near any physical limit</h3>
+
+  <p>Landauer's principle sets a floor: erasing one bit costs at least <code>kT·ln2</code> ≈ 3 × 10<sup>−21</sup> J at room temperature. Measured against it, the brain does badly.</p>
+
+  <div class="table-wrap wide">
+    <table>
+      <caption>Spike cost from the cortical energy budget of Attwell &amp; Laughlin (2001), ~10<sup>9</sup> ATP per action potential including postsynaptic currents.</caption>
+      <thead>
+        <tr><th style="width:44%">Event</th><th style="width:26%">Energy</th><th style="width:30%">Multiple of Landauer floor</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Landauer limit, one bit</td><td class="n">3 × 10<sup>−21</sup> J</td><td class="n">1</td></tr>
+        <tr><td>Transistor switching (device level)</td><td class="n">~10<sup>−17</sup> J</td><td class="n si">~10<sup>3</sup></td></tr>
+        <tr><td>One synaptic release event</td><td class="n">~10<sup>−15</sup> J</td><td class="n bio">~10<sup>6</sup></td></tr>
+        <tr><td>One action potential</td><td class="n">~10<sup>−10</sup> J</td><td class="n bio">~10<sup>10</sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Read that carefully. <strong>A transistor is closer to the thermodynamic floor than a synapse is</strong> — by roughly a thousandfold. A single spike burns on the order of a billion ATP molecules. And the neuron is slow: hertz, against a transistor's gigahertz.</p>
+
+  <p>Silicon beats biology on both the energy and the speed of the elementary event. So the brain's eight-order advantage comes from somewhere else entirely: <strong>architecture</strong>. Which is the same thing as saying it comes from a list of specific taxes our simulators pay and brains do not.</p>
+
+  <h3>Tax 1 — we compute everything, always, whether or not anything happens</h3>
+
+  <p>This is the single largest item. A cortical neuron fires at roughly 1 Hz and a spike lasts about 1 ms, so the cell is doing something one thousandth of the time; at any moment only 1–5% of neurons are active at all. Silence is nearly free.</p>
+
+  <p>A simulator at <code>dt = 0.025 ms</code> performs 40,000 updates per second <em>per compartment</em>, regardless. Multiply by a thousand compartments and one detailed cell costs 40 million updates a second, of which a handful mean anything.</p>
+
+  <figure class="wide">
+    <svg viewBox="0 0 900 290" role="img" aria-label="Two timelines carrying identical information. The clock-driven one is updated at every one of forty thousand ticks per second. The event-driven one is updated only at the two moments a spike occurs.">
+      <defs>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <!-- clock-driven -->
+      <text class="lab t-si" x="30" y="46">Clock-driven</text>
+      <text class="t-dim" x="30" y="64" font-size="11">what simulators do</text>
+
+      <line x1="215" y1="100" x2="850" y2="100" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+      <path class="svg-si" stroke-width="1.3" d="M225 88V112 M245 88V112 M265 88V112 M285 88V112 M305 88V112 M325 88V112 M345 88V112 M365 88V112 M385 88V112 M405 88V112 M425 88V112 M445 88V112 M465 88V112 M485 88V112 M505 88V112 M525 88V112 M545 88V112 M565 88V112 M585 88V112 M605 88V112 M625 88V112 M645 88V112 M665 88V112 M685 88V112 M705 88V112 M725 88V112 M745 88V112 M765 88V112 M785 88V112 M805 88V112 M825 88V112 M845 88V112"/>
+
+      <!-- the two real events -->
+      <path class="svg-bio" stroke-width="2.2" fill="none" d="M405 100 L409 62 L413 126 L417 100"/>
+      <path class="svg-bio" stroke-width="2.2" fill="none" d="M685 100 L689 62 L693 126 L697 100"/>
+
+      <text class="t-si" x="215" y="146" font-size="12">40,000 updates / second / compartment</text>
+
+      <!-- event-driven -->
+      <text class="lab t-si" x="30" y="216">Event-driven</text>
+      <text class="t-dim" x="30" y="234" font-size="11">what the brain does</text>
+
+      <line x1="215" y1="212" x2="850" y2="212" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+      <path class="svg-bio" stroke-width="2.2" fill="none" d="M405 212 L409 174 L413 238 L417 212"/>
+      <path class="svg-bio" stroke-width="2.2" fill="none" d="M685 212 L689 174 L693 238 L697 212"/>
+
+      <text class="t-si" x="215" y="258" font-size="12">2 updates / second &#183; silence costs nothing</text>
+
+      <!-- ratio -->
+      <line x1="150" y1="100" x2="150" y2="212" stroke="var(--na)" stroke-width="1.2" marker-start="url(#ar3)" marker-end="url(#ar3)"/>
+      <text class="t-bio" x="140" y="150" text-anchor="end" font-size="12">10&#179;&#8211;10&#8308;&#215;</text>
+      <text class="t-bio" x="140" y="166" text-anchor="end" font-size="12">wasted</text>
+    </svg>
+    <figcaption><b>Figure 3 — the largest single source of waste.</b> Both timelines carry exactly the same information: two spikes. Discrete-time simulation is the price of not knowing in advance when something will happen, so we check continuously. Event-driven neuromorphic hardware removes this term outright — which is the entire design rationale behind chips like Loihi 2.</figcaption>
+  </figure>
+
+  <h3>Tax 2 — memory sits apart from computation</h3>
+
+  <p>In the brain, a synapse both stores its weight and applies it. Same physical object; the data travels a distance of zero. In a computer the weights live in DRAM, get carried to an arithmetic unit and carried back.</p>
+
+  <div class="table-wrap wide">
+    <table>
+      <caption>Figures from Horowitz, ISSCC 2014 (45 nm), the standard reference for energy per operation.</caption>
+      <thead>
+        <tr><th style="width:64%">Operation</th><th style="width:36%">Energy</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>32-bit integer add</td><td class="n">~0.1 pJ</td></tr>
+        <tr><td>32-bit float multiply</td><td class="n">~3.7 pJ</td></tr>
+        <tr><td>Read from SRAM cache</td><td class="n">~10 pJ</td></tr>
+        <tr><td><strong>Read from DRAM</strong></td><td class="n" style="color:var(--na)">~1,300 pJ</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Fetching an operand costs several hundred times the multiplication it feeds. And 10<sup>14</sup> synapses do not fit in cache, so every synaptic event is a trip to main memory. <strong>In a brain simulation, essentially the entire energy budget is data transport. The arithmetic is a rounding error.</strong></p>
+
+  <h3>Tax 3 — precision we do not need</h3>
+
+  <p>We compute in float64. Biology is filthy: vesicle release is probabilistic and often fails outright, channel gating is stochastic, spike timing jitters by milliseconds. Effective precision is perhaps 3–5 bits — and the noise is <em>used</em>, for exploration and regularisation.</p>
+
+  <p>Which produces a small absurdity: <strong>we spend 64-bit arithmetic plus an expensive random number generator in order to manufacture imprecision.</strong> Multiplier energy scales roughly with the square of bit width, which is exactly why quantisation is such a live topic in mainstream machine learning.</p>
+
+  <h3>Tax 4 — physics could be doing the integration</h3>
+
+  <p>A membrane is a capacitor. A capacitor with current flowing into it <em>is</em> an integrator — not a model of one. Add membrane leak and you have a resistor. Two components, continuous, no clock, picojoules.</p>
+
+  <p>Digitally: sample, multiply, accumulate, store, repeat 40,000 times a second. This is why Heidelberg's BrainScaleS is analogue — it builds circuits that behave like neurons rather than computing equations describing them, and consequently runs <em>thousands of times faster</em> than biology on very little power.</p>
+
+  <h3>Tax 5 — communication and synchronisation</h3>
+
+  <div class="table-wrap wide">
+    <table>
+      <thead>
+        <tr><th style="width:30%">Aspect</th><th style="width:35%">Brain</th><th style="width:35%">Computer</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Parallelism</td><td>86 × 10<sup>9</sup> elements, genuinely simultaneous</td><td>10<sup>3</sup>–10<sup>6</sup> cores</td></tr>
+        <tr><td>Message</td><td>A spike: 1 bit, asynchronous</td><td>A network packet: address, header, tens of bytes</td></tr>
+        <tr><td>Synchronisation</td><td>No global clock exists</td><td>Global barrier every timestep — 40,000 per second</td></tr>
+        <tr><td>Geometry</td><td>Three-dimensional, mostly short-range wiring</td><td>Essentially two-dimensional, long wires</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Two of these hurt disproportionately. Every simulation timestep is a barrier where all cores wait for the slowest. And distributing a clock signal across a die consumes a substantial share of a processor's power all by itself — an expense the brain, having no clock, never incurs.</p>
+
+  <h3>Where the orders of magnitude go</h3>
+
+  <div class="table-wrap wide">
+    <table>
+      <caption>Rough decomposition, multiplicative. Bars are logarithmic. Not one of these terms is a statement about silicon being a poor material.</caption>
+      <thead>
+        <tr><th style="width:52%">Source of loss</th><th style="width:16%">Factor</th><th class="bar-cell">Scale</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Simulating the implementation rather than performing the function</td><td class="n">10<sup>3</sup>–10<sup>6</sup></td><td class="bar-cell"><span class="bar" style="--w:100"></span></td></tr>
+        <tr><td>Discrete time instead of events</td><td class="n">10<sup>3</sup>–10<sup>4</sup></td><td class="bar-cell"><span class="bar" style="--w:67"></span></td></tr>
+        <tr><td>Data movement instead of computing in place</td><td class="n">10<sup>2</sup>–10<sup>3</sup></td><td class="bar-cell"><span class="bar" style="--w:50"></span></td></tr>
+        <tr><td>Digital integration instead of analogue</td><td class="n">10<sup>2</sup>–10<sup>3</sup></td><td class="bar-cell"><span class="bar" style="--w:50"></span></td></tr>
+        <tr><td>float64 instead of ~4 bits</td><td class="n">10<sup>1</sup>–10<sup>2</sup></td><td class="bar-cell"><span class="bar" style="--w:33"></span></td></tr>
+        <tr><td>Packets, barriers, clock distribution</td><td class="n">10<sup>1</sup>–10<sup>2</sup></td><td class="bar-cell"><span class="bar" style="--w:33"></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===================== PART 5 ===================== -->
+  <section class="part">
+    <div class="eyebrow"><span class="num">Part 05</span><span>What is actually being built</span></div>
+    <h2>Each tax is somebody's research programme</h2>
+  </section>
+
+  <h3>Hardware that removes a term</h3>
+
+  <div class="table-wrap wide">
+    <table>
+      <thead>
+        <tr><th style="width:26%">System</th><th style="width:30%">Approach</th><th style="width:44%">Term it attacks</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Intel Loihi 2</td><td>Digital, event-driven, on-chip learning</td><td>Discrete time — no spike, no operation</td></tr>
+        <tr><td>SpiNNaker2 (Manchester)</td><td>Many ARM cores, spike-oriented interconnect</td><td>Communication and synchronisation</td></tr>
+        <tr><td>BrainScaleS (Heidelberg)</td><td>Analogue circuits that <em>are</em> the dynamics</td><td>Digital integration; runs 10<sup>3</sup>–10<sup>4</sup>× faster than biology</td></tr>
+        <tr><td>Memristor crossbars</td><td>In-memory computing</td><td>Data movement — Ohm's law performs the matrix–vector product</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Worth noticing: quantisation, sparsity and mixture-of-experts routing are already mainstream in ordinary machine learning. Industry arrived at the brain's answers independently, driven purely by electricity bills.</p>
+
+  <h3>Spiking language models exist</h3>
+
+  <p>SpikeGPT (2023, ~260M parameters), SpikingBERT, Spikformer, and spike-driven transformer variants are real published systems. They work. They are also nowhere near the frontier, and they use point neurons — leaky integrate-and-fire. Biophysical content: zero.</p>
+
+  <h3>The transfer that actually works runs the other way</h3>
+
+  <p>The productive direction is not simulating biology but stealing its architectural tricks and implementing them cheaply. The field has a name — <strong>NeuroAI</strong>, after Zador et al. (2023) — and it has results:</p>
+
+  <ul>
+    <li><strong>Dendrites as a mechanism for local learning.</strong> Sacramento, Costa, Bengio &amp; Senn (2018) showed dendritic cortical microcircuits can approximate backpropagation <em>locally</em>, without weight transport. A candidate answer to the objection that backprop is biologically impossible.</li>
+    <li><strong>Active dendrites against catastrophic forgetting.</strong> Work from Numenta found dendritic gating improves multi-task and continual learning — a genuine open problem in machine learning, with biology supplying the hint.</li>
+    <li><strong>Bursts as an error signal.</strong> Payeur, Naud and colleagues (2021) proposed burst-dependent plasticity as a biological carrier for a learning signal.</li>
+    <li><strong>Dendrocentric learning</strong> — Boahen (Nature, 2023), arguing the dendrite, not the neuron, should be the unit of computation.</li>
+  </ul>
+
+  <p>The pattern is consistent: take the <em>idea</em>, discard the biophysics. Not "simulate the channels" but "a dendrite multiplies and gates — put multiplication in the layer."</p>
+
+  <!-- ===================== CONCLUSION ===================== -->
+  <section class="part">
+    <div class="eyebrow"><span class="num">Part 06</span><span>Conclusion</span></div>
+    <h2>What the "yet" is doing in the title</h2>
+  </section>
+
+  <div class="verdict wide">
+    <div>
+      <div class="h">One neuron, in isolation</div>
+      <div class="v yes">Solved</div>
+      <p>Since 1952. Runs on a laptop. Compute has never been the limit here.</p>
+    </div>
+    <div>
+      <div class="h">One neuron, in context</div>
+      <div class="v no">Blocked</div>
+      <p>Its 7,000 inputs are unmeasurable, and fitted parameters are non-identifiable.</p>
+    </div>
+    <div>
+      <div class="h">A brain, at scale</div>
+      <div class="v no">Blocked</div>
+      <p>~500 supercomputers for inference alone, and no algorithm to train it.</p>
+    </div>
+    <div>
+      <div class="h">Function without fidelity</div>
+      <div class="v yes">Working now</div>
+      <p>This is what deep learning already is — and why detail buys nothing.</p>
+    </div>
+  </div>
+
+  <p>Three claims worth carrying away.</p>
+
+  <p><strong>First: the brain is not an efficient simulator of a brain. It is the thing being simulated.</strong> Comparing the two directly is comparing a hurricane to a weather forecast. Ask instead how much energy a system purpose-built for the <em>function</em> requires, and the gap becomes 10<sup>2</sup>–10<sup>3</sup> — a tractable engineering problem, not a chasm.</p>
+
+  <p><strong>Second: fidelity and capability are pulling in opposite directions.</strong> Biophysical realism costs a millionfold and buys no functional advantage, because forty years of evidence say the unit is not what matters. Anyone who wants both is holding two different research programmes.</p>
+
+  <p><strong>Third: we currently possess both ends of the ladder and none of its middle.</strong> We can simulate one cell in exquisite detail. We can build something with broadly brain-like competence out of components that resemble neurons not at all. Between one cell and a cortical column, credit assignment, the inputs, and the interpretability all fail at once.</p>
+
+  <p>So the "yet" is honest, but it is not evenly distributed. Hardware efficiency will keep improving; that wall is soft. What does not obviously yield to time is the <em>training</em> problem — assigning credit across a spiking, recurrent, non-differentiable network without a global error signal. Biology solved it with mechanisms we have only recently begun to take seriously, and which we do not know how to scale.</p>
+
+  <p>That is the interesting part, and it is where the two ends of the ladder are most likely to eventually meet.</p>
+
+  <!-- ===================== APPENDIX ===================== -->
+  <section class="part">
+    <div class="eyebrow"><span class="num">Appendix</span><span>Working references</span></div>
+    <h2>Where to start experimenting</h2>
+  </section>
+
+  <details open>
+    <summary>Simulators</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:22%">Tool</th><th style="width:48%">Purpose</th><th style="width:30%">Notes</th></tr></thead>
+        <tbody>
+          <tr><td>NumPy + Matplotlib</td><td>Write Hodgkin–Huxley yourself, ~120 lines, forward Euler</td><td class="si">the mandatory first step</td></tr>
+          <tr><td>Brian2</td><td>Equations written as equations; spiking cells and networks</td><td class="si">pip, pure Python</td></tr>
+          <tr><td>NEURON (Yale)</td><td>Industry standard for multi-compartment models with real morphology</td><td class="bio">Windows install is fiddly; WSL is the fallback</td></tr>
+          <tr><td>Jaxley (2024)</td><td>Differentiable multi-compartment simulation on JAX — gradients w.r.t. channel densities</td><td class="si">the bridge to ML</td></tr>
+          <tr><td>NetPyNE</td><td>Declarative network construction over NEURON</td><td class="si">for networks</td></tr>
+          <tr><td>BluePyOpt</td><td>Evolutionary fitting of cell parameters to recordings</td><td class="si">addresses hole one</td></tr>
+          <tr><td>NEST</td><td>Very large networks of point neurons</td><td class="bio">Linux / Docker only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Open data</summary>
+    <ul>
+      <li><strong>Allen Cell Types Database</strong> — patch-clamp, morphology and transcriptome for the same cells, mouse and human, plus fitted biophysical models. Accessible via <code>allensdk</code>.</li>
+      <li><strong>NeuroMorpho.Org</strong> — 100,000+ reconstructed morphologies as <code>.swc</code>; load one straight into NEURON.</li>
+      <li><strong>ModelDB</strong> (Yale) — runnable models from published papers.</li>
+      <li><strong>MICrONS</strong> — cubic millimetre of mouse visual cortex, electron microscopy plus functional recordings.</li>
+      <li><strong>FlyWire</strong> — complete adult <em>Drosophila</em> connectome.</li>
+      <li><strong>Blue Brain Portal</strong> — rat cortical cell models across types.</li>
+      <li><strong>DANDI</strong> — raw electrophysiology in NWB format.</li>
+      <li><strong>Ion Channel Genealogy</strong> — catalogue of channel models.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Reading</summary>
+    <ul>
+      <li><strong>Koch — <em>Biophysics of Computation</em></strong>. How a single cell computes. Dendrites, channels, the neuron as an information-processing device. The closest match to the questions in this document.</li>
+      <li><strong>Izhikevich — <em>Dynamical Systems in Neuroscience</em></strong>. The neuron as a dynamical system, with phase portraits. Explains <em>why</em> a threshold exists and why firing patterns differ.</li>
+      <li><strong>Sterratt, Graham, Gillies &amp; Willshaw — <em>Principles of Computational Modelling in Neuroscience</em></strong>. The most practical entry point, with code.</li>
+      <li><strong>Dayan &amp; Abbott — <em>Theoretical Neuroscience</em></strong>. The standard reference.</li>
+      <li><strong>Carnevale &amp; Hines — <em>The NEURON Book</em></strong>. Manual for the standard tool.</li>
+      <li><strong>Neuromatch Academy</strong> — free course with notebooks.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Papers cited</summary>
+    <ul>
+      <li>Hodgkin &amp; Huxley (1952) — quantitative description of membrane current. Nobel Prize 1963.</li>
+      <li>Attwell &amp; Laughlin (2001) — energy budget for signalling in grey matter.</li>
+      <li>Prinz, Bucher &amp; Marder (2004) — similar network activity from disparate circuit parameters.</li>
+      <li>Markram et al. (2015) — reconstruction and simulation of neocortical microcircuitry. ~31,000 cells.</li>
+      <li>Beaulieu-Laroche et al. (2018) — enhanced dendritic compartmentalisation in human cortical neurons.</li>
+      <li>Sacramento, Costa, Bengio &amp; Senn (2018) — dendritic cortical microcircuits approximate backpropagation.</li>
+      <li>Neftci, Mostafa &amp; Zenke (2019) — surrogate gradient learning in spiking networks.</li>
+      <li>Bellec et al. (2020) — e-prop: local online learning in recurrent spiking networks.</li>
+      <li>Gidon et al. (2020, Science) — dendritic action potentials and XOR-like computation in human layer 2/3 neurons.</li>
+      <li>Beniaguev, Segev &amp; London (2021) — single cortical neurons as deep artificial neural networks.</li>
+      <li>Payeur, Naud et al. (2021) — burst-dependent synaptic plasticity as a credit-assignment mechanism.</li>
+      <li>Boahen (2023, Nature) — dendrocentric learning for synthetic intelligence.</li>
+      <li>Zador et al. (2023) — catalyzing next-generation AI through NeuroAI.</li>
+      <li>Horowitz (ISSCC 2014) — computing's energy problem; energy per operation at 45 nm.</li>
+    </ul>
+  </details>
+
+  <footer>
+    Compiled 13 August 2026 by <a href="/">David Mkrtchian</a> from a working conversation. Synthesis of published results — no primary data.<br>
+    Figures quoted at order-of-magnitude precision; the Frontier-equivalent extrapolation in Part 03 is a back-of-envelope estimate and is labelled as such.<br>
+    Amber denotes biology throughout; blue denotes silicon.
+  </footer>
+
+</article>
+</body>
+</html>

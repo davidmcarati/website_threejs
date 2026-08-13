@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — Designing a Security-Centered App · Case Study by David Mkrtchian</title>
+<meta name="description" content="A design case study by David Mkrtchian: how a stalker-focused threat model shaped a social event app — five defense layers, eight database-enforced invariants, alias identity, and the UI that carries each guarantee.">
+<meta name="author" content="David Mkrtchian">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#0b0a08">
+<link rel="canonical" href="https://www.davidmcarati.info/work/showup/">
+<meta property="og:title" content="ShowUP — Designing a Security-Centered App">
+<meta property="og:description" content="Threat model → five defense layers → eight invariants → the screens that carry them. A security-centered design case study.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.davidmcarati.info/work/showup/">
+<meta property="og:site_name" content="David Mkrtchian">
+<meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ShowUP — Designing a Security-Centered App">
+<meta name="twitter:description" content="Threat model → five defense layers → eight invariants → the screens that carry them.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "ShowUP — Designing a Security-Centered App",
+    "description": "How a stalker-focused threat model shaped a social event app: five defense layers, eight database-enforced invariants, alias identity, and the UI that carries each guarantee.",
+    "url": "https://www.davidmcarati.info/work/showup/",
+    "datePublished": "2026-08-13",
+    "author": { "@type": "Person", "name": "David Mkrtchian", "url": "https://www.davidmcarati.info/" }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tuff.css">
+<style>
+  /* ---- case-review page furniture (extends tuff.css) ---- */
+  .hero{ display:flex; align-items:center; gap:18px; margin-bottom:10px; }
+  .hero img{ width:52px; height:52px; }
+  .kicker{ font-family:var(--mono); font-size:10px; font-weight:800; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--amber); margin-bottom:8px; }
+  .meta{ font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--dim);
+    text-transform:uppercase; margin-top:6px; }
+
+  .grp{ display:flex; align-items:baseline; gap:11px; margin:52px 0 18px; }
+  .grp .n{ font-family:var(--mono); font-size:11px; font-weight:800; letter-spacing:.16em; color:var(--amber); }
+  .grp .t{ font-family:var(--display); font-weight:800; font-size:17px; letter-spacing:-.01em; text-transform:uppercase; }
+  .grp .ln{ flex:1; height:1px; background:var(--rule); }
+
+  .cols2{ display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  @media(max-width:860px){ .cols2{ grid-template-columns:1fr; } }
+
+  /* invariants table */
+  table.inv{ width:100%; border-collapse:collapse; margin:8px 0 4px; }
+  table.inv th{ font-family:var(--mono); font-size:9.5px; font-weight:800; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--dim); text-align:left; padding:8px 14px 8px 0;
+    border-bottom:1px solid var(--rule); }
+  table.inv td{ font-size:13px; line-height:1.5; color:var(--body); padding:10px 14px 10px 0;
+    border-bottom:1px solid var(--rule); vertical-align:top; }
+  table.inv td.id{ font-family:var(--mono); font-weight:800; font-size:11px; color:var(--amber); white-space:nowrap; }
+  table.inv td b{ color:var(--ink); font-weight:600; }
+
+  /* diagrams */
+  .diagram{ border:1px solid var(--rule); background:var(--ground); padding:10px;
+    overflow-x:auto; margin:10px 0 6px; }
+  .diagram svg{ display:block; min-width:760px; width:100%; height:auto; }
+  .figcap{ font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--dim); margin:8px 0 0; }
+
+  /* mockup frames — same treatment as GALLERY-v2 */
+  .shots{ display:grid; grid-template-columns:repeat(auto-fill,minmax(268px,1fr)); gap:30px 22px; margin-top:14px; }
+  .cell{ min-width:0; }
+  .frame{ height:560px; overflow:hidden; border:1px solid var(--rule); background:var(--ground); position:relative; }
+  .frame iframe{ width:452px; height:1000px; border:0; transform:scale(.585); transform-origin:top left; }
+  .cap{ display:flex; align-items:baseline; gap:8px; padding:9px 0 0; }
+  .cap .id{ font-family:var(--mono); font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--amber); }
+  .cap .nm{ font-family:var(--display); font-weight:700; font-size:12.5px; letter-spacing:-.01em; text-transform:uppercase; }
+  .cap a{ margin-left:auto; font-family:var(--mono); font-size:9px; letter-spacing:.12em; color:var(--dim); text-decoration:none; }
+  .cap a:hover{ color:var(--amber); }
+  .why{ font-size:12.5px; line-height:1.55; color:var(--muted); margin:7px 0 0; }
+  .why b{ color:var(--ink); font-weight:600; }
+
+  /* limits table */
+  table.lim{ width:100%; border-collapse:collapse; }
+  table.lim td{ font-size:13px; line-height:1.5; color:var(--body); padding:9px 16px 9px 0;
+    border-bottom:1px solid var(--rule); vertical-align:top; }
+  table.lim td:last-child{ color:var(--muted); }
+
+  .srcs{ columns:2; column-gap:34px; font-size:12.5px; line-height:2; }
+  @media(max-width:700px){ .srcs{ columns:1; } }
+  .srcs a{ color:var(--body); text-decoration:none; border-bottom:1px solid var(--rule); }
+  .srcs a:hover{ color:var(--amber); border-color:var(--amber); }
+  .srcs .id{ font-family:var(--mono); font-size:10px; font-weight:800; color:var(--amber); margin-right:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HEADER ================= -->
+  <p style="margin:0 0 26px"><a href="/" style="font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-decoration:none">← davidmcarati.info</a></p>
+  <div class="hero">
+    <img src="logo-mark.svg" alt="ShowUP logo">
+    <div>
+      <div class="kicker">Case Review · Design Documentation</div>
+      <h1 class="h-xl" style="margin:0">Designing a<br>security-centered app</h1>
+    </div>
+  </div>
+  <p class="prose" style="max-width:74ch">
+    <b>ShowUP</b> is a social network built entirely around local events — no event, no post.
+    People use it to physically show up at parties, gigs and gatherings, which makes it different
+    from an ordinary social app in one uncomfortable way: <b>a leak here isn't embarrassing, it's a
+    stranger knowing where you will be on Friday night.</b> This review walks through how that
+    single fact shaped the whole design — the threat model, the layered defenses, the app flow,
+    and the mockups-v2 screens that carry each guarantee into the UI.
+  </p>
+  <div class="meta">Compiled 2026-08-13 · From design-documentation 01–19 &amp; mockups-v2 · Accumulative — supersedes nothing</div>
+
+  <!-- ================= 1 · THREAT MODEL ================= -->
+  <div class="grp"><span class="n">01</span><span class="t">The threat model</span><span class="ln"></span></div>
+  <div class="cols2">
+    <div>
+      <p class="prose">
+        The core adversary is a <b>stalker</b>: a stranger trying to track a specific person across
+        events to find them in the real world. Everything else follows from making that impossible.
+        The answer is not invisibility — a hidden person can't be counted, can't chat, can't be
+        checked at the door. The answer is <b>pseudonymity relative to the viewer</b>:
+      </p>
+      <p class="prose">
+        <b>Friends see the real you.</b> Real name, where you're going, what you host. You are not
+        hiding from your mates.<br>
+        <b>Strangers see a fresh generated alias per event</b> — <span class="mono amber">DrunkBeaver67</span>
+        here, <span class="mono amber">SneakyOtter12</span> there — with no way to link the two.
+        Countable within one event, unlinkable across events.
+      </p>
+    </div>
+    <div>
+      <p class="prose">
+        Two further adversaries round out the model. The <b>person holding your unlocked phone</b>
+        — a friend "just checking something", a snatch-and-scroll at a party — is answered by a
+        local app-lock PIN with a background blur cover. And the <b>gatecrasher at the venue door</b>
+        is answered by per-guest single-use door codes, verified atomically.
+      </p>
+      <p class="prose">
+        Crucially, every network-facing guarantee must hold <b>in the database itself</b> (Row-Level
+        Security), so a modified client changes nothing. The UI is a convenience; Postgres is the
+        boundary.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= 2 · LAYERED DEFENSE ================= -->
+  <div class="grp"><span class="n">02</span><span class="t">Five layers, one story</span><span class="ln"></span></div>
+  <p class="prose" style="max-width:78ch">
+    Security here is not a module — it's a stack of independent layers, each answering a different
+    attacker, each surviving the failure of the others.
+  </p>
+  <div class="diagram">
+    <svg viewBox="0 0 980 430" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- layer bands -->
+      <g>
+        <rect x="20"  y="20"  width="940" height="66" fill="#191411" stroke="#2C221C"/>
+        <rect x="20"  y="98"  width="940" height="66" fill="#191411" stroke="#2C221C"/>
+        <rect x="20"  y="176" width="940" height="66" fill="#191411" stroke="#F6B23C" stroke-width="1.5"/>
+        <rect x="20"  y="254" width="940" height="66" fill="#191411" stroke="#2C221C"/>
+        <rect x="20"  y="332" width="940" height="66" fill="#191411" stroke="#2C221C"/>
+      </g>
+      <!-- layer numbers -->
+      <g font-size="10" font-weight="800" fill="#F6B23C" letter-spacing="2">
+        <text x="38" y="58">L5</text><text x="38" y="136">L4</text>
+        <text x="38" y="214">L3</text><text x="38" y="292">L2</text><text x="38" y="370">L1</text>
+      </g>
+      <!-- layer names -->
+      <g font-family="Montserrat,sans-serif" font-size="14" font-weight="800" fill="#F0EAE2">
+        <text x="80" y="47">THE FRONT DOOR — REGISTRATION</text>
+        <text x="80" y="125">THE GUEST WALL — ANON TIER</text>
+        <text x="80" y="203" fill="#F6B23C">THE ALIAS ENGINE — IDENTITY</text>
+        <text x="80" y="281">THE DEVICE — APP-LOCK</text>
+        <text x="80" y="359">THE PHYSICAL DOOR — CHECK-IN</text>
+      </g>
+      <!-- what each stops -->
+      <g font-size="10.5" fill="#A2968C">
+        <text x="80" y="66">Email verification · disposable-domain blocklist · ~2 signups/IP/day · never asks a phone number</text>
+        <text x="80" y="144">No account → venues, venue events and attendee counts only. Never a user profile, never a name.</text>
+        <text x="80" y="222" fill="#D9D2C9">Fresh alias + generated avatar per event · encrypted mapping, key outside the DB · unfindable by search</text>
+        <text x="80" y="300">Local PIN (salted hash, secure enclave, never synced) · biometric unlock · blur cover over app-switcher snapshot</text>
+        <text x="80" y="378">Per-guest single-use 6-char code · atomic check-in (FOR UPDATE) · throttled, never hard-locked · alias shown at door</text>
+      </g>
+      <!-- adversary column -->
+      <g font-size="9.5" font-weight="700" fill="#8A7D73" letter-spacing="1" text-anchor="end">
+        <text x="944" y="50">STOPS: BOTS ·</text><text x="944" y="63">FAKE ACCOUNTS</text>
+        <text x="944" y="128">STOPS: ANONYMOUS</text><text x="944" y="141">BROWSING / SCRAPING</text>
+        <text x="944" y="206" fill="#F6B23C">STOPS: STALKERS ·</text><text x="944" y="219" fill="#F6B23C">CROSS-EVENT TRACKING</text>
+        <text x="944" y="284">STOPS: WHOEVER HOLDS</text><text x="944" y="297">YOUR UNLOCKED PHONE</text>
+        <text x="944" y="362">STOPS: GATECRASHERS ·</text><text x="944" y="375">PASS-BACK AT THE DOOR</text>
+      </g>
+    </svg>
+  </div>
+  <p class="figcap">Fig. 1 — The defense stack. L3 (amber) is the load-bearing layer: every read path resolves identity through it, enforced by RLS in the database.</p>
+
+  <!-- ================= 3 · INVARIANTS ================= -->
+  <div class="grp"><span class="n">03</span><span class="t">The eight invariants</span><span class="ln"></span></div>
+  <p class="prose" style="max-width:78ch">
+    The security spec (doc 18) reduces the whole design to eight invariants. They are
+    <b>merge gates, not aspirations</b> — an adversarial test suite runs them in CI against every
+    read path as ten different actors (guest, stranger, friend, blocked, host, door staff…), and a
+    change that breaks one does not merge. Not behind a flag, not "temporarily".
+  </p>
+  <table class="inv">
+    <tr><th style="width:44px">#</th><th>Invariant</th></tr>
+    <tr><td class="id">I1</td><td>A stranger cannot resolve a private user's real identity through <b>any</b> read path, at any event.</td></tr>
+    <tr><td class="id">I2</td><td>A private user's aliases cannot be linked to each other across events.</td></tr>
+    <tr><td class="id">I3</td><td>A guest sees <b>only</b> venue profiles, venue-hosted approved public events, their posts, and attendee <b>counts</b>. Never a user profile, never a name.</td></tr>
+    <tr><td class="id">I4</td><td>Private users are <b>unfindable by search</b> — the "hidden user" response is byte-identical to "no such user", with no timing difference. A distinguishable response is a probe oracle.</td></tr>
+    <tr><td class="id">I5</td><td>Every guarantee holds <b>in the database</b>. A modified client changes nothing.</td></tr>
+    <tr><td class="id">I6</td><td>The <span class="mono">service_role</span> key never reaches a client bundle, a commit, or a log.</td></tr>
+    <tr><td class="id">I7</td><td>Every alias reveal is written to an append-only audit log — including passive reads.</td></tr>
+    <tr><td class="id">I8</td><td>Media is never reachable by a durable unauthenticated URL — signed, expiring links only; EXIF stripped on upload.</td></tr>
+  </table>
+
+  <!-- ================= 4 · APP FLOW ================= -->
+  <div class="grp"><span class="n">04</span><span class="t">The app flow</span><span class="ln"></span></div>
+  <p class="prose" style="max-width:78ch">
+    The flow reads left to right: launch, the wall, the core loop, the physical door. Each dashed
+    line is a security boundary — a tier you cannot cross without earning it (registering,
+    joining, being a friend, being the host).
+  </p>
+  <div class="diagram">
+    <svg viewBox="0 0 1180 560" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <defs>
+        <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#8A7D73"/>
+        </marker>
+        <marker id="arA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#F6B23C"/>
+        </marker>
+      </defs>
+      <style>
+        .nd{ fill:#191411; stroke:#2C221C; }
+        .ndA{ fill:#191411; stroke:#F6B23C; stroke-width:1.4; }
+        .lb{ font-size:11px; font-weight:800; fill:#F0EAE2; text-anchor:middle; letter-spacing:.5px; }
+        .sb{ font-size:8.5px; fill:#A2968C; text-anchor:middle; }
+        .sbA{ font-size:8.5px; fill:#F6B23C; text-anchor:middle; }
+        .fl{ stroke:#8A7D73; fill:none; marker-end:url(#ar); }
+        .flA{ stroke:#F6B23C; fill:none; marker-end:url(#arA); stroke-width:1.3; }
+        .wall{ stroke:#F6B23C; stroke-dasharray:5 5; opacity:.55; }
+        .wl{ font-size:9px; font-weight:800; fill:#F6B23C; letter-spacing:2px; }
+      </style>
+
+      <!-- ===== column captions ===== -->
+      <g font-size="9.5" font-weight="800" letter-spacing="2" fill="#8A7D73">
+        <text x="30" y="28">LAUNCH</text>
+        <text x="310" y="28">GUEST TIER</text>
+        <text x="620" y="28">REGISTERED — THE CORE LOOP</text>
+        <text x="990" y="28">THE DOOR</text>
+      </g>
+
+      <!-- ===== launch ===== -->
+      <rect class="nd" x="26" y="48" width="150" height="46"/>
+      <text class="lb" x="101" y="68">A1 SPLASH</text>
+      <text class="sb" x="101" y="82">cold start</text>
+
+      <rect class="ndA" x="26" y="130" width="150" height="56"/>
+      <text class="lb" x="101" y="152">A8 APP-LOCK</text>
+      <text class="sbA" x="101" y="166">PIN / biometric · local only</text>
+      <text class="sbA" x="101" y="177">blur cover on background</text>
+
+      <rect class="nd" x="26" y="222" width="150" height="46"/>
+      <text class="lb" x="101" y="242">SIGNED IN?</text>
+      <text class="sb" x="101" y="256">route by session</text>
+
+      <path class="fl" d="M101,94 L101,130"/>
+      <path class="fl" d="M101,186 L101,222"/>
+
+      <!-- ===== guest tier ===== -->
+      <rect class="nd" x="290" y="120" width="170" height="56"/>
+      <text class="lb" x="375" y="142">A2 GUEST LANDING</text>
+      <text class="sb" x="375" y="156">venue shop-window</text>
+      <text class="sb" x="375" y="167">counts only · read only</text>
+
+      <rect class="nd" x="290" y="210" width="170" height="46"/>
+      <text class="lb" x="375" y="230">D3 VENUE PROFILE</text>
+      <text class="sb" x="375" y="244">address · rating · events</text>
+
+      <rect class="nd" x="290" y="300" width="170" height="66"/>
+      <text class="lb" x="375" y="322">A3 SIGN UP</text>
+      <text class="sb" x="375" y="336">email or OAuth · never a phone</text>
+      <text class="sb" x="375" y="347">disposable-mail + IP checks</text>
+      <text class="sb" x="375" y="358">→ verify → region</text>
+
+      <rect class="ndA" x="290" y="400" width="170" height="56"/>
+      <text class="lb" x="375" y="422">A7 PRIVACY SETUP</text>
+      <text class="sbA" x="375" y="436">the private/public choice,</text>
+      <text class="sbA" x="375" y="447">taught before the feed</text>
+
+      <path class="fl" d="M176,240 C230,240 240,148 290,148"/>
+      <text class="sb" x="228" y="180" text-anchor="start">guest</text>
+      <path class="fl" d="M375,176 L375,210"/>
+      <path class="fl" d="M375,256 L375,300"/>
+      <text class="sb" x="382" y="284" text-anchor="start">sign up CTA</text>
+      <path class="fl" d="M375,366 L375,400"/>
+
+      <!-- ===== the wall ===== -->
+      <line class="wall" x1="500" y1="40" x2="500" y2="470"/>
+      <text class="wl" x="493" y="500" transform="rotate(-90 493 500)" text-anchor="start">THE SIGN-UP WALL · I3</text>
+
+      <!-- ===== registered core loop ===== -->
+      <rect class="nd" x="545" y="120" width="160" height="56"/>
+      <text class="lb" x="625" y="142">B1 HOME FEED</text>
+      <text class="sb" x="625" y="156">upcoming events, city-scoped</text>
+      <text class="sb" x="625" y="167">nudged by friends</text>
+
+      <rect class="ndA" x="545" y="220" width="160" height="66"/>
+      <text class="lb" x="625" y="242">C1 EVENT DETAIL</text>
+      <text class="sbA" x="625" y="256">public → real names</text>
+      <text class="sbA" x="625" y="267">private → per-event alias</text>
+      <text class="sb" x="625" y="278">guests → count only</text>
+
+      <rect class="nd" x="545" y="330" width="160" height="46"/>
+      <text class="lb" x="625" y="350">C4 CREATE EVENT</text>
+      <text class="sb" x="625" y="364">public / friends / invite</text>
+
+      <rect class="nd" x="760" y="120" width="160" height="56"/>
+      <text class="lb" x="840" y="142">C3 EVENT CHAT</text>
+      <text class="sb" x="840" y="156">joined only · no backfill</text>
+      <text class="sb" x="840" y="167">before your joined_at</text>
+
+      <rect class="ndA" x="760" y="220" width="160" height="56"/>
+      <text class="lb" x="840" y="242">E5 FRIEND REQUEST</text>
+      <text class="sbA" x="840" y="256">to an alias — consent is</text>
+      <text class="sbA" x="840" y="267">the only unmask path</text>
+
+      <rect class="nd" x="760" y="330" width="160" height="46"/>
+      <text class="lb" x="840" y="350">C7 MY DOOR CODE</text>
+      <text class="sb" x="840" y="364">personal 6-char ticket</text>
+
+      <path class="fl" d="M460,148 L545,148" stroke-dasharray="5 5"/>
+      <text class="sbA" x="502" y="140" text-anchor="middle">register</text>
+      <path class="fl" d="M625,176 L625,220"/>
+      <path class="fl" d="M625,286 L625,330"/>
+      <text class="sb" x="632" y="312" text-anchor="start">host side</text>
+      <path class="fl" d="M705,238 C730,238 735,148 760,148"/>
+      <text class="sb" x="726" y="186" text-anchor="start">join</text>
+      <path class="fl" d="M840,176 L840,220"/>
+      <text class="sb" x="847" y="202" text-anchor="start">met someone</text>
+      <path class="fl" d="M705,262 C725,262 735,348 760,348"/>
+      <text class="sb" x="716" y="310" text-anchor="start">joined</text>
+
+      <!-- ===== the physical door ===== -->
+      <line class="wall" x1="955" y1="40" x2="955" y2="470"/>
+      <text class="wl" x="948" y="500" transform="rotate(-90 948 500)" text-anchor="start">HOST / DOOR STAFF ONLY</text>
+
+      <rect class="ndA" x="990" y="220" width="170" height="76"/>
+      <text class="lb" x="1075" y="242">C6 DOOR CHECK</text>
+      <text class="sbA" x="1075" y="256">code → atomic check-in, once</text>
+      <text class="sbA" x="1075" y="267">throttled, never hard-locked</text>
+      <text class="sb" x="1075" y="278">private guest shows as alias</text>
+      <text class="sb" x="1075" y="289">even to staff</text>
+
+      <path class="flA" d="M920,348 C960,348 962,262 990,262"/>
+      <text class="sbA" x="944" y="316" text-anchor="middle" transform="rotate(-62 944 316)">show code</text>
+
+      <!-- ===== bottom annotation ===== -->
+      <g font-size="9.5" fill="#8A7D73">
+        <text x="26" y="540">EVERY BOUNDARY ABOVE IS ENFORCED IN POSTGRES RLS (I5) — THE CLIENT ONLY DRAWS IT.</text>
+        <text x="26" y="554" fill="#F6B23C">AMBER NODES = WHERE THE SECURITY MODEL BECOMES VISIBLE UI.</text>
+      </g>
+    </svg>
+  </div>
+  <p class="figcap">Fig. 2 — App flow with security boundaries. Dashed verticals are tier walls; deep links can never cross one on their own — every state-changing route stops at a confirmation screen.</p>
+
+  <!-- ================= 5 · SCREENS ================= -->
+  <div class="grp"><span class="n">05</span><span class="t">Screens — where the model becomes UI</span><span class="ln"></span></div>
+  <p class="prose" style="max-width:78ch">
+    Live mockups-v2 embeds, grouped by the security story each one carries. Every frame is the
+    real HTML mockup — open any of them full-size.
+  </p>
+
+  <div class="sect"><span class="h-s">The wall — guest tier &amp; the front door</span></div>
+  <div class="shots">
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/A2-guest-landing.html" loading="lazy" title="A2 Guest Landing"></iframe></div>
+      <div class="cap"><span class="id">A2</span><span class="nm">Guest landing</span><a href="mockups-v2/A2-guest-landing.html">OPEN ›</a></div>
+      <p class="why">The deliberately narrow shop-window (<b>I3</b>): venues, venue events, photos and
+      a bare attendee <b>count</b>. No user is ever rendered — not by name, not by alias. The wall
+      doubles as the conversion funnel: "42 going" without <i>who</i> is the sign-up pitch.</p>
+    </div>
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/A3-signup.html" loading="lazy" title="A3 Sign Up"></iframe></div>
+      <div class="cap"><span class="id">A3</span><span class="nm">Sign up</span><a href="mockups-v2/A3-signup.html">OPEN ›</a></div>
+      <p class="why">Data minimization at the door: email or OAuth, <b>never a phone number</b>.
+      Behind it, layered anti-abuse — disposable-domain blocklist (synced, not hand-curated),
+      ~2 signups per IP per day stored as salted hashes and purged in 48h.</p>
+    </div>
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/A7-privacy-setup.html" loading="lazy" title="A7 Privacy Setup"></iframe></div>
+      <div class="cap"><span class="id">A7</span><span class="nm">Privacy setup</span><a href="mockups-v2/A7-privacy-setup.html">OPEN ›</a></div>
+      <p class="why">The private/public choice is taught <b>during onboarding</b>, not buried in
+      settings — the alias model is a selling point, and an uninformed default would betray it.
+      Private means unlinkable to strangers, not hidden from friends.</p>
+    </div>
+  </div>
+
+  <div class="sect"><span class="h-s">Identity — the alias engine</span></div>
+  <div class="shots">
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/C1-event-detail.html" loading="lazy" title="C1 Event Detail"></iframe></div>
+      <div class="cap"><span class="id">C1</span><span class="nm">Event detail</span><a href="mockups-v2/C1-event-detail.html">OPEN ›</a></div>
+      <p class="why">The atomic unit. One attendee list, three renderings: friends resolve real
+      people, strangers see per-event aliases with generated avatars, guests see a number. The
+      resolver lives in the database (<b>I1, I5</b>) — the screen just draws what it's given.</p>
+    </div>
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/C3-event-chat.html" loading="lazy" title="C3 Event Chat"></iframe></div>
+      <div class="cap"><span class="id">C3</span><span class="nm">Event chat</span><a href="mockups-v2/C3-event-chat.html">OPEN ›</a></div>
+      <p class="why">Join = enter the chat. Aliases are stable <i>within</i> the event, so mute/ban
+      still works; realtime subscriptions are authorized separately from table RLS, and a late
+      joiner gets <b>no backfill older than their join watermark</b>.</p>
+    </div>
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/E5-alias-friend-request.html" loading="lazy" title="E5 Alias Friend Request"></iframe></div>
+      <div class="cap"><span class="id">E5</span><span class="nm">Alias friend request</span><a href="mockups-v2/E5-alias-friend-request.html">OPEN ›</a></div>
+      <p class="why">The one sanctioned path through the alias: a friend request <b>to the alias
+      itself</b>, unmasking only on mutual acceptance. Two pending requests to the same hidden
+      person must be indistinguishable from requests to two different people — even a "duplicate"
+      error would be a correlation oracle.</p>
+    </div>
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/D2-user-profile.html" loading="lazy" title="D2 User Profile"></iframe></div>
+      <div class="cap"><span class="id">D2</span><span class="nm">User profile (other)</span><a href="mockups-v2/D2-user-profile.html">OPEN ›</a></div>
+      <p class="why">A private profile is unfindable by search (<b>I4</b>) and shows a stranger
+      nothing — with a response identical to "no such user". Public profiles are findable by
+      design: protection is opt-in.</p>
+    </div>
+  </div>
+
+  <div class="sect"><span class="h-s">The device — someone is holding your phone</span></div>
+  <div class="shots">
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/A8-lock-screen.html" loading="lazy" title="A8 Lock Screen"></iframe></div>
+      <div class="cap"><span class="id">A8</span><span class="nm">Lock screen</span><a href="mockups-v2/A8-lock-screen.html">OPEN ›</a></div>
+      <p class="why">The network can't help when the attacker holds your unlocked phone at the
+      party. PIN or biometric on launch and on foregrounding; a blur cover hides the app-switcher
+      snapshot. Progressive backoff on failures, no wipe.</p>
+    </div>
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/G3-app-lock-setup.html" loading="lazy" title="G3 App Lock Setup"></iframe></div>
+      <div class="cap"><span class="id">G3</span><span class="nm">App-lock setup</span><a href="mockups-v2/G3-app-lock-setup.html">OPEN ›</a></div>
+      <p class="why">The PIN is stored as a salted hash in the OS secure enclave and <b>never leaves
+      the device</b> — so there is deliberately no "reset via email" backdoor. Forgot it? Sign out
+      and re-authenticate; the account credential is the real key.</p>
+    </div>
+  </div>
+
+  <div class="sect"><span class="h-s">The physical door — bridging RSVP to reality</span></div>
+  <div class="shots">
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/C7-my-door-code.html" loading="lazy" title="C7 My Door Code"></iframe></div>
+      <div class="cap"><span class="id">C7</span><span class="nm">My door code</span><a href="mockups-v2/C7-my-door-code.html">OPEN ›</a></div>
+      <p class="why">Every guest gets their own 6-char alphanumeric code — a personal ticket, not a
+      shared password. Single-use by design, which kills pass-back at the door.</p>
+    </div>
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/C6-door-check.html" loading="lazy" title="C6 Door Check"></iframe></div>
+      <div class="cap"><span class="id">C6</span><span class="nm">Door check</span><a href="mockups-v2/C6-door-check.html">OPEN ›</a></div>
+      <p class="why">The host — or delegated door staff with strictly door-scoped rights — verifies
+      the code. Check-in is atomic (<span class="mono">FOR UPDATE</span>): a code marks used exactly
+      once even under simultaneous scans. ~10 wrong attempts throttles but <b>never hard-locks</b> —
+      a queue at a club door can't be bricked. A private guest shows as their alias, even to staff.</p>
+    </div>
+    <div class="cell">
+      <div class="frame"><iframe src="mockups-v2/B1-home-feed.html" loading="lazy" title="B1 Home Feed"></iframe></div>
+      <div class="cap"><span class="id">B1</span><span class="nm">Home feed</span><a href="mockups-v2/B1-home-feed.html">OPEN ›</a></div>
+      <p class="why">The everyday screen, quietly shaped by the model: city-scoped (a region
+      <i>setting</i>, not live GPS), forward-looking, friend-nudged. Location privacy by never
+      collecting location.</p>
+    </div>
+  </div>
+
+  <!-- ================= 6 · HONEST LIMITS ================= -->
+  <div class="grp"><span class="n">06</span><span class="t">What it doesn't promise</span><span class="ln"></span></div>
+  <p class="prose" style="max-width:78ch">
+    A security-centered design is defined as much by its stated limits as by its guarantees —
+    each one is written down so it's never mistaken for a gap, and so the Privacy Policy can
+    describe it honestly.
+  </p>
+  <table class="lim">
+    <tr><td><b>Content identifies people.</b> A face in a photo, a distinctive writing style</td><td>Cannot be solved technically — the alias protects metadata, not content.</td></tr>
+    <tr><td><b>Small events shrink the crowd</b> an alias hides in</td><td>Accepted — the alias still doesn't reveal identity.</td></tr>
+    <tr><td><b>A stolen backup</b> reveals who exists and who attended what</td><td>Only the alias mapping is encrypted; said plainly in the policy. The key lives outside the database precisely so backups don't carry it.</td></tr>
+    <tr><td><b>The app PIN is not forensics-grade</b></td><td>It stops the person at the party, not a lab. Full-disk encryption is the OS's job.</td></tr>
+    <tr><td><b>No root detection, cert pinning, screenshot blocking</b></td><td>Defeatable theater — cost exceeds benefit when the database is the boundary.</td></tr>
+    <tr><td><b>Offline check-in can double-enter</b></td><td>Detected on sync and reported, never silently prevented.</td></tr>
+  </table>
+
+  <!-- ================= SOURCES ================= -->
+  <div class="grp"><span class="n">§</span><span class="t">Behind this review</span><span class="ln"></span></div>
+  <p class="prose" style="max-width:78ch">
+    Distilled from nineteen internal design documents — concept, guest tier &amp; RLS amendments,
+    anti-abuse registration, app-lock PIN, door-staff delegation, the security requirements &amp;
+    adversarial test spec, and alias friend requests — plus the full mockups-v2 screen set.
+    Every frame above embeds the real HTML mockup; diagrams are hand-drawn inline SVG.
+  </p>
+
+  <p class="note">
+    A work sample by <a href="/" style="color:var(--amber);text-decoration:none">David Mkrtchian</a> —
+    product design, threat modelling, and system architecture for ShowUP, 2026.
+  </p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — B1 Home Feed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">B1</span> · Home Feed</h1>
+    <p>The core screen. <b>The feed is photography</b> — a nightlife app whose feed is text on black
+    has nothing to sell. The image is the loud moment; the friend line is the only thing allowed to
+    compete, because it is the decision the product exists to serve.</p>
+  </div>
+
+  <div class="device">
+    <div class="status"><span>23:04</span><span>YEREVAN</span></div>
+
+    <div class="topbar">
+      <div class="brand">SHOW<em>UP</em></div>
+      <div class="topact"><span class="mono dim" style="font-size:9px;letter-spacing:.14em">3 NEW</span></div>
+    </div>
+
+    <div class="pad">
+      <div class="chips">
+        <span class="chip on">Tonight</span>
+        <span class="chip">Weekend</span>
+        <span class="chip">Music</span>
+        <span class="chip">Friends going</span>
+      </div>
+
+      <div class="day"><span class="d1">What's on</span><span class="d2">FRI 19 JUL</span><span class="ln"></span></div>
+
+      <!-- 1 · venue event, live soon, friends going -->
+      <div class="ecard">
+        <div class="shot">
+          <canvas data-hero="7" width="392" height="196"></canvas>
+          <span class="slot">PHOTO</span>
+          <div class="ribbon" style="bottom:auto;top:12px"><i></i>LIVE SOON</div>
+          <div class="over">
+            <div class="venue" style="margin-bottom:4px">Poligraph Club <span class="vf">/ verified</span></div>
+            <div class="h-l" style="margin:0">Analog Only —<br>Techno Night</div>
+          </div>
+        </div>
+        <div class="meta">SAT 23:00 · TUMANYAN 34</div>
+        <div class="friends">
+          <span class="avs"><span class="av a">A</span><span class="av d">N</span><span class="av g">+1</span></span>
+          <span class="tx"><b>Anna</b> and <b>Narek</b> are going<br>
+            <span class="dim" style="font-size:11px">+1 more friend · 42 in total</span></span>
+        </div>
+        <div class="btnrow">
+          <button class="icbtn" aria-label="Interested">♡</button>
+          <button class="btn btn-g">Joined</button>
+        </div>
+      </div>
+
+      <!-- 2 · user event hosted by a private account -->
+      <div class="ecard">
+        <div class="shot">
+          <canvas data-hero="31" width="392" height="196"></canvas>
+          <span class="slot">PHOTO</span>
+          <span class="tagl">User event</span>
+          <div class="over">
+            <div class="venue alias" style="margin-bottom:4px">DrunkBeaver67</div>
+            <div class="h-l" style="margin:0">Sunday Climb —<br>Hatis Trail</div>
+          </div>
+        </div>
+        <div class="meta">SUN 08:00 · HATIS BASE</div>
+        <div class="friends">
+          <span class="avs"><span class="av g">M</span></span>
+          <span class="tx"><b>Mariam</b> is interested<br>
+            <span class="dim" style="font-size:11px">9 in total</span></span>
+        </div>
+        <div class="btnrow">
+          <button class="icbtn" aria-label="Interested">♡</button>
+          <button class="btn btn-p">Join</button>
+        </div>
+      </div>
+
+      <!-- 3 · no friends going — degrades to a count, never invents social proof -->
+      <div class="ecard">
+        <div class="shot">
+          <canvas data-hero="52" width="392" height="196"></canvas>
+          <span class="slot">PHOTO</span>
+          <div class="over">
+            <div class="venue" style="margin-bottom:4px">Saryan Lounge <span class="vf">/ verified</span></div>
+            <div class="h-l" style="margin:0">Jazz Vinyl —<br>Friday Set</div>
+          </div>
+        </div>
+        <div class="meta">FRI 20:30 · SARYAN 8</div>
+        <div class="countonly">18 GOING · NO FRIENDS YET</div>
+        <div class="btnrow">
+          <button class="icbtn" aria-label="Interested">♡</button>
+          <button class="btn btn-p">Join</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <span class="on">FEED</span><span>DISCOVER</span><span class="add">+</span><span>EVENTS</span><span>ME</span>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> Ranking is time-first (<code>region, start_at</code>) then boosted by
+  friend activity — never by raw popularity, because "142 interested" helps nobody decide. Cards are
+  full-bleed to the device edge: the photo is the product, and boxing it in a rounded card would make
+  three events look like three widgets. Card three shows the honest degradation — when no friend is
+  going, the row drops to a plain count rather than manufacturing social proof. The alias on card two
+  is a private host seen by a stranger; a friend sees the real name in that exact slot.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

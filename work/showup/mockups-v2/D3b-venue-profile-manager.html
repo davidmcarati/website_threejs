@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — D3b Venue Profile (manager view)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption" style="max-width:80ch">
+    <h1><span class="id">D3b</span> · Venue Profile — mine vs. theirs</h1>
+    <p>The same venue page, seen by someone who runs it and by someone who doesn't. The public page is
+    the product; the manager page is <b>the same page plus a working surface</b>, not a separate app.</p>
+  </div>
+
+  <div class="gallery">
+
+    <!-- ================= A · VISITOR ================= -->
+    <div>
+      <div class="eyebrow" style="margin-bottom:9px">A · Not mine — a visitor</div>
+      <div class="device">
+        <div class="hero">
+          <canvas data-hero="21" width="392" height="210"></canvas>
+          <div class="heronav"><button class="back">‹</button></div>
+          <div class="heroslot">PHOTO</div>
+        </div>
+        <div class="pad">
+          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px">
+            <div style="flex:1;min-width:0">
+              <div class="venue">Verified venue</div>
+              <div class="h-xl" style="font-size:25px;margin-bottom:5px">Poligraph Club</div>
+              <div class="mono dim" style="font-size:10px;letter-spacing:.12em">TECHNO · LIVE · YEREVAN</div>
+            </div>
+            <button class="btn btn-p" style="padding:9px 14px;font-size:11px">Follow</button>
+          </div>
+
+          <div class="facts">
+            <div class="fact"><span class="k">Rating</span>
+              <span class="v"><span class="mono">4.6</span> <span class="stars">★★★★★</span><small>128 reviews · 2.1k followers</small></span></div>
+            <div class="fact"><span class="k">Address</span>
+              <span class="v">Tumanyan St 34<small><a href="#">Open in Google Maps</a></small></span><span class="go">›</span></div>
+          </div>
+
+          <div class="chips"><span class="chip on">Upcoming</span><span class="chip">Past</span><span class="chip">Reviews</span></div>
+
+          <div class="rows">
+            <div class="row">
+              <span class="thumb"><canvas data-hero="7" width="56" height="56"></canvas></span>
+              <div>
+                <div class="ttl">Analog Only — Techno Night</div>
+                <div class="sub"><span class="mono">SAT 20 JUL · 23:00</span> · 42 going</div>
+              </div>
+              <span class="go">›</span>
+            </div>
+            <div class="row">
+              <span class="thumb"><canvas data-hero="31" width="56" height="56"></canvas></span>
+              <div>
+                <div class="ttl">Dub Basement — Vinyl Session</div>
+                <div class="sub"><span class="mono">FRI 26 JUL · 22:00</span> · 18 going</div>
+              </div>
+              <span class="go">›</span>
+            </div>
+          </div>
+
+          <div class="sect"><span class="h-s">Reviews</span><span class="more">See all ›</span></div>
+          <div style="padding:12px 0;border-bottom:1px solid var(--rule)">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+              <span class="av g">A</span><b style="font-size:13px">Anna</b>
+              <span class="stars">★★★★★</span>
+              <span class="mono dim" style="margin-left:auto;font-size:9px">2 WEEKS AGO</span>
+            </div>
+            <div class="prose" style="margin:0;font-size:12.5px">Best techno night in the city — sound
+            system is unreal and the door staff are quick.</div>
+          </div>
+          <div style="padding:12px 0">
+            <div class="countonly" style="margin:0">WRITE A REVIEW — YOU MUST HAVE CHECKED IN</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= B · MANAGER ================= -->
+    <div>
+      <div class="eyebrow" style="margin-bottom:9px">B · Mine — manager view</div>
+      <div class="device">
+        <div class="hero">
+          <canvas data-hero="21" width="392" height="210"></canvas>
+          <div class="heronav"><button class="back">‹</button></div>
+          <div class="heroslot">PHOTO · EDIT</div>
+          <div class="ribbon" style="bottom:auto;top:12px"><i></i>YOU MANAGE THIS</div>
+        </div>
+        <div class="pad">
+          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px">
+            <div style="flex:1;min-width:0">
+              <div class="venue">Verified venue</div>
+              <div class="h-xl" style="font-size:25px;margin-bottom:5px">Poligraph Club</div>
+              <div class="mono dim" style="font-size:10px;letter-spacing:.12em">OWNER · NAREK K.</div>
+            </div>
+            <button class="btn btn-g" style="padding:9px 12px;font-size:10.5px">Edit</button>
+          </div>
+
+          <button class="btn btn-p btn-w" style="margin-bottom:14px">Create event</button>
+
+          <div class="sect"><span class="h-s">Tonight</span></div>
+          <div class="stub" style="margin-top:12px">
+            <div class="top">
+              <span class="lbl">Analog Only — door open</span>
+              <span class="state">● LIVE</span>
+            </div>
+            <div class="counter" style="margin-top:4px">
+              <span class="big amber">142</span>
+              <span class="mono dim" style="font-size:13px">/ 210 checked in</span>
+            </div>
+            <div class="foot">Narek K. is working the door · last scan 23:14</div>
+          </div>
+          <button class="btn btn-g btn-w" style="margin-top:9px">Open door check</button>
+
+          <div class="sect"><span class="h-s">Needs you</span></div>
+          <div class="rows">
+            <div class="row">
+              <span class="mono amber" style="font-size:9px;letter-spacing:.1em">REVIEW</span>
+              <div>
+                <div class="ttl" style="font-size:13px">Narek left 4 stars</div>
+                <div class="sub">"Gets packed fast, come early" — unanswered</div>
+              </div>
+              <span class="go">›</span>
+            </div>
+            <div class="row">
+              <span class="mono amber" style="font-size:9px;letter-spacing:.1em">LINK</span>
+              <div>
+                <div class="ttl" style="font-size:13px">Event wants to link here</div>
+                <div class="sub">"Vernissage Afterparty" by <span class="mono">@karenh</span></div>
+              </div>
+              <span class="go">›</span>
+            </div>
+          </div>
+
+          <div class="sect"><span class="h-s">Team</span><span class="more">Manage ›</span></div>
+          <div class="rows">
+            <div class="row">
+              <span class="av lg d">N</span>
+              <div><div class="ttl" style="font-size:13px">Narek K.</div><div class="sub">Owner</div></div>
+              <span class="mono dim" style="font-size:9px;letter-spacing:.12em">ALL RIGHTS</span>
+            </div>
+            <div class="row">
+              <span class="av lg g">S</span>
+              <div><div class="ttl" style="font-size:13px">Sona M.</div><div class="sub">Manager</div></div>
+              <span class="mono dim" style="font-size:9px;letter-spacing:.12em">EVENTS · DOOR</span>
+            </div>
+          </div>
+
+          <div class="strip">
+            <b>Managers can create events, reply to reviews and assign door staff.</b> Only the owner
+            can transfer ownership, add or remove managers, or delete the venue.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="note"><b>Notes.</b> A venue is a <code>profiles</code> row of type <code>venue</code>, and
+  who may act for it lives in <code>venue_members</code> — exactly one <b>owner</b>, any number of
+  <b>managers</b>, enforced by a partial unique index. The manager view is the same page with an
+  authoring layer, driven by <code>acts_as()</code> returning true for the venue: that one function is
+  what every venue-scoped policy hangs off, which is why widening it is the first thing Phase 1 does
+  and why doing it late would mean rewriting every policy.<br><br>
+  Two things a visitor never sees: the <b>door counter</b>, and the <b>venue-link inbox</b>. Until a
+  link request is accepted, the requesting event shows freeform text only — never this venue's name,
+  badge, rating or page — so nobody can borrow a venue's reputation by typing its name.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

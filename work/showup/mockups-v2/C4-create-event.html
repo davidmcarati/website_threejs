@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — C4 Create Event</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">C4</span> · Create Event</h1>
+    <p>Set visibility and flip on per-guest door codes before publishing. Untrusted hosts land in the
+    moderation queue; verified venues and clean hosts publish instantly.</p>
+  </div>
+
+  <div class="device">
+    <div class="status"><span>23:04</span><span>YEREVAN</span></div>
+
+    <div class="topbar">
+      <button class="back">‹</button>
+      <div class="topttl">New event</div>
+      <button class="btn btn-p" style="padding:7px 13px;font-size:11px">Publish</button>
+    </div>
+
+    <div class="pad">
+      <div style="border:1px dashed var(--rule);height:104px;display:grid;place-content:center;text-align:center;margin-bottom:16px">
+        <div class="eyebrow" style="margin-bottom:4px">Add cover photo</div>
+        <div class="muted" style="font-size:11px">Landscape, about 2:1 — it fills the card</div>
+      </div>
+
+      <div class="field">
+        <span class="lab">Title</span>
+        <div class="input ph">Name your event</div>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><span class="k">Starts</span><span class="v">Sat 20 Jul · 20:00</span><span class="go">›</span></div>
+        <div class="fact"><span class="k">Ends</span><span class="v">Late</span><span class="go">›</span></div>
+        <div class="fact"><span class="k">Where</span><span class="v">Cascade Rooftop<small>Tamanyan St</small></span><span class="go">›</span></div>
+      </div>
+
+      <span class="lab" style="font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:6px">Category</span>
+      <div class="chips">
+        <span class="chip on">Music</span><span class="chip">Nightlife</span>
+        <span class="chip">Art</span><span class="chip">Sport</span><span class="chip">Food</span>
+      </div>
+
+      <div class="field">
+        <span class="lab">Description</span>
+        <div class="input" style="min-height:60px;color:var(--body);font-size:12.5px">Golden-hour set on the Cascade rooftop. Two selectors, mellow house into sundown.</div>
+      </div>
+
+      <div class="sect"><span class="h-s">Who can see it</span></div>
+      <div class="chips" style="margin-top:12px">
+        <span class="chip on">Public</span><span class="chip">Friends only</span><span class="chip">Invite</span>
+      </div>
+
+      <div class="opt">
+        <div>
+          <div class="t">Issue per-guest door codes</div>
+          <div class="d">Each guest gets a unique 8-character code for face control</div>
+        </div>
+        <span class="sw on"></span>
+      </div>
+      <div class="opt">
+        <div>
+          <div class="t">Capacity limit</div>
+          <div class="d">Hard stop once reached. Interested doesn't consume it</div>
+        </div>
+        <span class="sw"></span>
+      </div>
+      <div class="opt">
+        <div>
+          <div class="t dim">Boost with Sparkles</div>
+          <div class="d">Push to the top of the feed</div>
+        </div>
+        <span class="mono dim" style="font-size:9px;letter-spacing:.12em">SOON</span>
+      </div>
+
+      <div class="strip">
+        <b>Goes live after review.</b> Usually minutes. Verified venues and hosts with a clean record
+        skip the queue entirely.
+      </div>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> Pre-approval survives, but <b>only for untrusted hosts</b> — the tier
+  is driven by <code>trust_events_clean</code> and venue verification. Capacity is enforced
+  server-side with a row lock, so two simultaneous joins can't both take the last place. Creation is
+  idempotent on a client-generated key: a retried request returns the original event rather than a
+  duplicate.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>

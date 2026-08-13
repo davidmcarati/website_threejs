@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowUP — A7 Privacy Setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tuff.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="caption">
+    <h1><span class="id">A7</span> · Privacy Setup</h1>
+    <p>The screen that teaches the model. Every user is Public or Private — and Private hands
+    strangers a <b>fresh, un-linkable alias per event</b>.</p>
+  </div>
+
+  <div class="device">
+    <div class="status"><span>23:04</span><span>STEP 3 / 3</span></div>
+
+    <div class="pad" style="padding-top:26px">
+      <div class="h-xl">How should<br>people see you?</div>
+      <p class="prose">This is about your safety at real-world events. You can switch anytime.</p>
+
+      <div class="pick">
+        <div class="ph">
+          <span class="pt">Public</span>
+          <span class="badge">Recommended</span>
+        </div>
+        <div class="pd">Everyone sees your real name and photos.</div>
+      </div>
+
+      <div class="pick on">
+        <div class="ph"><span class="pt">Private</span></div>
+        <div class="pd">Friends see the real you. Strangers see a random nickname, fresh for every
+        event, that can't be traced back to you or to your other events.</div>
+
+        <div class="stub" style="margin-top:12px">
+          <div class="top">
+            <span class="lbl">What strangers see</span>
+            <span class="state">PER EVENT</span>
+          </div>
+          <div class="digits">
+            <span class="av lg g">D</span>
+            <span class="mono" style="font-size:17px;font-weight:800">DrunkBeaver67</span>
+          </div>
+          <div class="foot">A different name at the next event. The two can't be linked.</div>
+        </div>
+      </div>
+
+      <div class="strip">
+        <b>You can change this anytime.</b> Built for staying safe at real-world events.
+      </div>
+
+      <button class="btn btn-p btn-w" style="margin-top:8px">Continue</button>
+    </div>
+  </div>
+
+  <p class="note"><b>Notes.</b> Privacy is binary and <b>relative to friendship</b>: a friend always
+  sees the real person, a stranger always sees the mask. The alias is minted fresh at Join, is unique
+  within its event, and is permanent inside it. The profile↔alias mapping is encrypted at the
+  application layer — the key never touches the database, so it is never inside a backup.</p>
+</div>
+<script src="../tuff.js"></script>
+</body>
+</html>
