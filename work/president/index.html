@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Become President — a Flash-to-HTML5 Reverse-Engineering Case Study by David Mkrtchian</title>
+<meta name="description" content="A software-preservation case study by David Mkrtchian: resurrecting a 2007 Armenian Flash+.NET game — decrypting AES-256 assets, decompiling 17K lines, bridging 40 FSCommands into Ruffle, and shipping it as a static web app. Playable in the browser.">
+<meta name="author" content="David Mkrtchian">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.davidmcarati.info/work/president/">
+<meta property="og:title" content="Becoming President, Again — a Flash-to-HTML5 port">
+<meta property="og:description" content="A dead 2007 Windows game — Flash welded to a .NET brain, AES-encrypted assets, Armenian text trapped in a legacy font — rebuilt as a plugin-free web app. Playable now.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.davidmcarati.info/work/president/">
+<meta property="og:site_name" content="David Mkrtchian">
+<meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Becoming President, Again — a Flash-to-HTML5 port">
+<meta name="twitter:description" content="AES-encrypted assets, 17K decompiled lines, 40 FSCommands bridged into Ruffle — a 2007 game resurrected as a static web app.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Becoming President, Again — a Flash-to-HTML5 port case study",
+    "description": "Software preservation and reverse engineering: decrypting AES-256-CBC game assets, decompiling legacy C# and ActionScript 2, bridging 40 FSCommands between a SWF in Ruffle and a reimplemented TypeScript brain, and deploying it as a static web app.",
+    "url": "https://www.davidmcarati.info/work/president/",
+    "datePublished": "2026-08-13",
+    "author": { "@type": "Person", "name": "David Mkrtchian", "url": "https://www.davidmcarati.info/" }
+}
+</script>
+
+<style>
+  :root {
+    --ground: #eef0ed;
+    --surface: #ffffff;
+    --surface-2: #e5e8e4;
+    --ink: #20262e;
+    --muted: #5b6570;
+    --faint: #8a939d;
+    --line: #d3d8d3;
+    --accent: #c06a1c;
+    --accent-ink: #96520f;
+    --blue: #2f5580;
+    --term-bg: #161b21;
+    --term-ink: #d7dde3;
+    --term-dim: #7d8894;
+    --term-accent: #e2954a;
+    --font-display: "Sitka Display", "Sitka Heading", Georgia, "Noto Serif Armenian", Sylfaen, serif;
+    --font-body: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, Sylfaen, serif;
+    --font-mono: "Cascadia Code", Consolas, "SF Mono", "JetBrains Mono", monospace;
+    --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #12161b;
+      --surface: #1a2027;
+      --surface-2: #20272f;
+      --ink: #e4e2dd;
+      --muted: #99a3ad;
+      --faint: #6f7983;
+      --line: #2c343d;
+      --accent: #e2954a;
+      --accent-ink: #e2954a;
+      --blue: #85aed6;
+      --term-bg: #0e1216;
+      --term-ink: #d7dde3;
+      --term-dim: #6f7a86;
+      --term-accent: #e2954a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #12161b;
+    --surface: #1a2027;
+    --surface-2: #20272f;
+    --ink: #e4e2dd;
+    --muted: #99a3ad;
+    --faint: #6f7983;
+    --line: #2c343d;
+    --accent: #e2954a;
+    --accent-ink: #e2954a;
+    --blue: #85aed6;
+    --term-bg: #0e1216;
+    --term-ink: #d7dde3;
+    --term-dim: #6f7a86;
+    --term-accent: #e2954a;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    margin: 0;
+  }
+  .wrap {
+    max-width: 74ch;
+    margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+  }
+
+  a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- hero ---------- */
+  header.hero {
+    padding: 4.5rem 0 2.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 1.4rem;
+  }
+  .hero-hy {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+    color: var(--muted);
+    margin: 0 0 0.4rem;
+    letter-spacing: 0.02em;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 5.5vw, 3.4rem);
+    line-height: 1.08;
+    font-weight: 500;
+    margin: 0 0 1.2rem;
+    text-wrap: balance;
+  }
+  h1 em { font-style: italic; color: var(--accent-ink); }
+  .standfirst {
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 58ch;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* ---------- stat strip ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin: 2.5rem 0 0;
+  }
+  .stat {
+    background: var(--surface);
+    padding: 0.9rem 1rem 1rem;
+  }
+  .stat b {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.35;
+    display: block;
+    margin-top: 0.15rem;
+  }
+
+  /* ---------- chapters ---------- */
+  section { margin-top: 4rem; }
+  .ch-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0 0 0.9rem;
+  }
+  .ch-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3.4vw, 2.05rem);
+    font-weight: 500;
+    line-height: 1.15;
+    margin: 0 0 1.1rem;
+    text-wrap: balance;
+  }
+  h3 {
+    font-family: var(--font-ui);
+    font-size: 1.02rem;
+    font-weight: 650;
+    margin: 2rem 0 0.6rem;
+  }
+  p { margin: 0 0 1.05rem; text-wrap: pretty; }
+  ul, ol { margin: 0 0 1.05rem; padding-left: 1.3rem; }
+  li { margin-bottom: 0.35rem; }
+  strong { font-weight: 650; }
+
+  .lede::first-letter {
+    font-family: var(--font-display);
+    font-size: 3.1em;
+    float: left;
+    line-height: 0.82;
+    padding: 0.06em 0.09em 0 0;
+    color: var(--accent-ink);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--surface-2);
+    border-radius: 3px;
+    padding: 0.08em 0.35em;
+    white-space: nowrap;
+  }
+  pre {
+    background: var(--term-bg);
+    color: var(--term-ink);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.3rem;
+    border-left: 3px solid var(--accent);
+  }
+  pre code { background: none; padding: 0; white-space: pre; font-size: inherit; }
+  pre .dim { color: var(--term-dim); }
+  pre .hi  { color: var(--term-accent); }
+
+  blockquote {
+    margin: 1.3rem 0;
+    padding: 0.15rem 0 0.15rem 1.2rem;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+    font-style: italic;
+  }
+  blockquote p { margin-bottom: 0.3rem; }
+  blockquote cite { font-style: normal; font-family: var(--font-mono); font-size: 0.75rem; }
+
+  figure { margin: 1.4rem 0 1.5rem; }
+  figcaption {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.55rem;
+    line-height: 1.45;
+  }
+
+  /* ---------- tables ---------- */
+  .tablewrap { overflow-x: auto; margin: 1.2rem 0 1.4rem; border: 1px solid var(--line); }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    background: var(--surface);
+  }
+  th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.5rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td code { white-space: nowrap; }
+
+  /* ---------- architecture diagram ---------- */
+  .arch {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 1.6rem 1.4rem 1.4rem;
+    margin: 1.4rem 0;
+  }
+  .arch-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .node {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.4;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    padding: 0.55rem 0.8rem;
+    text-align: center;
+    min-width: 7.5rem;
+  }
+  .node b { display: block; font-weight: 600; color: var(--ink); }
+  .node span { color: var(--muted); font-size: 0.68rem; }
+  .node.flash { border-color: var(--accent); border-width: 1.5px; }
+  .node.leaf { background: var(--surface); border-style: dashed; min-width: 6.5rem; }
+  .link { font-family: var(--font-mono); color: var(--accent-ink); font-size: 0.95rem; white-space: nowrap; }
+  .arch-leaves {
+    display: flex;
+    justify-content: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    margin-top: 0.55rem;
+  }
+  .arch-tie {
+    text-align: center;
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1;
+    margin: 0.35rem 0;
+  }
+
+  /* ---------- decode figure ---------- */
+  .decode {
+    background: var(--term-bg);
+    color: var(--term-ink);
+    font-family: var(--font-mono);
+    padding: 1.1rem 1.2rem;
+    overflow-x: auto;
+    border-left: 3px solid var(--accent);
+  }
+  .decode table { background: transparent; font-family: var(--font-mono); font-size: 0.85rem; width: auto; margin: 0 auto; }
+  .decode td { border: none; padding: 0.12rem 0.55rem; text-align: center; color: var(--term-ink); }
+  .decode tr.op td { color: var(--term-dim); font-size: 0.75rem; }
+  .decode tr.out td { color: var(--term-accent); font-weight: 600; }
+  .decode .rowlabel { color: var(--term-dim); font-size: 0.7rem; text-align: right; padding-right: 0.9rem; }
+
+  /* ---------- callouts ---------- */
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.2rem;
+    margin: 1.3rem 0;
+    font-size: 0.98rem;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout .tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  details { margin: 1.2rem 0 1.4rem; border: 1px solid var(--line); background: var(--surface); }
+  summary {
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.7rem 1rem;
+    color: var(--blue);
+  }
+  details .tablewrap { border: none; border-top: 1px solid var(--line); margin: 0; }
+
+  footer {
+    margin-top: 5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow" style="margin-bottom:1.8rem"><a href="/" style="color:var(--faint);text-decoration:none">← davidmcarati.info</a></p>
+  <p class="eyebrow">Case Study · Software Preservation · Reverse Engineering</p>
+  <p class="hero-hy">«Դառնալ Նախագահ», Smart Systems LLC, 2007</p>
+  <h1>Becoming President, <em>Again</em></h1>
+  <p class="standfirst">
+    How I took a dead Windows game — a Flash movie welded to a .NET brain, its assets
+    AES-encrypted, its Armenian text trapped in a font from another era — and rebuilt it
+    as a static, plugin-free web app that runs in any modern browser.
+  </p>
+  <p class="eyebrow" style="margin-top:0.4rem">▶ <a href="/president/" style="color:var(--accent-ink)">Play it — davidmcarati.info/president</a></p>
+
+  <div class="stats">
+    <div class="stat"><b>25</b><span>encrypted .dat files decrypted (AES-256-CBC)</span></div>
+    <div class="stat"><b>17,282</b><span>lines of legacy C# + AS2 recovered by decompilers</span></div>
+    <div class="stat"><b>3,435</b><span>lines of TypeScript in the reimplemented "brain"</span></div>
+    <div class="stat"><b>~30</b><span>lines of ActionScript injected into the original SWF</span></div>
+    <div class="stat"><b>40</b><span>FSCommands bridged between Flash and the new host</span></div>
+    <div class="stat"><b>0</b><span>plugins, installers, or servers required to play</span></div>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<section id="artifact">
+  <p class="ch-label">Chapter 0 · The Artifact</p>
+  <h2>A game with two brains, and neither of them working</h2>
+
+  <p class="lede">
+    <strong>Become President</strong> is a turn-based election-strategy game published by
+    Smart Systems LLC in 2007, written for an Armenian audience. You run a presidential
+    campaign against three AI opponents: courting ten voter blocs with slogans, promises
+    and media buys, drafting a national budget, cutting coalition deals — and, if you
+    neglect your poll watchers, losing the election to outright falsification. It shipped
+    on CD, installed like any Windows program of its day, and today it does not start on
+    anything.
+  </p>
+
+  <p>The first clue was sitting right next to the executable, in <code>trace.log</code>:</p>
+
+<pre><code>Fail: Class not registered <span class="dim">(HRESULT 0x80040154 REGDB_E_CLASSNOTREG)</span>
+  at System.Windows.Forms.AxHost.CreateInstance()
+  at Become_President.Form_Main.Form_Main_Shown(...)</code></pre>
+
+  <p>
+    That error told me most of what I needed to know about the architecture before I had
+    decompiled a single byte. This is <em>not</em> a Flash game, and not a .NET game — it
+    is both, stapled together. A ~256&nbsp;KB VB.NET WinForms executable holds all the game
+    rules, data loading and cryptography, and it embeds the bundled
+    <strong>Flash&nbsp;9 ActiveX control</strong> (<code>Flash9c.ocx</code>) to render the
+    actual game. DirectShow (<code>quartz.dll</code>) plays the intro and election-night
+    videos. The OCX was never registered on this machine, so the Flash control can't be
+    instantiated, and the main form dies the moment it's shown.
+  </p>
+
+  <p>I started calling the design <strong>"two brains and a bridge"</strong>:</p>
+  <ul>
+    <li><strong>Flash is the face</strong> — all UI, animation, sound, and input live in a 3.4&nbsp;MB ActionScript&nbsp;2 movie.</li>
+    <li><strong>.NET is the brain</strong> — rules, data, saves, crypto, video.</li>
+    <li><strong>The bridge</strong> — Flash talks to .NET via <code>FSCommand</code> events; .NET talks back via the legacy ActiveX API (<code>SetVariable</code>, <code>GetVariable</code>, <code>CallFunction</code>).</li>
+  </ul>
+
+  <p>
+    You could fix the crash with <code>regsvr32</code> on a period-correct Windows box. But
+    resurrecting a dead plugin on a dying platform isn't preservation — it's life support.
+    The goal became a real port: the original artwork and animation, running in a modern
+    browser, forever, with nothing to install.
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="vault">
+  <p class="ch-label">Chapter 1 · The Vault</p>
+  <h2>Every asset was encrypted — and the key was hiding in plain sight</h2>
+
+  <p>
+    All of the game's content lives in 25 files under <code>Data\</code> with the extension
+    <code>.dat</code> — 16&nbsp;MB of opaque ciphertext. No SWF headers, no XML, nothing
+    <code>file</code> could identify. The content had to come from the brain, so I decompiled
+    the brain: <code>ilspycmd</code> recovered the full, unobfuscated C# source of the
+    executable — 36 files, 8,138 lines, with original class names intact.
+  </p>
+
+  <p>
+    Two files answered everything. <code>PESymetric.cs</code> implements the crypto:
+    <strong>AES-256-CBC</strong> with PKCS7 padding, key and IV derived via PBKDF2
+    (SHA-1, salt <code>"This is my sa1t"</code> — note the deliberate digit — and a distinctly
+    2007-era iteration count of <em>ten</em>). And <code>Globals.Gides()</code> holds the
+    password. Rather than store it as a string literal where any hex editor would find it,
+    the developers stored a list of integers and reconstructed the password at runtime by
+    alternately subtracting and adding one:
+  </p>
+
+  <figure>
+    <div class="decode">
+      <table>
+        <tr><td class="rowlabel">gides[]</td><td>54</td><td>106</td><td>107</td><td>106</td><td>116</td><td>121</td><td>113</td><td>105</td><td>50</td><td>47</td></tr>
+        <tr class="op"><td class="rowlabel">index parity</td><td>−1</td><td>+1</td><td>−1</td><td>+1</td><td>−1</td><td>+1</td><td>−1</td><td>+1</td><td>−1</td><td>+1</td></tr>
+        <tr class="out"><td class="rowlabel">password</td><td>5</td><td>k</td><td>j</td><td>k</td><td>s</td><td>z</td><td>p</td><td>j</td><td>1</td><td>0</td></tr>
+      </table>
+    </div>
+    <figcaption>
+      The runtime key reconstruction in <code>Globals.Gides()</code>: even indices −1, odd
+      indices +1, yielding the AES password <code>5kjkszpj10</code>. Obfuscation, not
+      cryptography — but nineteen years ago, against casual copying, it worked.
+    </figcaption>
+  </figure>
+
+  <p>
+    I wrote a standalone PowerShell decryptor (<code>_tools/decrypt.ps1</code>) that rebuilds
+    the key the same way, decrypts every <code>.dat</code>, and names the output by sniffing
+    magic bytes — <code>CWS</code> means SWF, <code>&lt;</code> means XML,
+    <code>30&nbsp;26&nbsp;B2&nbsp;75</code> means Windows Media. All 25 files decrypted
+    cleanly on the first run, and sorted themselves into three groups:
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <tr><th>Group</th><th>Files</th><th>What came out</th></tr>
+      <tr>
+        <td><strong>Flash</strong></td>
+        <td class="num">2</td>
+        <td><code>scn.swf</code> (3.4&nbsp;MB — the entire game UI) and <code>msc.swf</code> (763&nbsp;KB — a music player). Both SWF v8, ActionScript&nbsp;2.</td>
+      </tr>
+      <tr>
+        <td><strong>Video</strong></td>
+        <td class="num">2</td>
+        <td><code>int.wmv</code> and <code>elc.wmv</code> — the intro and election-night clips, WMV3/WMA2, 800×600.</td>
+      </tr>
+      <tr>
+        <td><strong>Game data</strong></td>
+        <td class="num">21</td>
+        <td>Plain, human-readable XML: 3,891 rows of slogans (571), promises (1,225), quiz questions (683), offers (496), negotiation clauses (342), plus difficulty tuning, budget coefficients, media pricing…</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="tag">The green light</span>
+    <p>
+      Both SWFs are <strong>Flash Player 8 / AVM1</strong> — the older ActionScript&nbsp;2
+      virtual machine, which <a href="https://ruffle.rs/">Ruffle</a> (a Flash Player emulator
+      compiled to WebAssembly) supports essentially completely. The moment the SWF version
+      byte read <code>8</code>, the port went from "maybe" to "planned."
+    </p>
+  </div>
+
+  <p>
+    One decrypted SWF also settled the rendering question for good: parsing
+    <code>scn.swf</code>'s tag table revealed <strong>zero bitmap tags</strong>. All of the
+    2007 art — the game board, seasons, characters, buttons — is pure vector: 690 shape
+    definitions, ten embedded fonts, 28 embedded sounds, and not a single JPEG. That's a
+    big part of why the game renders faithfully under emulation, and why it scales
+    razor-sharp to a 4K display that didn't exist when it was drawn.
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="bridge">
+  <p class="ch-label">Chapter 2 · The Contract</p>
+  <h2>Mapping every message that ever crossed the bridge</h2>
+
+  <p>
+    With assets in hand, the port needed a precise inventory of how the two brains spoke to
+    each other. The Flash movie is unusable without the .NET host — every button ultimately
+    fires an <code>FSCommand</code> and waits for the host to push new state back. So I went
+    through the 81&nbsp;KB of decompiled <code>Form_Main.cs</code> line by line and catalogued
+    the entire protocol:
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <tr><th>Direction</th><th>Mechanism</th><th>Call sites</th><th>Purpose</th></tr>
+      <tr><td>Flash → host</td><td><code>FSCommand(cmd, args)</code></td><td class="num">40 commands</td><td>Every player action: clicks, menu choices, save/load, exit</td></tr>
+      <tr><td>Host → Flash</td><td><code>SetVariable(name, value)</code></td><td class="num">134</td><td>Push state into timeline variables the SWF reads</td></tr>
+      <tr><td>Host → Flash</td><td><code>GetVariable(name)</code></td><td class="num">37</td><td>Read player inputs back (name, options, budget sliders…)</td></tr>
+      <tr><td>Host → Flash</td><td><code>CallFunction("&lt;invoke…&gt;")</code></td><td class="num">27</td><td>Invoke a named AS2 function — always zero-argument</td></tr>
+      <tr><td>Host → Flash</td><td><code>TSetProperty(path, 7, v)</code></td><td class="num">2</td><td>Toggle <code>_visible</code> on one movie clip (property index 7)</td></tr>
+    </table>
+  </div>
+
+  <p>
+    The protocol has a distinctive shape: the host never passes arguments to functions.
+    Instead it pushes dozens of variables — <code>PlayerMoney</code>,
+    <code>SloganText1..5</code>, <code>YouthPers</code> — and then calls a no-argument
+    function like <code>OpenSlogans</code> that reads them. That "write everything, then
+    ring the bell" style turned out to matter enormously in the next chapter.
+  </p>
+
+  <p>
+    The same pass documented the save system (ten slots, the whole <code>Game</code> object
+    XML-serialized and AES-encrypted with the same key), the options file, and the
+    high-score table — everything the browser port would need to re-home in
+    <code>localStorage</code>.
+  </p>
+
+  <details>
+    <summary>A sample of the 40-command FSCommand surface</summary>
+    <div class="tablewrap">
+      <table>
+        <tr><th>FSCommand</th><th>Args</th><th>Host action</th></tr>
+        <tr><td><code>PlayerLevelNumber</code></td><td>level 0–2</td><td>Start a new game at Beginner / Advanced / Expert</td></tr>
+        <tr><td><code>ChooseSlogan</code></td><td>index 0–5</td><td>Commit the round's slogan choice</td></tr>
+        <tr><td><code>ChoosePromises</code></td><td>csv of 5 flags</td><td>Commit up to five campaign promises</td></tr>
+        <tr><td><code>TryYourSkillsAnswerClick</code></td><td>answer 1–5</td><td>Answer a quiz question for sector sympathy</td></tr>
+        <tr><td><code>DraftBudgetDone</code></td><td>—</td><td>Validate the 12-line budget (must sum to 85–115)</td></tr>
+        <tr><td><code>StartNegotations</code></td><td>opponent</td><td>Open coalition talks with a rival</td></tr>
+        <tr><td><code>SaveGame</code> / <code>LoadGame</code></td><td>slot 1–10</td><td>Persist / restore, with overwrite confirmation</td></tr>
+        <tr><td><code>NextLevelClick</code></td><td>—</td><td>End the round once all ten steps are complete</td></tr>
+        <tr><td><code>ExitSystem</code></td><td>—</td><td>Close the app (a no-op on the web)</td></tr>
+      </table>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================ -->
+<section id="pivot">
+  <p class="ch-label">Chapter 3 · The Pivot</p>
+  <h2>Ruffle doesn't speak ActiveX — and why that only cost thirty lines</h2>
+
+  <p>
+    Here the plan hit its one architecture-defining obstacle. Ruffle deliberately does not
+    implement the legacy Flash plugin/ActiveX API — <code>SetVariable</code>,
+    <code>GetVariable</code>, <code>CallFunction</code>, <code>TSetProperty</code> are all
+    unimplemented (<a href="https://github.com/ruffle-rs/ruffle/issues/7868">ruffle#7868</a>).
+    That is <em>every single host→Flash channel</em> in the table above. The inbound
+    direction was fine — Ruffle's <code>addFSCommandHandler</code> covers all 40 FSCommands —
+    but the host had no way to talk back. For a day, the fallback plan (boot an entire
+    Windows image with real Flash inside the <code>v86</code> x86 emulator — heavy, but
+    guaranteed) looked uncomfortably plausible.
+  </p>
+
+  <p>
+    The way out came from a detail of how Flash itself was built:
+    the ActiveX <code>CallFunction</code> mechanism is the <em>same transport</em> that
+    ActionScript's <code>ExternalInterface</code> rides on. For the original host's calls to
+    have ever worked, the SWF must already register those function names via
+    <code>ExternalInterface.addCallback</code> — and Ruffle supports
+    <code>ExternalInterface</code> for AS2 movies <em>completely</em>. So I decompiled
+    <code>scn.swf</code> with JPEXS into 1,046 ActionScript files and grepped. Every one of
+    the 27 function names the host calls — <code>PlayGameBoard</code>,
+    <code>UpdateBoard</code>, <code>OpenSlogans</code>, <code>ShowElectionResult</code>… —
+    was already registered, sitting there waiting for a caller that no longer existed.
+  </p>
+
+  <div class="callout">
+    <span class="tag">The reduction</span>
+    <p>
+      Function channel: <strong>works unmodified</strong> via Ruffle's
+      <code>callExternalInterface</code>. FSCommand channel: <strong>works unmodified</strong>.
+      The only thing genuinely missing was the humble variable channel — so the entire
+      bridge problem reduced to injecting <em>three tiny callbacks</em> into the SWF's
+      first frame.
+    </p>
+  </div>
+
+  <p>
+    Using JPEXS in script-import mode, I appended a shim to frame&nbsp;1 — carefully
+    preserving the original frame's two existing lines — that registers
+    <code>bp_setVar</code>, <code>bp_getVar</code> and <code>bp_setVis</code>, then reports
+    its own health back over the one channel already known to work:
+  </p>
+
+<pre><code><span class="dim">// injected into scn.swf frame 1 (after the original two lines)</span>
+var __ei = "no";
+try {
+   if (flash.external.ExternalInterface.available) {
+      ExternalInterface.addCallback("bp_setVar", _root, function(n, v) { _root[n] = v; });
+      ExternalInterface.addCallback("bp_getVar", _root, function(n)    { return _root[n]; });
+      ExternalInterface.addCallback("bp_setVis", _root, function(p, vis) {
+         var t = eval("_root" + p.split("/").join("."));   <span class="dim">// "/game_board/info/old_but"</span>
+         if (t) { t._visible = vis != 0; }                 <span class="dim">//   → _root.game_board.info.old_but</span>
+      });
+      __ei = "yes";
+   }
+} catch (e) { __ei = "err"; }
+<span class="hi">fscommand("bp_ready", __ei);</span></code></pre>
+
+  <p>
+    A small favorite: <code>bp_setVis</code> translates the .NET-era slash path
+    (<code>/game_board/info/old_but</code>) into an AS2 dot path with
+    <code>split("/").join(".")</code> — thirty years of Flash path syntax bridged in one
+    expression. The injected SWF is exactly <strong>1,277 bytes larger</strong> than the
+    original, and the repo keeps two full re-decompilations of the patched movie
+    (<code>_tools/verify_scn</code>, <code>verify_scn2</code>) so the injection itself is
+    auditable — you can diff the two iterations of the shim design.
+  </p>
+
+  <figure>
+    <div class="arch">
+      <div class="arch-row">
+        <div class="node flash"><b>Ruffle (WASM)</b><span>scn.swf · AVM1 · the 2007 UI, unchanged*</span></div>
+        <div class="link">⇄</div>
+        <div class="node"><b>bridge.ts</b><span>fscommand in · ExternalInterface out</span></div>
+        <div class="link">⇄</div>
+        <div class="node"><b>host.ts</b><span>port of Form_Main · 40-case dispatch</span></div>
+        <div class="link">⇄</div>
+        <div class="node"><b>game/*.ts</b><span>Game · Player · engine · AI</span></div>
+      </div>
+      <div class="arch-tie">│</div>
+      <div class="arch-leaves">
+        <div class="node leaf"><b>data/*.json</b><span>21 tables · 3,891 rows</span></div>
+        <div class="node leaf"><b>storage.ts</b><span>localStorage saves</span></div>
+        <div class="node leaf"><b>video.ts</b><span>HTML5 overlay</span></div>
+        <div class="node leaf"><b>armenian.ts</b><span>legacy font encoding</span></div>
+      </div>
+    </div>
+    <figcaption>
+      The port's architecture. The original Flash movie still does all the rendering;
+      only the .NET brain was rewritten. (*unchanged except the ~30 injected lines.)
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ================================================================ -->
+<section id="rewrite">
+  <p class="ch-label">Chapter 4 · The Rewrite</p>
+  <h2>Porting the brain — bugs and all</h2>
+
+  <p>
+    With the bridge solved, the remaining work was a disciplined translation:
+    8,138 lines of decompiled C# (plus 9,144 lines of decompiled ActionScript as the
+    reference for what the SWF expects) distilled into <strong>3,435 lines of
+    TypeScript</strong>. No framework, no canvas code — the TypeScript is purely the brain:
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <tr><th>Module</th><th>Lines</th><th>Role</th></tr>
+      <tr><td><code>game/model.ts</code></td><td class="num">1,551</td><td>Domain model: Game, Player, sectors, slogans/offers/promises, serialization</td></tr>
+      <tr><td><code>game/engine.ts</code></td><td class="num">689</td><td>Per-turn actions, opponent AI, the election itself (72 methods)</td></tr>
+      <tr><td><code>host.ts</code></td><td class="num">557</td><td>1:1 port of <code>Form_Main</code> — the FSCommand switch and all state pushes</td></tr>
+      <tr><td><code>main.ts</code> + <code>bridge.ts</code></td><td class="num">202</td><td>Boot, Ruffle wiring, the interop layer</td></tr>
+      <tr><td><code>storage.ts</code> / <code>video.ts</code> / <code>types.ts</code></td><td class="num">308</td><td>localStorage persistence, video overlay, 13 enums ported value-for-value</td></tr>
+      <tr><td><code>game/rng.ts</code> + <code>game/armenian.ts</code></td><td class="num">100</td><td>VB6 randomness and legacy text encoding (below)</td></tr>
+    </table>
+  </div>
+
+  <h3>Numeric fidelity down to the rounding mode</h3>
+  <p>
+    A simulation game is its arithmetic. To keep the ported game <em>feeling</em> identical,
+    the TypeScript reimplements Visual Basic's actual numeric behavior rather than
+    approximating it: VB6's 24-bit linear congruential <code>Rnd</code> generator
+    (seed <code>0x50000</code>, multiplier <code>0x43FD43FD</code>), VB's
+    <code>Int()</code> floor-toward-negative-infinity, and .NET's banker's rounding
+    (<code>MidpointRounding.ToEven</code>) everywhere the original rounded money to two
+    decimals.
+  </p>
+
+  <p>
+    Fidelity also meant <strong>porting the bugs</strong>. The original's loop that deals
+    five slogans from the pool increments its index even after removing an element — so it
+    can skip one — and its "does this action have any positive influence" test contains a
+    self-referential accumulator that almost certainly wasn't what the 2007 author intended.
+    Both quirks are replicated, with comments explaining why:
+  </p>
+
+  <blockquote>
+    <p>"NB: the original increments the index on every iteration even after a RemoveAt
+    (so an element can be skipped). Replicated for fidelity."</p>
+    <cite>— web/src/game/model.ts</cite>
+  </blockquote>
+
+  <p>
+    The alternative — "fixing" them — would silently change the deck-dealing distribution
+    and the AI's spending decisions, and the port would no longer be the same game.
+  </p>
+
+  <h3>The game inside the data</h3>
+  <p>
+    The 21 XML tables (converted to JSON at build time) are the whole political economy:
+    ten voter sectors with money coefficients from&nbsp;8 (Businessmen) down to&nbsp;0
+    (Youth, Unemployed, Housekeepers bring votes but no cash); three difficulty tiers where
+    Expert stretches to nine rounds while cutting your starting purse and the opponent
+    handicap; 14 media formats priced per sector across 140 tuning rows. And one rule I
+    can't resist quoting from the decompiled source: if you finish below your trustee quota,
+    <code>GetElectionsFalsificatedOrNot()</code> rolls <code>Int(10 * Rnd() + 1) &gt; 3</code>
+    — a flat <strong>70% chance the election is stolen</strong>. Fail to staff the polling
+    stations and no amount of popularity saves you. In a 2007 game about Armenian
+    presidential politics, that mechanic is its own commentary.
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="warstories">
+  <p class="ch-label">Chapter 5 · Integration</p>
+  <h2>War stories from the emulator boundary</h2>
+
+  <p>
+    A ported brain and a bridged SWF still had to be made to <em>behave</em>. Every fix in
+    this chapter came from a symptom that made no sense until it did.
+  </p>
+
+  <h3>The command that vanished</h3>
+  <p>
+    Ruffle invokes the FSCommand handler <em>synchronously, from inside its own execution</em>.
+    Call back into the player from that stack frame — even a harmless
+    <code>getVar</code> — and the call is silently dropped. The fix is one line with a long
+    comment: every incoming command is deferred with <code>setTimeout(0)</code>, which moves
+    the handling outside Ruffle's call stack while preserving FIFO command order. The
+    original COM host never had this problem; single-threaded ActiveX re-entrancy just
+    worked. Emulator boundaries have their own physics.
+  </p>
+
+  <h3>The frozen money counter</h3>
+  <p>
+    Early on, the player's money never changed on screen — though saves proved the
+    engine was computing it correctly. The decompiled SWF explained it: the board's text
+    fields don't watch <code>_root</code> variables; they re-read them only inside
+    <code>UpdateBoard</code>, and only where a <code>prev_*</code> shadow copy differs.
+    Setting variables moves no pixels. The host now calls <code>UpdateBoard</code> after
+    every push, exactly as <code>Form_Main.UpdateBoardVariables</code> always had.
+  </p>
+
+  <h3>The race that only failed the first time</h3>
+  <p>
+    The board's button tooltips read variables pushed once at boot. Click "New game" fast
+    enough and the board opened before the push landed — blank buttons, but only on the
+    <em>first</em> visit, since by the second visit boot had long finished. Classic
+    misleading symptom; the fix is to re-push the tooltips on every board entry.
+  </p>
+
+  <h3>Replacing five seconds of sleep with one event</h3>
+  <p>
+    The original host's readiness strategy was brute force: try <code>CallFunction</code>,
+    catch the failure, <code>Thread.Sleep(100)</code>, repeat up to fifty times. The port
+    replaces the sleep loop with the injected shim's <code>fscommand("bp_ready", __ei)</code>
+    hello, then runs a round-trip self-test at boot — write <code>bp_test = "123"</code>
+    through the bridge, read it back, log the verdict — so a broken bridge announces itself
+    in the console instead of as mysterious downstream silence.
+  </p>
+
+  <h3>Dialogs that belong to the game, not the browser</h3>
+  <p>
+    <code>window.confirm</code> in the middle of a 2007 vector world is jarring, so the port
+    drives the SWF's own modal instead: set <code>_root.MessageText</code>, call
+    <code>MessageBoxOK</code> or <code>MessageBoxYesNo</code> (the choice comes from the same
+    <code>msg</code> data table the original used), and await the answer as an FSCommand —
+    wrapped in a promise so overwrite-confirmations sequence correctly.
+  </p>
+
+  <p>
+    One inconsistency was left in place deliberately: the SWF's quiz music emits a lowercase
+    <code>fscommand("stopMusic")</code> that no host — the 2007 one included — has ever had a
+    case for. It hits the port's <code>default:</code> branch and logs itself. Some bugs are
+    heritage.
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="armenian">
+  <p class="ch-label">Chapter 6 · The Alphabet</p>
+  <h2>Cracking an Armenian encoding from mojibake</h2>
+
+  <p>
+    The strangest problem in the project wasn't binary at all. The decompiled C# was full
+    of string constants like <code>"ÀÝïñÇñ Ï³ñ·³Ëáë"</code> — Armenian text, but not in
+    Unicode. The game predates practical Unicode-Armenian workflows: its text is
+    <strong>single-byte ANSI</strong> whose codepoints map to glyphs in legacy Armenian
+    fonts embedded in the SWF (<code>ArTarumianHelvetica&nbsp;ExtraBold</code>,
+    <code>Arial&nbsp;Armenian</code>, <code>ArmTitle</code> — 350&nbsp;KB of vector glyphs
+    across ten fonts).
+  </p>
+
+  <p>
+    Matching the mojibake against phrases the game had to contain cracked the scheme.
+    <code>"ÀÝïñÇñ Ï³ñ·³Ëáë"</code> had to be «Ընտրիր կարգախոս» — <em>choose a slogan</em>.
+    Lining the bytes against the letters revealed an <strong>interleaved alphabet</strong>:
+    uppercase and lowercase Armenian letters alternate byte positions —
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <tr><th>Byte</th><td class="num">0xB2</td><td class="num">0xB3</td><td class="num">0xB4</td><td class="num">0xB5</td><td class="num">0xB6</td><td class="num">0xB7</td><td class="num">…</td></tr>
+      <tr><th>Glyph</th><td>Ա</td><td>ա</td><td>Բ</td><td>բ</td><td>Գ</td><td>գ</td><td>…</td></tr>
+      <tr><th>Rule</th><td colspan="6">uppercase letter <em>i</em> = 0xB2 + 2<em>i</em> &nbsp;·&nbsp; lowercase letter <em>i</em> = 0xB3 + 2<em>i</em></td></tr>
+    </table>
+  </div>
+
+  <p>
+    Which produced the project's most user-visible problem: a modern Armenian keyboard
+    types real Unicode (U+0531…U+0586), the embedded font has no glyphs there, and the
+    name-entry field renders rectangles. The fix runs on both sides of the bridge:
+  </p>
+
+  <ul>
+    <li>
+      <strong>Inside the SWF</strong> — a second injected script gives the name field an
+      <code>onChanged</code> handler that live-rewrites typed Unicode Armenian into the
+      legacy bytes, preserving the caret position via <code>Selection.getCaretIndex()</code>.
+      Latin, digits and punctuation pass through untouched, so English names still work.
+    </li>
+    <li>
+      <strong>In the host</strong> — <code>toLegacyArmenian()</code> re-encodes anything that
+      slipped through, idempotently, as a safety net before the name reaches the board,
+      saves, and high scores.
+    </li>
+  </ul>
+
+  <p>
+    A final wrinkle worthy of the era: the injected placeholder text itself had to be
+    written as <code>String.fromCharCode(178, 221, 225, 245, 221, 185)</code>, because the
+    decompiler's script-import would mangle raw high bytes in source. Encoding problems all
+    the way down — solved by refusing to let any tool interpret the bytes at all.
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="shipping">
+  <p class="ch-label">Chapter 7 · Shipping</p>
+  <h2>Video, autoplay politics, and a deliberately boring deployment</h2>
+
+  <p>
+    The two DirectShow clips decrypt to WMV, which no browser will touch, so they were
+    transcoded once with ffmpeg to H.264+AAC with <code>+faststart</code> — and came out
+    <em>smaller</em> than the originals (the intro dropped from 4.2&nbsp;MB to 2.3&nbsp;MB).
+    They play in a full-screen HTML5 overlay above the Ruffle stage: the intro fires
+    without <code>await</code> so the SWFs load behind it; the election clip is awaited,
+    with both the success and error paths routing to the results screen, matching the
+    original's <code>catch</code> fallback.
+  </p>
+
+  <p>
+    The best web-specific war story is autoplay. Chromium was lenient at cold boot, but
+    Brave blocks autoplay-with-sound outright — and the failure mode compounded: the
+    rejected <code>video.play()</code> shows a ▶ Play button, but the overlay's
+    click-to-skip handler would then treat the <em>very click meant to press Play</em> as a
+    skip, dismissing the intro before it started. The fix is choreography: skip is only
+    armed once the <code>playing</code> event actually fires, and the Play/Skip buttons
+    <code>stopPropagation()</code>. As a deliberate web-era mercy, the election clip is
+    skippable here; the 2007 one made you watch.
+  </p>
+
+  <p>
+    Music kept its original architecture, which I find charming: <code>msc.swf</code> is an
+    entire Flash movie whose stage is 2×2 pixels and whose only cargo is one 768&nbsp;KB MP3.
+    Rather than re-implement it in Web Audio, the port runs it exactly as the original host
+    did — as a second, hidden Ruffle player driven by <code>PlayMusic</code> /
+    <code>StopMusic</code> calls, with volume flowing through the same
+    <code>_root.MusicVolume</code> variable into AS2's <code>Sound.setVolume()</code>.
+  </p>
+
+  <p>
+    The build output is a fully static <code>dist/</code> — HTML, JS, two SWFs, two MP4s,
+    and Ruffle's two ~13–14&nbsp;MB WASM cores. No server-side anything; Node exists only at
+    build time. It deploys to bare Apache, S3, or GitHub Pages, works from a subdirectory
+    (<code>base:&nbsp;"./"</code>), and the only operational notes that matter are a
+    <code>application/wasm</code> MIME type and gzip on the cores (a ~4× transfer cut).
+    Saves live in <code>localStorage</code> as plain JSON — ten slots, options, and the
+    top-ten high-score table, seeded on first run from the decrypted 2007 defaults.
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="scorecard">
+  <p class="ch-label">Epilogue · The Scorecard</p>
+  <h2>What 2007 needed, and what 2026 needs instead</h2>
+
+  <div class="tablewrap">
+    <table>
+      <tr><th>Concern</th><th>Original (2007)</th><th>Port (2026)</th></tr>
+      <tr><td>Rendering</td><td>Flash 9 ActiveX control in WinForms</td><td>The same SWF, emulated by Ruffle (WASM)</td></tr>
+      <tr><td>Game logic</td><td>VB.NET, ~8,100 lines decompiled</td><td>3,435 lines of TypeScript</td></tr>
+      <tr><td>Host → Flash</td><td><code>SetVariable</code> / <code>CallFunction</code> (ActiveX)</td><td><code>ExternalInterface</code> + 3 injected shims (+1,277 bytes)</td></tr>
+      <tr><td>Asset protection</td><td>AES-256 with a key hidden as ±1 integers</td><td>None — the point is that it's readable</td></tr>
+      <tr><td>Videos</td><td>DirectShow playing decrypted WMV temp files</td><td>HTML5 <code>&lt;video&gt;</code>, transcoded MP4</td></tr>
+      <tr><td>Saves</td><td>XML → AES → <code>Saved Games\*.sav</code></td><td>Plain JSON in <code>localStorage</code>, same 10 slots</td></tr>
+      <tr><td>Blocking the right-click menu</td><td>A Win32 window-proc subclass swallowing <code>WM_RBUTTONDOWN</code></td><td><code>contextMenu: "off"</code> — one config flag</td></tr>
+      <tr><td>Waiting for Flash to load</td><td>Up to 50 × 100&nbsp;ms blocking sleeps</td><td>One <code>fscommand("bp_ready")</code> event + a boot self-test</td></tr>
+      <tr><td>Armenian text</td><td>Legacy single-byte font encoding, ANSI everywhere</td><td>Same bytes preserved, plus a live Unicode→legacy shim for input</td></tr>
+      <tr><td>Distribution</td><td>CD, installer, COM registration</td><td>A folder of static files on any web host</td></tr>
+    </table>
+  </div>
+
+  <p>
+    The number I keep coming back to: roughly <strong>17,300 lines of recovered legacy
+    source</strong>, studied and distilled into <strong>3,435 lines of TypeScript plus
+    about thirty lines of injected ActionScript</strong> — while the original 2007 movie,
+    byte-for-byte except those thirty lines, still draws every frame. That's the shape of
+    preservation I was after. Not a remake, not a video of the game, but the game —
+    its vector art, its quiz-show music stings, its 70%-rigged elections — running natively
+    in the one runtime that seems likely to outlive us all: the browser.
+  </p>
+
+  <footer>
+    <p>
+      <strong>Become President</strong> («Դառնալ Նախագահ») © Smart Systems LLC, 2007. This is a
+      software-preservation and reverse-engineering project; all game code, art, audio, and
+      video remain the property of their original authors.
+      Standing on the shoulders of <a href="https://ruffle.rs/">Ruffle</a>,
+      <a href="https://github.com/jindrapetrik/jpexs-decompiler">JPEXS Free Flash Decompiler</a>,
+      <a href="https://github.com/icsharpcode/ILSpy">ILSpy</a>, and ffmpeg.
+      Full reverse-engineering notes live in the repository's <code>lab_journal/</code>.
+    </p>
+    <p>A work sample by <a href="/">David Mkrtchian</a> — <a href="/president/">play the ported game</a>.</p>
+  </footer>
+</section>
+
+</div>
+</body>
+</html>

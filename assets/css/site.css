@@ -647,6 +647,13 @@ body::after {
         var(--bg-raise);
 }
 .case-card-neuro:hover { border-color: rgba(227, 144, 85, 0.45); }
+.case-card-president {
+    background:
+        radial-gradient(120% 140% at 0% 0%, rgba(226, 149, 74, 0.10), transparent 55%),
+        radial-gradient(120% 140% at 100% 100%, rgba(133, 174, 214, 0.07), transparent 55%),
+        var(--bg-raise);
+}
+.case-card-president:hover { border-color: rgba(226, 149, 74, 0.5); }
 .case-body { display: flex; flex-direction: column; gap: 0.9rem; max-width: 56rem; }
 .case-title {
     font-family: var(--font-display);

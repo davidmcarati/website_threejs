@@ -56,6 +56,16 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://www.davidmcarati.info/work/president/</loc>
+        <lastmod>2026-08-13</lastmod>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.davidmcarati.info/president/</loc>
+        <lastmod>2026-08-13</lastmod>
+        <priority>0.7</priority>
+    </url>
+    <url>
         <loc>https://www.davidmcarati.info/work/showup/</loc>
         <lastmod>2026-08-13</lastmod>
         <priority>0.8</priority>
