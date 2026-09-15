@@ -66,6 +66,16 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://www.davidmcarati.info/work/johnny-silverfly/</loc>
+        <lastmod>2026-09-15</lastmod>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.davidmcarati.info/work/content-factory/</loc>
+        <lastmod>2026-09-15</lastmod>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://www.davidmcarati.info/president/</loc>
         <lastmod>2026-08-13</lastmod>
         <priority>0.7</priority>

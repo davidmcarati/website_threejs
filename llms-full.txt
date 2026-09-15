@@ -99,6 +99,16 @@ Critical Chain, CI/CD, test/QA automation, Sentry, incident analysis, Jira, Conf
   encrypted assets), decrypted 25 asset files, decompiled 17,282 lines of C#/ActionScript,
   reimplemented the game logic in 3,435 lines of TypeScript, bridged 40 FSCommands into the
   Ruffle emulator. Playable at https://www.davidmcarati.info/president/
+- [Johnny Silverfly — a fly wired to a market](https://www.davidmcarati.info/work/johnny-silverfly/):
+  a whole MaleCNS v1.0 fly connectome — 166,700 neurons, 25.6 million synapses — spiking
+  on a GPU with a live crypto account on the end. A study in measurement discipline:
+  finding which part was broken, and the year spent measuring the wrong thing. Paper
+  execution throughout; the write-up honestly reports no trading profit.
+- [Content Factory — cut to the voice](https://www.davidmcarati.info/work/content-factory/):
+  a narrated-documentary video pipeline running entirely on one desk — Python, ffmpeg,
+  ComfyUI, local diffusion (Qwen-Image, FLUX.1-schnell) and Kokoro TTS. Twelve films and
+  two shorts delivered at $0.00 per minute of finished video, with the six measurements
+  that overturned the obvious implementation.
 - [ShowUP — designing a security-centered app](https://www.davidmcarati.info/work/showup/):
   product and security design for an events social network built around a stalker threat
   model — five defense layers, eight database-enforced (Postgres RLS) invariants, per-event

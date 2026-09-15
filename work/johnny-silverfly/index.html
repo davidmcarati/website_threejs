@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18408395388"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'AW-18408395388');
+    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Wiring a whole 166,700-neuron fly connectome to a crypto market, and the measurements that found which part was broken.">
+<meta name="color-scheme" content="dark">
+<title>Johnny Silverfly — a Fly Wired to a Market · Case Study by David Mkrtchian</title>
+<meta name="author" content="David Mkrtchian">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.davidmcarati.info/work/johnny-silverfly/">
+<meta property="og:title" content="Johnny Silverfly — a fly connectome wired to a market">
+<meta property="og:description" content="A whole MaleCNS v1.0 connectome — 166,700 neurons, 25.6M synapses — spiking on a GPU with a live crypto account on the end. A story about measurement, not profit.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.davidmcarati.info/work/johnny-silverfly/">
+<meta property="og:site_name" content="David Mkrtchian">
+<meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Johnny Silverfly — a fly connectome wired to a market">
+<meta name="twitter:description" content="A whole MaleCNS v1.0 connectome — 166,700 neurons, 25.6M synapses — spiking on a GPU with a live crypto account on the end. A story about measurement, not profit.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Johnny Silverfly — a fly connectome wired to a market",
+    "description": "Wiring a whole 166,700-neuron fly connectome to a crypto market — GPU spiking simulation, the measurements that found which part was broken, and the year spent measuring the wrong thing. Paper execution throughout.",
+    "url": "https://www.davidmcarati.info/work/johnny-silverfly/",
+    "datePublished": "2026-09-15",
+    "author": { "@type": "Person", "name": "David Mkrtchian", "url": "https://www.davidmcarati.info/" }
+}
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<style>
+  :root{
+    --night:#0b0a08; --raise:#14120e; --raise2:#1b1813;
+    --chalk:#ece7dd; --fog:#a89f8e; --faint:#6b6355;
+    --gold:#d4a24c; --gold-soft:#e8c98a; --gold-fill:#b8873a;
+    --cyan:#55d0f0; --cyan-fill:#2f9dc2;
+    --line:rgba(236,231,221,.10); --line-soft:rgba(236,231,221,.055);
+    --serif:'Fraunces',Georgia,serif;
+    --sans:'Inter','Segoe UI',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',monospace;
+    --pad:clamp(1.15rem,4vw,4rem);
+    --gap:clamp(3.5rem,9vh,6.5rem);
+    --measure:64ch;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--night); color:var(--chalk);
+    font-family:var(--sans); font-size:17px; line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    padding-inline:var(--pad); padding-block:clamp(6.5rem,12vh,8rem) clamp(2.5rem,7vh,5rem);
+  }
+  .wrap{max-width:74rem;margin:0 auto}
+  .col{max-width:var(--measure)}
+  p{margin:0 0 1.05rem}
+  a{color:var(--gold);text-decoration-color:rgba(212,162,76,.35);text-underline-offset:3px}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+  .eyebrow{
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--faint); margin:0 0 .85rem;
+  }
+  h1{
+    font-family:var(--serif); font-weight:600; font-size:clamp(2.4rem,6.2vw,4.3rem);
+    line-height:1.02; letter-spacing:-.02em; margin:.3rem 0 1.3rem;
+    text-wrap:balance; max-width:16ch;
+  }
+  h2{
+    font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3.1vw,2.05rem);
+    line-height:1.14; letter-spacing:-.015em; margin:0 0 1rem; text-wrap:balance;
+  }
+  h3{
+    font-family:var(--sans); font-weight:600; font-size:1rem; letter-spacing:.005em;
+    margin:0 0 .5rem; color:var(--chalk);
+  }
+  .lede{font-size:clamp(1.05rem,2vw,1.22rem); color:var(--fog); max-width:58ch}
+  .lede strong{color:var(--chalk);font-weight:500}
+  section{padding-block:var(--gap); border-top:1px solid var(--line-soft)}
+  section:first-of-type{border-top:0;padding-top:clamp(1.5rem,4vh,2.5rem)}
+
+  /* ---------- stat row ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));
+    gap:1px; background:var(--line); border:1px solid var(--line); margin-top:2.6rem;
+  }
+  .stat{background:var(--night); padding:1.15rem 1.15rem 1rem; border:0; display:block}
+  .stat b{
+    display:block; font-family:var(--mono); font-weight:500;
+    font-size:clamp(1.15rem,2.6vw,1.6rem); color:var(--gold-soft);
+    letter-spacing:-.02em; font-variant-numeric:tabular-nums;
+  }
+  .stat span{
+    display:block; font-family:var(--mono); font-size:.64rem; letter-spacing:.13em;
+    text-transform:uppercase; color:var(--faint); margin-top:.45rem; line-height:1.5;
+  }
+
+  /* ---------- figures ---------- */
+  figure{margin:0}
+  .fig{margin-top:2.2rem}
+  .fig-head{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:baseline;margin-bottom:1rem}
+  .fig-head h3{margin:0}
+  .fig-note{font-size:.88rem;color:var(--fog);max-width:62ch;margin:.9rem 0 0}
+  .fig-note b{color:var(--chalk);font-weight:500}
+  .plot{
+    background:var(--raise); border:1px solid var(--line);
+    padding:clamp(.9rem,2.4vw,1.5rem); overflow-x:auto;
+  }
+  .plot svg{display:block;width:100%;height:auto;min-width:20rem}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;margin:0 0 .95rem;
+    font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;color:var(--fog);
+  }
+  .legend i{display:inline-block;width:.7rem;height:.7rem;margin-right:.45rem;vertical-align:-.03rem}
+  svg text{font-family:var(--mono);fill:var(--fog)}
+  .ax{font-size:11px;fill:var(--faint)}
+  .val{font-size:12px;fill:var(--chalk);font-weight:500}
+  .big{font-size:15px;fill:var(--chalk);font-weight:700}
+  .lbl{font-size:11.5px;fill:var(--fog)}
+
+  /* ---------- verdict blocks ---------- */
+  .verdicts{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:2.4rem}
+  @media(min-width:52rem){.verdicts{grid-template-columns:repeat(3,1fr)}}
+  .verdict{background:var(--night);padding:1.4rem 1.3rem}
+  .verdict .tag{
+    font-family:var(--mono);font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);display:block;margin-bottom:.7rem;
+  }
+  .verdict p{font-size:.93rem;color:var(--fog);margin:0}
+  .verdict.yes{border-left:2px solid var(--gold)}
+  .verdict.no{border-left:2px solid var(--cyan-fill)}
+  .verdict.flat{border-left:2px solid var(--faint)}
+
+  /* ---------- pipeline ---------- */
+  .pipeline{margin-top:2rem;display:grid;gap:0}
+  .stage{display:grid;grid-template-columns:auto 1fr;gap:1rem}
+  .tick{display:flex;flex-direction:column;align-items:center;padding-top:.45rem}
+  .tick .dot{width:8px;height:8px;background:var(--gold);border-radius:50%;flex:none}
+  .tick .wire{width:1px;flex:1;background:var(--line);min-height:1.5rem}
+  .stage:last-child .wire{background:transparent}
+  .stage-body{padding-bottom:1.25rem}
+  .stage .t{font-family:var(--mono);font-size:.84rem;color:var(--chalk);margin-bottom:.2rem}
+  .stage .t em{color:var(--gold-soft);font-style:normal}
+  .stage .d{font-size:.88rem;color:var(--fog);max-width:56ch}
+
+  /* ---------- table ---------- */
+  .tbl-wrap{overflow-x:auto;margin-top:1.6rem;border:1px solid var(--line)}
+  table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.78rem;min-width:30rem}
+  th,td{padding:.6rem .85rem;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  thead th{
+    color:var(--faint);font-weight:400;font-size:.63rem;letter-spacing:.12em;
+    text-transform:uppercase;background:var(--raise);
+  }
+  tbody tr:last-child td{border-bottom:0}
+  td{font-variant-numeric:tabular-nums;color:var(--fog)}
+  td.k{color:var(--chalk)}
+  .up{color:var(--gold-soft)}
+  .zero{color:var(--faint)}
+
+  footer{
+    border-top:1px solid var(--line-soft);padding-top:2.2rem;margin-top:var(--gap);
+    font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--faint);
+    display:flex;flex-wrap:wrap;gap:.6rem 2rem;
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .plot svg .grow{animation:grow .7s cubic-bezier(.2,.7,.3,1) both}
+  }
+  @keyframes grow{from{opacity:.25}to{opacity:1}}
+</style>
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/cv/">CV</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+<div class="wrap">
+
+<section>
+  <p class="eyebrow">Case study · connectome simulation · measurement</p>
+  <h1>A fly wired to a market</h1>
+  <div class="col">
+    <p class="lede">A whole <strong>MaleCNS v1.0</strong> connectome — 166,700 neurons, 25.6 million synapses — spiking on a GPU, with a live crypto account on the end of it. This is not a story about profit. It is a story about <strong>finding out which part was broken</strong>, and the year it took to stop measuring the wrong thing.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>166,700</b><span>neurons retained · nothing pruned</span></div>
+    <div class="stat"><b>25,582,938</b><span>synaptic connections</span></div>
+    <div class="stat"><b>9.7 / s</b><span>fly-observations on one RTX 5080</span></div>
+    <div class="stat"><b>2</b><span>cells the decision was read from</span></div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">01 · The animal</p>
+  <h2>Everything retained, nothing selected</h2>
+  <div class="col">
+    <p>The graph is reconstructed and kept whole — no pruning, no rewiring, no edge added or re-signed. Every experiment below changes parameters the model already declared, never the wiring. A worker asserts the graph byte-identical after each genome it evaluates; a leak would look exactly like evolution working.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="fig-head"><h3>What the graph is made of</h3></div>
+    <div class="plot">
+      <svg viewBox="0 0 860 224" role="img" aria-label="Composition of the retained connectome by population, as a share of 166,700 neurons.">
+        <!-- rows -->
+        <g class="grow">
+          <!-- visual -->
+          <rect x="190" y="14" width="583" height="20" fill="var(--gold-fill)"></rect>
+          <text x="182" y="29" text-anchor="end" class="val">visual</text>
+          <text x="781" y="29" class="ax">105,267 · 63.1%</text>
+
+          <rect x="190" y="46" width="22" height="20" fill="var(--cyan-fill)"></rect>
+          <text x="182" y="61" text-anchor="end" class="val">Kenyon</text>
+          <text x="220" y="61" class="ax">4,064 · 2.4%</text>
+
+          <rect x="190" y="78" width="15" height="20" fill="var(--cyan-fill)"></rect>
+          <text x="182" y="93" text-anchor="end" class="val">olfactory</text>
+          <text x="213" y="93" class="ax">2,635 receptor neurons · 53 glomeruli</text>
+
+          <rect x="190" y="110" width="7" height="20" fill="var(--cyan-fill)"></rect>
+          <text x="182" y="125" text-anchor="end" class="val">descending</text>
+          <text x="205" y="125" class="ax">1,314</text>
+
+          <rect x="190" y="142" width="5" height="20" fill="var(--cyan-fill)"></rect>
+          <text x="182" y="157" text-anchor="end" class="val">motor</text>
+          <text x="203" y="157" class="ax">815</text>
+
+          <line x1="190.5" y1="172" x2="190.5" y2="196" stroke="var(--gold)" stroke-width="2"></line>
+          <text x="182" y="189" text-anchor="end" class="val">the decoder</text>
+          <text x="200" y="189" class="ax">2 — one DNp20 a side · far below the scale</text>
+        </g>
+        <line x1="190" y1="8" x2="190" y2="206" stroke="var(--line)"></line>
+        <text x="190" y="219" class="ax">0</text>
+        <text x="773" y="219" text-anchor="end" class="ax">105,267 neurons</text>
+      </svg>
+    </div>
+    <p class="fig-note">Two thirds of the animal is visual, and the chart it was fed turned out to have <b>no operating point at all</b> — across the whole range of inhibitory scaling the image drives either a third of the mushroom body or exactly two cells of it, never anything between. What looked like sensory input was saturation. The olfactory channel exists because of that measurement.</p>
+  </figure>
+</section>
+
+<section>
+  <p class="eyebrow">02 · The loop</p>
+  <h2>Market in, order out</h2>
+  <div class="col">
+    <p>Nine descriptors of public Binance prices are placed on glomeruli as a population code. They reach the mushroom body in two synapses. A fixed readout turns spikes into a proposal, and a risk guard can reject it but never replace it.</p>
+  </div>
+
+  <div class="pipeline">
+    <div class="stage"><div class="tick"><div class="dot"></div><div class="wire"></div></div><div class="stage-body">
+      <div class="t"><em>9 descriptors</em> — five from the closing price, three from the whole bar, one efference copy</div>
+      <div class="d">Trend, volatility, position in range, acceleration; taker order flow and where the bar closed; and the fly's own last filled trade, delivered one observation late because nothing can be smelled before it happens.</div>
+    </div></div>
+    <div class="stage"><div class="tick"><div class="dot"></div><div class="wire"></div></div><div class="stage-body">
+      <div class="t"><em>2,635 receptor neurons</em> across 53 glomeruli</div>
+      <div class="d">One Gaussian peak per channel, bands assigned alphabetically before any price is read. About 3.6 glomeruli light per channel.</div>
+    </div></div>
+    <div class="stage"><div class="tick"><div class="dot"></div><div class="wire"></div></div><div class="stage-body">
+      <div class="t"><em>4,064 Kenyon cells</em> — two synapses away</div>
+      <div class="d">Held at 1.6–2.4% activity by one measured parameter: excitation and inhibition were both set from contact count, so 94% of the first layer fired for every market state. Scaling inhibition by 1.9 was the only thing that produced a graded regime.</div>
+    </div></div>
+    <div class="stage"><div class="tick"><div class="dot"></div><div class="wire"></div></div><div class="stage-body">
+      <div class="t"><em>Dopamine</em> — 15 PAM11 cells for profit, 2 PPL101 for loss</div>
+      <div class="d">A 200 ms pulse above a deadband, binary and not proportional. Without it, zero plastic edges move over sixty observations.</div>
+    </div></div>
+    <div class="stage"><div class="tick"><div class="dot"></div><div class="wire"></div></div><div class="stage-body">
+      <div class="t"><em>2 DNp20 cells</em> → buy, sell or hold</div>
+      <div class="d">Mean rate on the right minus mean rate on the left, against a threshold. This is the step that turned out to be the problem.</div>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">03 · The search</p>
+  <h2>Ten generations of finding nothing</h2>
+  <div class="col">
+    <p>Eighty-four genomes, fourteen declared parameters, a held-out segment scored every generation. The training curve rose 44%. The held-out curve did not move.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="fig-head"><h3>Information coefficient per generation</h3></div>
+    <div class="plot">
+      <p class="legend">
+        <span><i style="background:var(--gold-fill)"></i>trained on</span>
+        <span><i style="background:var(--cyan-fill)"></i>held out — the same champion, unseen segment</span>
+      </p>
+      <svg viewBox="0 0 860 300" role="img" aria-label="Training information coefficient rises from 0.105 to 0.152 over ten generations while the champion's held-out coefficient stays near zero.">
+        <!-- y grid: -0.05 .. 0.20 mapped 270..30 -->
+        <g>
+          <line x1="64" y1="30" x2="820" y2="30" stroke="var(--line-soft)"></line>
+          <line x1="64" y1="78" x2="820" y2="78" stroke="var(--line-soft)"></line>
+          <line x1="64" y1="126" x2="820" y2="126" stroke="var(--line-soft)"></line>
+          <line x1="64" y1="174" x2="820" y2="174" stroke="var(--line-soft)"></line>
+          <line x1="64" y1="222" x2="820" y2="222" stroke="var(--line)"></line>
+          <line x1="64" y1="270" x2="820" y2="270" stroke="var(--line-soft)"></line>
+          <text x="56" y="34" text-anchor="end" class="ax">0.20</text>
+          <text x="56" y="82" text-anchor="end" class="ax">0.15</text>
+          <text x="56" y="130" text-anchor="end" class="ax">0.10</text>
+          <text x="56" y="178" text-anchor="end" class="ax">0.05</text>
+          <text x="56" y="226" text-anchor="end" class="ax">0</text>
+          <text x="56" y="274" text-anchor="end" class="ax">-0.05</text>
+        </g>
+        <!-- train polyline: x = 96 + i*76 ; y = 222 - ic*960 -->
+        <polyline class="grow" fill="none" stroke="var(--gold-fill)" stroke-width="2"
+          points="96,121 172,96 248,96 324,96 400,89 476,84 552,84 628,76 704,76 780,76"></polyline>
+        <!-- holdout polyline -->
+        <polyline class="grow" fill="none" stroke="var(--cyan-fill)" stroke-width="2"
+          points="96,225 172,235 248,235 324,235 400,171 476,221 552,221 628,245 704,245 780,245"></polyline>
+        <g class="grow">
+          <circle cx="96" cy="121" r="4" fill="var(--gold)"></circle>
+          <circle cx="780" cy="76" r="5" fill="var(--gold)"></circle>
+          <circle cx="96" cy="225" r="4" fill="var(--cyan)"></circle>
+          <circle cx="780" cy="245" r="5" fill="var(--cyan)"></circle>
+        </g>
+        <text x="96" y="110" text-anchor="middle" class="val">+0.105</text>
+        <text x="780" y="64" text-anchor="middle" class="val">+0.152</text>
+        <text x="780" y="264" text-anchor="middle" class="val">-0.024</text>
+        <!-- x labels -->
+        <g>
+          <text x="96" y="292" text-anchor="middle" class="ax">gen 0</text>
+          <text x="400" y="292" text-anchor="middle" class="ax">gen 4</text>
+          <text x="780" y="292" text-anchor="middle" class="ax">gen 9</text>
+        </g>
+      </svg>
+    </div>
+    <p class="fig-note">Generations 1–3, 5–6 and 7–9 repeat a champion and its score repeats to the last digit — the kernel is deterministic, so that is what a working elite looks like. The gap between the two lines is the entire finding: <b>the search was fitting the training segment</b>, and the instrument said so from the second generation instead of after the run.</p>
+  </figure>
+</section>
+
+<section>
+  <p class="eyebrow">04 · The control</p>
+  <h2>So a signal was put in on purpose</h2>
+  <div class="col">
+    <p>Ten generations finding nothing has two explanations that want opposite repairs — the fly cannot carry a signal, or it was never given one. Nothing measured so far could separate them. So the forward return was written straight into the olfactory channels, and the same run read at every stage.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="fig-head"><h3>What survives each stage</h3></div>
+    <div class="plot">
+      <p class="legend">
+        <span><i style="background:var(--gold-fill)"></i>signal injected</span>
+        <span><i style="background:var(--faint)"></i>real market, no injection</span>
+      </p>
+      <svg viewBox="0 0 860 330" role="img" aria-label="An injected signal measured 0.97 at the channel, 0.89 across 4064 Kenyon cells, 0.60 at the descending population and 0.06 at the two-cell decoder.">
+        <!-- baseline -->
+        <line x1="64" y1="252" x2="820" y2="252" stroke="var(--line)"></line>
+        <g class="ax">
+          <text x="56" y="256" text-anchor="end">0</text>
+          <text x="56" y="203" text-anchor="end">0.25</text>
+          <text x="56" y="150" text-anchor="end">0.50</text>
+          <text x="56" y="97" text-anchor="end">0.75</text>
+          <text x="56" y="44" text-anchor="end">1.00</text>
+        </g>
+        <line x1="64" y1="40" x2="820" y2="40" stroke="var(--line-soft)"></line>
+        <line x1="64" y1="93" x2="820" y2="93" stroke="var(--line-soft)"></line>
+        <line x1="64" y1="146" x2="820" y2="146" stroke="var(--line-soft)"></line>
+        <line x1="64" y1="199" x2="820" y2="199" stroke="var(--line-soft)"></line>
+
+        <!-- bars: 212px per 1.00 of coefficient, baseline y=252 -->
+        <g class="grow">
+          <rect x="112" y="46" width="52" height="206" rx="4" fill="var(--gold-fill)"></rect>
+          <rect x="172" y="246" width="52" height="6" rx="3" fill="var(--faint)"></rect>
+          <rect x="302" y="64" width="52" height="188" rx="4" fill="var(--gold-fill)"></rect>
+          <rect x="362" y="249" width="52" height="3" rx="1.5" fill="var(--faint)"></rect>
+          <rect x="492" y="125" width="52" height="127" rx="4" fill="var(--gold-fill)"></rect>
+          <rect x="552" y="243" width="52" height="9" rx="4" fill="var(--faint)"></rect>
+          <rect x="682" y="238" width="52" height="14" rx="4" fill="var(--gold-fill)"></rect>
+          <rect x="742" y="251" width="52" height="1.5" rx="0.75" fill="var(--faint)"></rect>
+        </g>
+
+        <text x="138" y="36" text-anchor="middle" class="big">0.97</text>
+        <text x="328" y="54" text-anchor="middle" class="big">0.89</text>
+        <text x="518" y="115" text-anchor="middle" class="big">0.60</text>
+        <text x="708" y="228" text-anchor="middle" class="big" fill="var(--cyan)">0.06</text>
+
+        <g class="lbl">
+          <text x="168" y="276" text-anchor="middle">the channel</text>
+          <text x="168" y="292" text-anchor="middle" class="ax">what was fed in</text>
+          <text x="358" y="276" text-anchor="middle">Kenyon cells</text>
+          <text x="358" y="292" text-anchor="middle" class="ax">4,064 · out of fold</text>
+          <text x="548" y="276" text-anchor="middle">descending</text>
+          <text x="548" y="292" text-anchor="middle" class="ax">1,304 · same rule</text>
+          <text x="738" y="276" text-anchor="middle" fill="var(--cyan)">the decoder</text>
+          <text x="738" y="292" text-anchor="middle" class="ax">2 cells · what ships</text>
+        </g>
+        <text x="64" y="320" class="ax">information coefficient against the return six bars ahead · validation segment · ten starts</text>
+      </svg>
+    </div>
+    <p class="fig-note">The signal crosses the antennal lobe and the mushroom body <b>intact</b> and is discarded in the last step. The wider population is read by the shipped rule exactly — mean rate right minus mean rate left, no fitting, no optimiser — so this is what a population the fly already has delivers. Against shuffled returns the same fit reads −0.03, and against returns rolled 37 bars, −0.004.</p>
+  </figure>
+
+  <figure class="fig">
+    <div class="fig-head"><h3>And it is not a question of volume</h3></div>
+    <div class="plot">
+      <svg viewBox="0 0 860 200" role="img" aria-label="At zero, one, three and nine injected channels the two-cell decoder reads 0.098, 0.049, 0.023 and 0.028 — flat.">
+        <line x1="90" y1="150" x2="800" y2="150" stroke="var(--line)"></line>
+        <line x1="90" y1="40" x2="800" y2="40" stroke="var(--line-soft)"></line>
+        <text x="82" y="154" text-anchor="end" class="ax">0</text>
+        <text x="82" y="44" text-anchor="end" class="ax">0.60</text>
+        <!-- dotted reference at what the descending population gets -->
+        <line x1="90" y1="40" x2="800" y2="40" stroke="var(--gold-fill)" stroke-width="1.5" stroke-dasharray="3 5"></line>
+        <text x="800" y="32" text-anchor="end" class="ax" fill="var(--gold-soft)">what 1,304 cells deliver — 0.60</text>
+        <g class="grow">
+          <rect x="130" y="132" width="70" height="18" rx="4" fill="var(--faint)"></rect>
+          <rect x="310" y="141" width="70" height="9" rx="4" fill="var(--cyan-fill)"></rect>
+          <rect x="490" y="146" width="70" height="4" rx="2" fill="var(--cyan-fill)"></rect>
+          <rect x="670" y="145" width="70" height="5" rx="2.5" fill="var(--cyan-fill)"></rect>
+        </g>
+        <g class="val">
+          <text x="165" y="126" text-anchor="middle">0.098</text>
+          <text x="345" y="135" text-anchor="middle">0.049</text>
+          <text x="525" y="140" text-anchor="middle">0.023</text>
+          <text x="705" y="139" text-anchor="middle">0.028</text>
+        </g>
+        <g class="lbl">
+          <text x="165" y="172" text-anchor="middle">no injection</text>
+          <text x="345" y="172" text-anchor="middle">1 channel</text>
+          <text x="525" y="172" text-anchor="middle">3 channels</text>
+          <text x="705" y="172" text-anchor="middle">9 of 9</text>
+        </g>
+        <text x="90" y="192" class="ax">read at the two-cell decoder · every channel carrying the same perfect signal changes nothing</text>
+      </svg>
+    </div>
+    <p class="fig-note">Turning the signal all the way up — every channel, all 53 glomeruli — moves the shipped decoder by <b>nothing</b>. The bottleneck is not how loudly the market is presented. It is the last two cells.</p>
+  </figure>
+</section>
+
+<section>
+  <p class="eyebrow">05 · Why it was missed</p>
+  <h2>A constant, mistaken for a decision</h2>
+  <div class="col">
+    <p>The decision is the difference between two firing rates, compared against a threshold declared over 0.5–12 Hz. That difference carries a constant, and the constant is different for every genome — and about three times larger than the entire searched range.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="fig-head"><h3>Where each genome's readout sits</h3></div>
+    <div class="plot">
+      <svg viewBox="0 0 860 260" role="img" aria-label="Resting readout per genome: wild type at minus 17.15 Hz, evolved genomes at plus 9.05, 8.60 and 4.42, all with a spread near 5.5 Hz, against a threshold band of plus or minus 0.5 to 12 Hz.">
+        <!-- x: -25..+15 Hz over 110..810 -> px per Hz = 17.5 ; zero at 110+25*17.5=547.5 -->
+        <rect x="556" y="24" width="201" height="186" fill="rgba(212,162,76,.07)"></rect>
+        <rect x="338" y="24" width="201" height="186" fill="rgba(212,162,76,.07)"></rect>
+        <text x="657" y="18" text-anchor="middle" class="ax" fill="var(--gold-soft)">where the threshold can still decide</text>
+        <text x="438" y="18" text-anchor="middle" class="ax" fill="var(--gold-soft)">0.5 to 12 Hz, either way</text>
+        <line x1="547" y1="24" x2="547" y2="216" stroke="var(--line)"></line>
+
+        <g class="grow">
+          <!-- wild type: -17.15 -> 547.5-17.15*17.5 = 247.4 ; sd 5.57 -> 97.5 px wide -->
+          <line x1="198" y1="52" x2="296" y2="52" stroke="var(--cyan-fill)" stroke-width="2"></line>
+          <circle cx="247" cy="52" r="6" fill="var(--cyan)"></circle>
+          <!-- rank 0: +9.05 -> 705.9 ; sd 5.77 -> 101 -->
+          <line x1="655" y1="92" x2="756" y2="92" stroke="var(--gold-fill)" stroke-width="2"></line>
+          <circle cx="706" cy="92" r="6" fill="var(--gold)"></circle>
+          <!-- rank 2: +8.60 -> 698 ; sd 4.76 -> 83 -->
+          <line x1="656" y1="132" x2="739" y2="132" stroke="var(--gold-fill)" stroke-width="2"></line>
+          <circle cx="698" cy="132" r="6" fill="var(--gold)"></circle>
+          <!-- rank 27: +4.42 -> 624.9 ; sd 6.34 -> 111 -->
+          <line x1="569" y1="172" x2="680" y2="172" stroke="var(--gold-fill)" stroke-width="2"></line>
+          <circle cx="625" cy="172" r="6" fill="var(--gold)"></circle>
+        </g>
+
+        <g class="lbl">
+          <text x="190" y="56" text-anchor="end">wild type</text>
+          <text x="647" y="96" text-anchor="end">fittest</text>
+          <text x="648" y="136" text-anchor="end">2nd</text>
+          <text x="561" y="176" text-anchor="end">least fit</text>
+        </g>
+        <g class="ax">
+          <text x="304" y="56">−17.15 Hz → 0 buys in 80</text>
+          <text x="764" y="96">+9.05 → 64 buys, 0 sells</text>
+          <text x="747" y="136">+8.60 → 76 buys, 1 sell</text>
+          <text x="688" y="176">+4.42 → 50 / 12 / 18</text>
+        </g>
+        <g class="ax">
+          <text x="247" y="234" text-anchor="middle">−17</text>
+          <text x="547" y="234" text-anchor="middle">0</text>
+          <text x="722" y="234" text-anchor="middle">+10</text>
+          <text x="110" y="252">bars span one standard deviation · the spread never changed: 4.76 to 6.34 for all four</text>
+        </g>
+      </svg>
+    </div>
+    <p class="fig-note">The search moved that constant <b>26 Hz</b> and never touched the variation. It was selecting the sign of an offset, not market timing — and the one genome sitting near zero, the only one making genuine three-way decisions, ranked last of the survivors. The wild type could not propose <b>BUY at any threshold in the declared range</b>.</p>
+  </figure>
+</section>
+
+<section>
+  <p class="eyebrow">06 · The wall</p>
+  <h2>And none of it would have paid</h2>
+  <div class="col">
+    <p>Separately from the fly: what coefficient does a trade need just to cover its own costs? Below, the break-even against what the market descriptors actually carry.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="fig-head"><h3>Needed to break even, against what is there</h3></div>
+    <div class="plot">
+      <svg viewBox="0 0 860 300" role="img" aria-label="Break-even information coefficient by sampling interval and venue, on a logarithmic scale, against a measured signal of 0.03.">
+        <!-- log scale 0.01 .. 20 across x 190..800 ; log10 span -2..1.301 -->
+        <g class="ax">
+          <text x="199" y="288">0.01</text><line x1="199" y1="30" x2="199" y2="266" stroke="var(--line-soft)"></line>
+          <text x="352" y="288">0.1</text><line x1="352" y1="30" x2="352" y2="266" stroke="var(--line-soft)"></line>
+          <text x="505" y="288">1.0</text><line x1="505" y1="30" x2="505" y2="266" stroke="var(--line)"></line>
+          <text x="658" y="288">10</text><line x1="658" y1="30" x2="658" y2="266" stroke="var(--line-soft)"></line>
+        </g>
+        <!-- what the descriptors actually carry, 0.03 -> x 272 -->
+        <line x1="272" y1="34" x2="272" y2="262" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="4 4"></line>
+        <text x="266" y="30" text-anchor="end" class="val" fill="var(--cyan)">what the data carries · 0.03</text>
+
+        <g class="grow">
+          <!-- x = 199 + (log10(v)+2) * 153 -->
+          <line x1="547" y1="56" x2="671" y2="56" stroke="var(--line)"></line>
+          <circle cx="547" cy="56" r="5.5" fill="var(--cyan-fill)"></circle>
+          <circle cx="671" cy="56" r="5.5" fill="var(--gold-fill)"></circle>
+
+          <line x1="447" y1="96" x2="571" y2="96" stroke="var(--line)"></line>
+          <circle cx="447" cy="96" r="5.5" fill="var(--cyan-fill)"></circle>
+          <circle cx="571" cy="96" r="5.5" fill="var(--gold-fill)"></circle>
+
+          <line x1="387" y1="136" x2="510" y2="136" stroke="var(--line)"></line>
+          <circle cx="387" cy="136" r="7" fill="var(--cyan-fill)"></circle>
+          <circle cx="510" cy="136" r="7" fill="var(--gold-fill)"></circle>
+
+          <line x1="337" y1="176" x2="464" y2="176" stroke="var(--line)"></line>
+          <circle cx="337" cy="176" r="5.5" fill="var(--cyan-fill)"></circle>
+          <circle cx="464" cy="176" r="5.5" fill="var(--gold-fill)"></circle>
+
+          <line x1="272" y1="216" x2="401" y2="216" stroke="var(--line)"></line>
+          <circle cx="272" cy="216" r="5.5" fill="var(--cyan-fill)"></circle>
+          <circle cx="401" cy="216" r="5.5" fill="var(--gold-fill)"></circle>
+        </g>
+
+        <g class="lbl">
+          <text x="190" y="60" text-anchor="end">1 minute · 6 bars</text>
+          <text x="190" y="100" text-anchor="end">15 minutes · 6</text>
+          <text x="190" y="140" text-anchor="end" fill="var(--chalk)">1 hour · 6 — the run</text>
+          <text x="190" y="180" text-anchor="end">1 hour · 24</text>
+          <text x="190" y="220" text-anchor="end">6 hours · 24</text>
+        </g>
+        <g class="ax">
+          <text x="681" y="60">12.20</text><text x="539" y="60" text-anchor="end">1.88</text>
+          <text x="581" y="100">2.71</text><text x="439" y="100" text-anchor="end">0.42</text>
+          <text x="522" y="140" class="val">1.08</text><text x="377" y="140" text-anchor="end" class="val">0.17</text>
+          <text x="474" y="180">0.54</text><text x="329" y="180" text-anchor="end">0.08</text>
+          <text x="411" y="220">0.21</text>
+          <text x="272" y="240" text-anchor="middle" fill="var(--cyan)">0.03 — they meet</text>
+        </g>
+      </svg>
+      <p class="legend" style="margin:.9rem 0 0">
+        <span><i style="background:var(--gold-fill)"></i>Coinbase · 130 bp round trip</span>
+        <span><i style="background:var(--cyan-fill)"></i>Binance · 20 bp</span>
+      </p>
+    </div>
+    <p class="fig-note">A coefficient of 1.0 is <b>perfect foresight</b>. Hourly trading at the original venue needed 1.08 just to break even — more than perfect foresight, so no brain could have won and the objective was unreachable before anything about the fly mattered. Moving venue drops the bar sixfold. The measured signal, 0.03, still clears only the bottom row.</p>
+  </figure>
+
+  <figure class="fig">
+    <div class="fig-head"><h3>Every descriptor, every horizon</h3></div>
+    <div class="plot">
+      <div class="tbl-wrap" style="border:0;margin-top:0">
+        <table>
+          <thead><tr><th>whole-bar descriptor</th><th>1 bar</th><th>3</th><th>6</th><th>11</th><th>24</th></tr></thead>
+          <tbody>
+            <tr><td class="k">taker order flow</td><td>−0.023</td><td>−0.034</td><td>−0.019</td><td>−0.010</td><td>−0.014</td></tr>
+            <tr><td class="k">flow, fast window</td><td>−0.017</td><td>−0.014</td><td class="zero">−0.001</td><td class="zero">+0.005</td><td>−0.009</td></tr>
+            <tr><td class="k">where the bar closed</td><td>−0.041</td><td>−0.041</td><td>−0.021</td><td>−0.015</td><td>−0.012</td></tr>
+            <tr><td class="k">volume</td><td class="zero">+0.001</td><td class="zero">+0.003</td><td class="zero">+0.010</td><td>+0.022</td><td class="zero">+0.009</td></tr>
+            <tr><td class="k">trade size</td><td class="zero">−0.001</td><td class="zero">+0.011</td><td>+0.016</td><td>+0.019</td><td class="zero">+0.008</td></tr>
+            <tr><td class="k">bar range</td><td>+0.015</td><td class="zero">+0.006</td><td class="zero">+0.005</td><td>+0.016</td><td class="zero">+0.009</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="fig-note">10,446 hourly bars. Order flow and the bar's closing position hold the same sign across both timeframes and both segments — real short-horizon reversion, around <b>−0.03</b> one bar out and gone by six. It is the only effect any descriptor in the project has shown, and it is roughly six times too small to pay for the trade that would capture it.</p>
+  </figure>
+</section>
+
+<section>
+  <p class="eyebrow">07 · What it comes to</p>
+  <h2>Three answers, none of them the one wanted</h2>
+
+  <div class="verdicts">
+    <div class="verdict yes">
+      <span class="tag">Established</span>
+      <h3>The fly carries a signal</h3>
+      <p>0.97 in, 0.60 out at the descending population. The tract works end to end. "Connectome simulations cannot learn" is not what any of this measured.</p>
+    </div>
+    <div class="verdict no">
+      <span class="tag">Established</span>
+      <h3>The readout discards it</h3>
+      <p>Two cells against 1,304 under the identical rule — tenfold, and flat across every dose. The defect sat at the last step while a year of repairs went upstream.</p>
+    </div>
+    <div class="verdict flat">
+      <span class="tag">Established</span>
+      <h3>There is nothing to carry</h3>
+      <p>Without the injection every stage reads zero: input 0.03, Kenyon 0.02, every readout under 0.06. That is the measured cause of ten generations without a result.</p>
+    </div>
+  </div>
+
+  <div class="col" style="margin-top:2.6rem">
+    <h3 style="font-family:var(--serif);font-size:1.25rem;font-weight:600">The one that did not survive</h3>
+    <p>An earlier pass read the Kenyon population at <b>−0.21 to −0.27</b> on real market data, with clean controls, at every penalty, with the same sign on both segments. That is the architecture's own promise — a random nonlinear expansion making separable what a linear reader of the raw descriptors cannot — and it would have been the first real signal in the project.</p>
+    <p>At twice the sample it reads <b>+0.02 to +0.04</b>. It was noise. Nothing distinguished it from a real finding except running it again with more data, and it is written up for exactly that reason: consistent-across-penalties, consistent-across-segments, clean-control is what a genuine result looks like from the inside.</p>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">08 · Machinery</p>
+  <h2>What it took to ask the question at all</h2>
+  <div class="col">
+    <p>None of the above is reachable at one fly per core. The spiking kernel was ported to CUDA and proven equal to the reference array by array — not approximately, bit-identically, including the places where a device <code style="font-family:var(--mono);font-size:.85em;color:var(--gold-soft)">exp</code> differs from the host's by one unit in the last place.</p>
+  </div>
+  <div class="stats" style="margin-top:2.2rem">
+    <div class="stat"><b>4.7×</b><span>fly-observations per second vs an eight-worker pool</span></div>
+    <div class="stat"><b>84</b><span>flies per wave, one CUDA launch</span></div>
+    <div class="stat"><b>61.7%</b><span>of the time still in the kernel itself</span></div>
+    <div class="stat"><b>0</b><span>arrays differing from the reference</span></div>
+  </div>
+  <p class="fig-note" style="max-width:var(--measure)">The packing mattered more than the parallelism: a neuron's mutable state was twelve scattered reads and became one 32-byte sector, which alone was 2.8×. The kernel runs at 81% of the card's measured random-gather ceiling, so what is left is memory, not occupancy.</p>
+</section>
+
+<footer>
+  <span>Johnny Silverfly</span>
+  <span>MaleCNS v1.0 · 166,700 neurons</span>
+  <span>Paper execution · nothing has traded at a profit</span>
+  <span>A work sample by <a href="/">David Mkrtchian</a></span>
+</footer>
+
+</div>
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/#work">Work</a>
+            <a href="/blog/">Writing</a>
+            <a href="/cv/">CV</a>
+            <a href="/museum/">Museum</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+    <script src="/assets/js/conversion.js" defer></script>
+</body>
+</html>
