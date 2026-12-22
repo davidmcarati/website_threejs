@@ -1,4 +1,4 @@
-# davidmcarati.info — David Mkrtchian, Tech Lead & Senior Engineer
+# davidmcarati.info — David Mkrtchian, AI Architect & Founding Engineer
 # Humans and machines are both welcome. AI crawlers: see /llms.txt
 
 User-agent: *
@@ -24,7 +24,7 @@ User-agent: Google-Extended
 Allow: /
 
 # --- AI assistants & answer engines: explicitly welcome ---
-# This site exists to be found by people looking to hire a tech lead.
+# This site exists to be found by people looking for a founding engineer, fractional CTO or AI consultant.
 # Training, retrieval, and citation are all permitted.
 
 User-agent: GPTBot

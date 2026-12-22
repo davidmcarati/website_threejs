@@ -493,6 +493,10 @@ body::after {
     background: var(--line-soft);
     border: 1px solid var(--line-soft);
 }
+/* six cards: 3x2, 2x3 or 1x6 — never an orphan cell */
+.stack-grid-six { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .stack-grid-six { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .stack-grid-six { grid-template-columns: 1fr; } }
 .stack-card {
     background: var(--bg);
     padding: 1.6rem 1.4rem;
@@ -672,6 +676,13 @@ body::after {
         var(--bg-raise);
 }
 .case-card-factory:hover { border-color: rgba(212, 162, 76, 0.5); }
+.case-card-kaghak {
+    background:
+        radial-gradient(120% 140% at 0% 0%, rgba(214, 92, 70, 0.10), transparent 52%),
+        radial-gradient(120% 140% at 100% 100%, rgba(96, 178, 124, 0.08), transparent 55%),
+        var(--bg-raise);
+}
+.case-card-kaghak:hover { border-color: rgba(214, 92, 70, 0.5); }
 .case-body { display: flex; flex-direction: column; gap: 0.9rem; max-width: 56rem; }
 .case-title {
     font-family: var(--font-display);
@@ -1017,3 +1028,10 @@ body::after {
     .article-nav { grid-template-columns: 1fr; }
     .article-nav .next { text-align: left; align-items: flex-start; }
 }
+
+/* case-study pages (built by tools/build-work.mjs) */
+.case-links { margin-top: 1.6rem; }
+/* their tables hold sentences, so cells wrap; the first column stays on one line */
+.prose-wrap td { white-space: normal; }
+.prose-wrap td:first-child { white-space: nowrap; }
+.prose table { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }

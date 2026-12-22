@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18408395388"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'AW-18408395388');
+    </script>
+    <title>NOVA — a desktop assistant that keeps its memory at home — David Mkrtchian</title>
+    <meta name="description" content="A native Rust assistant with encrypted local memory, a 3D map of what it knows, a local or cloud model behind one trait, and an MCP server with its own sign-in.">
+    <link rel="canonical" href="https://www.davidmcarati.info/work/nova/">
+    <meta property="og:title" content="NOVA — a desktop assistant that keeps its memory at home">
+    <meta property="og:description" content="A native Rust assistant with encrypted local memory, a 3D map of what it knows, a local or cloud model behind one trait, and an MCP server with its own sign-in.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.davidmcarati.info/work/nova/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta property="article:published_time" content="2026-12-22">
+    <meta property="article:author" content="David Mkrtchian">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NOVA — a desktop assistant that keeps its memory at home">
+    <meta name="twitter:description" content="A native Rust assistant with encrypted local memory, a 3D map of what it knows, a local or cloud model behind one trait, and an MCP server with its own sign-in.">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="David Mkrtchian — Writing">
+    <link rel="author" href="/cv/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+[
+    {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "NOVA — a desktop assistant that keeps its memory at home",
+        "description": "A native Rust assistant with encrypted local memory, a 3D map of what it knows, a local or cloud model behind one trait, and an MCP server with its own sign-in.",
+        "url": "https://www.davidmcarati.info/work/nova/",
+        "datePublished": "2026-12-22",
+        "dateModified": "2026-12-22",
+        "wordCount": 1394,
+        "timeRequired": "PT6M",
+        "keywords": "rust, ai-assistant, mcp, local-models",
+        "inLanguage": "en",
+        "author": {
+            "@type": "Person",
+            "@id": "https://www.davidmcarati.info/#person",
+            "name": "David Mkrtchian",
+            "url": "https://www.davidmcarati.info/"
+        },
+        "publisher": {
+            "@type": "Person",
+            "@id": "https://www.davidmcarati.info/#person",
+            "name": "David Mkrtchian",
+            "url": "https://www.davidmcarati.info/"
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://www.davidmcarati.info/work/nova/"
+        }
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "David Mkrtchian",
+                "item": "https://www.davidmcarati.info/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Work",
+                "item": "https://www.davidmcarati.info/#work"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "NOVA — a desktop assistant that keeps its memory at home",
+                "item": "https://www.davidmcarati.info/work/nova/"
+            }
+        ]
+    }
+]
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/cv/">CV</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="article-wrap">
+        <a class="article-back" href="/#work">← All work</a>
+        <header class="article-header">
+            <p class="blog-kicker">Case study · Desktop AI assistant · Rust / Bevy / egui / MCP</p>
+            <h1 class="article-title">NOVA — a desktop assistant that keeps its memory at home</h1>
+            <p class="article-subtitle">A native Rust assistant with encrypted local memory, a 3D map of what it knows, a local or cloud model behind one trait, and an MCP server with its own sign-in.</p>
+            <div class="article-meta">
+                <span><time datetime="2026-12-22">December 22, 2026</time></span>
+                <span class="gold">·</span>
+                <span>6 min read</span>
+                <span class="gold">·</span>
+                <span>rust</span><span class="gold">·</span><span>ai-assistant</span><span class="gold">·</span><span>mcp</span><span class="gold">·</span><span>local-models</span>
+            </div>
+        </header>
+        <article class="prose prose-wrap">
+<p>NOVA is a desktop assistant I wrote for myself in Rust. It is a native window with a chat panel and, behind it, a 3D map of everything the assistant remembers about me. The memory lives in encrypted files on my machine. The model that does the talking is replaceable: Gemma running locally through Ollama, or a GPT model through the OpenAI API.</p>
+<p>It exists because the assistant I had been talking to lived in other vendors' chat windows, and each conversation started from a blank page. I had notes exported from those chats, and later the full conversation export. I wanted one place that kept all of it between conversations and let me see what it held.</p>
+<p>An earlier attempt, in June 2026, wired together Open WebUI, a Node.js tool server and separate speech services. That folder never got a commit. The version described here was first committed on 19 October 2026.</p>
+<h3>Three crates</h3>
+<table><thead><tr><th>Crate</th><th>Lines</th><th>Job</th></tr></thead><tbody><tr><td><code>nova-core</code></td><td>10,850</td><td>Memory: parsing documents, layers, links, retrieval, prompt assembly, encrypted stores. No HTTP client in its dependencies.</td></tr><tr><td><code>nova-llm</code></td><td>870</td><td>Two traits, <code>ChatModel</code> and <code>Embedder</code>, and two backends.</td></tr><tr><td><code>nova-app</code></td><td>12,749</td><td>The window, the chat, the map, the in-chat tools, the MCP server and its sign-in.</td></tr></tbody></table>
+<p><code>ChatModel</code> has four methods: <code>name</code>, <code>check</code>, <code>stream</code> and <code>converse</code>. <code>converse</code> is <code>stream</code> plus tools, and its default implementation ignores the tools, so a model without tool use just answers. Ollama streams one JSON object per line and the OpenAI Responses API streams server-sent events. Both are read from a blocking <code>ureq</code> reader, with no async in the model crate. Embeddings stay local (<code>bge-m3</code> in Ollama), whichever model is talking.</p>
+<h3>A chat window inside a game engine</h3>
+<p>Bevy draws the map: neurons, synapses, bloom, and a small force layout stepped every frame. egui draws the panels.</p>
+<ul><li><strong>Bloom on the UI.</strong> egui gets its own camera, created by hand, so the panels are drawn after the bloomed scene and do not glow with it.</li><li><strong>No async in the frame.</strong> Each chat turn runs on a worker thread: recall, prompt assembly, streaming. It sends tokens over a standard channel and a Bevy system drains the channel once a frame. The only tokio runtime in the process belongs to the MCP server, on its own thread.</li><li><strong>Markdown.</strong> The first chat panel had hand-written "light markdown". It lasted under nine hours. Replies are now parsed once with <code>pulldown-cmark</code> into a block tree in the core crate.</li><li><strong>Colour emoji.</strong> egui draws fonts in one colour. Each emoji is laid out as an invisible character and a Twemoji picture is painted over it, so wrapping, selection and copying still see the real text.</li><li><strong>A freeze in the background.</strong> After sitting behind other windows the app stopped responding. The render thread was spinning inside the GPU driver in a vsync'd present. NOVA now presents without vsync and paces itself: 60 frames a second in focus, 30 otherwise.</li></ul>
+<h3>The prompt does not move</h3>
+<p>The system prompt is the stable part: rules, a pinned profile and long reference documents. It is identical between turns, so the model server can cache it. What was recalled for this particular message goes into a note attached to the message itself, next to the question, where a small model is least likely to overlook it.</p>
+<p>A reference document over 30,000 characters goes in as a table of contents and its passages arrive through recall, because the local model runs with a 32,768-token window.</p>
+<h3>What the model is allowed to do</h3>
+<p>With the cloud model NOVA has eight function tools: search its memory, search, list, read and grep past conversations, read and rewrite its own self-description, and remember a fact. Web search is the provider's tool, behind a setting. A reply gets at most six tool rounds, and on the last one tools are switched off and it has to answer. No tool opens a file or runs a command. The local model has no tools.</p>
+<p>Three rules limit what leaves the machine or changes the assistant:</p>
+<ul><li>Memories marked sensitive (health, family, money) are not sent to the cloud model unless I turn that on. It is off by default, and requests go out with <code>store: false</code>.</li><li>Agreements and sensitive facts learned in conversation are saved as candidates. A candidate is used nowhere until I say yes in a list on the toolbar, so stray text cannot quietly become a rule.</li><li>The assistant may rewrite the part of the prompt that describes itself, up to 8,000 characters, with a reason. Every version is kept and I can restore any of them.</li></ul>
+<p>Memory, conversations, pictures and embedding caches are sealed with AES-256-GCM. The key is generated on first run and kept in the OS keychain, never on disk. The API key goes to the keychain too.</p>
+<h3>Letting other assistants in</h3>
+<p>The same memory is served over the Model Context Protocol on localhost, built on <code>rmcp</code> and <code>axum</code>. An outside assistant such as ChatGPT reaches it through a Cloudflare tunnel. It started with four tools on 20 October and has 54 now: search, graph walks, history, diagnostics and patches.</p>
+<p>No tool call is answered without a token. I wrote a small OAuth 2.1 authorization server for it: dynamic client registration, authorization code with PKCE, refresh tokens. Approval happens at my desk. The sign-in page asks for a one-time code that only the NOVA window or its terminal shows, valid for ten minutes and five attempts. Tokens are stored as SHA-256 hashes, and deleting one file signs everyone out.</p>
+<p>Writes go through patches: all or nothing, with a dry run, an idempotency key, a version check, a journal and rollback. A connection's rights (link, update, delete) are set in a settings file, and "delete" only ever means proposing a removal to me. Removals, merges, the assistant's own rules and anything sensitive become proposals that wait for my yes.</p>
+<p>A second port, not reachable through the tunnel, streams which memories an outside assistant is touching, and the window lights those nodes on the map.</p>
+<h3>The judge that saved its own echo</h3>
+<p>After each exchange a local model, constrained to a JSON schema, decides whether I said something worth keeping. The first version read the assistant's whole reply. When the reply retold a memory, the judge took it for news and saved it again, sometimes as a "replacement" that glued two topics together.</p>
+<p>The fix was to narrow the input and stop trusting the output:</p>
+<ul><li>Facts come only from my message.</li><li>A replacement must name a memory the judge was shown. One much shorter than what it replaces is kept beside it instead.</li><li>Wording that means "now" marks a lasting state, whatever the model answered.</li></ul>
+<h3>Checks</h3>
+<ul><li>76 tests, counted as <code>#[test]</code> attributes: 57 integration tests in the core crate, run against temporary directories with test keys, never the OS keychain, and 19 unit tests, seven of them on the OpenAI client.</li><li><code>nova --bench</code> runs scenario files against throwaway copies of the real memory. The scenarios name real memories, so they stay out of the repository.</li><li><code>NOVA_DEMO</code> walks a fixed camera tour of the map, saves screenshots and the average FPS, and quits.</li><li><code>--ask</code>, <code>--prompt</code> and <code>--judge</code> run a turn, print the exact system prompt, or show what would be remembered, without the window.</li></ul>
+<p>The history is 29 commits between 19 October and 7 November 2026, 25 of them in the first three days. Line counts are <code>wc -l</code> over every <code>.rs</code> file. The 27,323 total includes 2,841 lines of integration tests.</p>
+<h3>Limits</h3>
+<ul><li>The README still calls it an early stage, and its stack paragraph describes a model host and a coding-tool integration that the code does not contain.</li><li>It has one user. My name is written into the prompts and tool descriptions, and the interface is in Russian only.</li><li>The window and the MCP server each hold their own copy of the memory and notice each other's writes by file modification time. Each store is one sealed JSON document, rewritten whole on every save. There is no file lock.</li><li>There is no CI and no packaged release.</li><li>There is no voice, which the June attempt had.</li></ul>
+<hr>
+<p><strong>Working on something like this?</strong> I take founding engineer, fractional CTO and AI consulting work, remotely and worldwide. Write to <a href="mailto:davidmcarati@gmail.com">davidmcarati@gmail.com</a>.</p>
+        </article>
+        <nav class="article-nav" aria-label="More case studies">
+            <a class="prev" href="/work/blank-page-to-customer-cloud/"><span>← Previous</span><strong>Blank page to customer cloud — owning the whole chain</strong></a>
+            <a class="next" href="/work/ultimate-ui-kit/"><span>Next →</span><strong>David's Ultimate UI Kit — the first two ideas are rejected</strong></a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/cv/">CV</a>
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/feed.xml">RSS</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+    <script src="/assets/js/conversion.js" defer></script>
+</body>
+</html>

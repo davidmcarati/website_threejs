@@ -4,7 +4,7 @@
         <title>David Mkrtchian — Writing</title>
         <link>https://www.davidmcarati.info/blog/</link>
         <atom:link href="https://www.davidmcarati.info/feed.xml" rel="self" type="application/rss+xml"/>
-        <description>Long-form engineering essays on Unity, WebGL, WebAssembly, JavaScript architecture, and real-time systems — by David Mkrtchian, Tech Lead and senior engineer.</description>
+        <description>Long-form engineering essays on software architecture, WebAssembly, rendering, JavaScript and real-time systems — by David Mkrtchian, AI architect and founding engineer.</description>
         <language>en</language>
         <managingEditor>davidmcarati@gmail.com (David Mkrtchian)</managingEditor>
         <item>

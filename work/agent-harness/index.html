@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18408395388"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'AW-18408395388');
+    </script>
+    <title>AI coding agents in production — the harness, not the model — David Mkrtchian</title>
+    <meta name="description" content="What an AI coding agent must read before it writes, the gates it cannot skip and the decisions it may not make, so that its work can ship to customers.">
+    <link rel="canonical" href="https://www.davidmcarati.info/work/agent-harness/">
+    <meta property="og:title" content="AI coding agents in production — the harness, not the model">
+    <meta property="og:description" content="What an AI coding agent must read before it writes, the gates it cannot skip and the decisions it may not make, so that its work can ship to customers.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.davidmcarati.info/work/agent-harness/">
+    <meta property="og:site_name" content="David Mkrtchian">
+    <meta property="og:image" content="https://www.davidmcarati.info/og-image.png">
+    <meta property="article:published_time" content="2026-12-22">
+    <meta property="article:author" content="David Mkrtchian">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI coding agents in production — the harness, not the model">
+    <meta name="twitter:description" content="What an AI coding agent must read before it writes, the gates it cannot skip and the decisions it may not make, so that its work can ship to customers.">
+    <meta name="twitter:image" content="https://www.davidmcarati.info/og-image.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="David Mkrtchian">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0b0a08">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="David Mkrtchian — Writing">
+    <link rel="author" href="/cv/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+[
+    {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "AI coding agents in production — the harness, not the model",
+        "description": "What an AI coding agent must read before it writes, the gates it cannot skip and the decisions it may not make, so that its work can ship to customers.",
+        "url": "https://www.davidmcarati.info/work/agent-harness/",
+        "datePublished": "2026-12-22",
+        "dateModified": "2026-12-22",
+        "wordCount": 1462,
+        "timeRequired": "PT7M",
+        "keywords": "ai-agents, claude-code, engineering-process, code-review",
+        "inLanguage": "en",
+        "author": {
+            "@type": "Person",
+            "@id": "https://www.davidmcarati.info/#person",
+            "name": "David Mkrtchian",
+            "url": "https://www.davidmcarati.info/"
+        },
+        "publisher": {
+            "@type": "Person",
+            "@id": "https://www.davidmcarati.info/#person",
+            "name": "David Mkrtchian",
+            "url": "https://www.davidmcarati.info/"
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://www.davidmcarati.info/work/agent-harness/"
+        }
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "David Mkrtchian",
+                "item": "https://www.davidmcarati.info/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Work",
+                "item": "https://www.davidmcarati.info/#work"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "AI coding agents in production — the harness, not the model",
+                "item": "https://www.davidmcarati.info/work/agent-harness/"
+            }
+        ]
+    }
+]
+    </script>
+</head>
+<body>
+
+    <header class="site-nav scrolled" id="site-nav">
+        <a class="nav-logo" href="/" aria-label="David Mkrtchian — home">DM<span class="nav-logo-dot">.</span></a>
+        <nav class="nav-links" aria-label="Primary">
+            <a href="/#about">Profile</a>
+            <a href="/#experience">Career</a>
+            <a href="/blog/">Writing</a>
+            <a href="/cv/">CV</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+        <a class="nav-cta" href="mailto:davidmcarati@gmail.com">Hire me</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+    </header>
+    <main class="article-wrap">
+        <a class="article-back" href="/#work">← All work</a>
+        <header class="article-header">
+            <p class="blog-kicker">Case study · AI engineering · Claude Code / skills / hooks / MCP</p>
+            <h1 class="article-title">AI coding agents in production — the harness, not the model</h1>
+            <p class="article-subtitle">What an AI coding agent must read before it writes, the gates it cannot skip and the decisions it may not make, so that its work can ship to customers.</p>
+            <div class="article-meta">
+                <span><time datetime="2026-12-22">December 22, 2026</time></span>
+                <span class="gold">·</span>
+                <span>7 min read</span>
+                <span class="gold">·</span>
+                <span>ai-agents</span><span class="gold">·</span><span>claude-code</span><span class="gold">·</span><span>engineering-process</span><span class="gold">·</span><span>code-review</span>
+            </div>
+        </header>
+        <article class="prose prose-wrap">
+<p>The question I get asked most is which AI tools I use. The honest answer is that the tool matters less than the harness around it. I use Claude Code now and used Cursor before it, and the rules I first wrote for Cursor moved across almost word for word.</p>
+<p>Most of my work with agents is production delivery: features that shipped to customers, typed by an agent, inside constraints I built so the agent could be trusted with them. The constraints run, at different sizes, in six codebases. Two are commercial work I describe without names: a browser-based science lab for schools, built by a team, and a contract-driven .NET backend. Three are public here: the <a href="/work/president/">Become President port</a>, <a href="/work/capacitor/">Capacitor</a> and <a href="/work/content-factory/">Content Factory</a>. The sixth is a mobile product I am building alone.</p>
+<h3>What an agent gets wrong</h3>
+<p>An agent fails in a few specific ways. Each part of the harness answers one of them.</p>
+<ul><li>It says something is implemented, or missing, with full confidence and no check.</li><li>It agrees with whatever I proposed first.</li><li>It reports work as done when the change did nothing.</li><li>It invents structure wherever the instructions are vague.</li><li>It cannot see a boundary from one side of it.</li></ul>
+<h3>Four layers, four jobs</h3>
+<p>Before an agent writes anything, it reads four kinds of file. Each answers one question.</p>
+<table><thead><tr><th>Layer</th><th>The question it answers</th></tr></thead><tbody><tr><td>Rules file (<code>CLAUDE.md</code> or <code>AGENTS.md</code>)</td><td>How we work here: style, gates, refusals</td></tr><tr><td>Contracts</td><td>What is true at a boundary between two owners. This file wins</td></tr><tr><td>Specs</td><td>What a component is meant to do</td></tr><tr><td>Journal</td><td>Why it ended up different, dead ends included</td></tr></tbody></table>
+<p>They have to stay separate. An agent reading a merged file cannot tell a promise from an intention from an accident, and it becomes confidently wrong. Kept apart, they make one rule enforceable:</p>
+<blockquote>Before asserting that something is or isn't implemented, verify against <code>_contracts/</code> and the relevant component <code>specs/</code> in addition to the code. Code absence alone is not proof something is missing; code presence alone is not proof it matches the spec. State what you checked. If specs and code disagree, report the discrepancy rather than picking a side.</blockquote>
+<p>That turns the most common failure into a citation I can check. A skill formalises it, sorting every difference between code and spec into three tiers: they agree; they differ and a journal entry says why; they differ and nothing explains it. Only the third is a finding. An audit that treats every deviation as a bug teaches everyone to stop reading the spec. The skill is forbidden from fixing what it finds.</p>
+<h3>The journal comes before the code</h3>
+<p>A journal entry is written before implementation, in a fixed shape: problem, root cause, design, ambiguity policy, edge cases, downstream contract impact, testing plan, completion criteria. If a section cannot be written, the feature is not understood yet. Entries are superseded, never edited. The reasoning that turned out wrong is what stops a later session proposing the rejected option again.</p>
+<p>The mechanics are rigid on purpose, because ambiguity is what makes an agent invent structure. A phase is closed only when a status file exists, and only a dedicated skill produces it. Checked boxes in the progress file are not a close signal. Without that rule an agent decides a phase looks finished and starts a new one.</p>
+<p>The .NET backend uses a cheaper form: a YAML intake per task with objective, allowed scope, forbidden scope, contract impact and done criteria. Naming what a change may not touch is more useful than naming what it may.</p>
+<h3>Six skills, and none does the next one's job</h3>
+<p>A feature is not one prompt. It is six named skills, each one stoppable.</p>
+<ol><li><strong>Design.</strong> A conversation. It writes no files.</li><li><strong>Journal.</strong> Writes the entry. Forbidden from implementing.</li><li><strong>Branch.</strong> Marked so the agent cannot start it on its own initiative.</li><li><strong>Implement.</strong> A phased plan from the entry. Forbidden from opening a pull request.</li><li><strong>Review.</strong> Several agents, not one.</li><li><strong>Ship.</strong> Pull request and merge, then it stops.</li></ol>
+<p>Between the steps I read, and either approve or send it back. Review findings reopen the journal entry, so the spec is corrected and not patched around.</p>
+<p>The design skill is a planning agent whose whole job is to not write code. Its rules are written against agreeable AI:</p>
+<blockquote>Do NOT accept tentative suggestions at face value. … Propose 2–3 approaches with explicit pro/con. Push back on the user's initial preference — be a sparring partner.</blockquote>
+<p>An agent that agrees with me is worth much less than one that makes me defend a bad idea for ninety seconds.</p>
+<h3>Review by agents I do not trust</h3>
+<p>The review step is a deterministic JavaScript workflow, not a prompt. It computes which components the diff touches and starts a review agent for each. Every agent answers against a strict JSON schema, validated at the tool layer. A verdict is never parsed out of prose.</p>
+<p>The second phase is the point. A verifier agent re-runs only the deterministic tools and compares its count with what the review agent composed. A lower count in the review means the agent dropped findings, and it gets one repair run. A single-agent review cannot catch that about itself. An agent's own report of its work is not evidence, so wherever an agent has authority, I put a cheaper mechanical check behind it.</p>
+<h3>Advice and enforcement</h3>
+<p>Rules in a markdown file are advice. Rules in a hook are enforcement. I use both and I am clear about which is which. This hook intercepts every commit the agent attempts:</p>
+<pre><code class="language-sh">CMD=$(jq -r '.tool_input.command')
+if printf '%s' "$CMD" | grep -qE '^[[:space:]]*git[[:space:]]+commit'; then
+  "$REPO_ROOT/.venv/bin/ruff" check "$REPO_ROOT" 1&gt;&amp;2 || exit 2
+fi</code></pre>
+<p>If lint fails, the tool call is blocked, not warned about. The deploy build runs the same check, so a bypass only moves the failure later.</p>
+<p>Tests get the same suspicion. A test has to be watched failing on the old code before it joins the suite. For features that write prose, a saved input is compared with an answer a person promoted to be the baseline, and a run with no baseline is recorded as untested, not as a pass.</p>
+<h3>Where the agent does not decide</h3>
+<ul><li><strong>What a boundary promises.</strong> One contract folder is a read-only mirror of an external backend. The agent may never add a capability that backend does not have.</li><li><strong>When implementation starts.</strong> The branch step runs only when I invoke it.</li><li><strong>What reaches a customer.</strong> Automation stops at the merge. Promotion along the release chain is a separate, deliberate human act.</li><li><strong>Whether a picture is good.</strong> In Content Factory, assembly refuses to run on frames nobody has looked at. The pipeline builds contact sheets and stops.</li></ul>
+<h3>The numbers</h3>
+<p>Counted from the working trees in August 2026.</p>
+<table><thead><tr><th>Count</th><th>What</th></tr></thead><tbody><tr><td>1,628</td><td>journal entries</td></tr><tr><td>620</td><td>contract files: 539 in the science lab, 81 in the .NET backend</td></tr><tr><td>1,040</td><td>test files across the same two codebases</td></tr><tr><td>29</td><td>custom skills in the science lab's repository</td></tr><tr><td>4</td><td>MCP servers: work-item tracker, debug bundles, CMS tools, regression-eval runner</td></tr></tbody></table>
+<h3>What it takes, and where it stops</h3>
+<p>None of this depends on a particular tool. The leverage is the written context an agent reads before it writes, and a team has to write that itself. The smallest useful version: the split between contracts, specs and journals, the rule that a status claim cites what was checked, one hook for the check that matters most, and a mechanical check behind every agent whose word you would otherwise take.</p>
+<p>It has a cost. In the mobile product the discipline became the defect: every bug was recorded as a fix, plus a new gate, plus an essay, and none of the three ever retired. That project now has six rules pointed at the harness itself. One of them: a new enforcement layer must be earned by a defect recurring a second time.</p>
+<p>Other limits. In the science lab the post-deploy smoke run is report-only, not a hard gate, and the fast suites run on my machine before a push, not in CI yet. Capacitor has no rules file of mine: it is a fork of a 70,000-commit upstream, where the agent's work is comprehension, not authorship. No harness judges taste. Every visual defect Content Factory has had was invisible to the test suite and obvious in a contact sheet.</p>
+<hr>
+<p><strong>Working on something like this?</strong> I take founding engineer, fractional CTO and AI consulting work, remotely and worldwide. Write to <a href="mailto:davidmcarati@gmail.com">davidmcarati@gmail.com</a>.</p>
+        </article>
+        <nav class="article-nav" aria-label="More case studies">
+            <a class="prev placeholder" aria-hidden="true"></a>
+            <a class="next" href="/work/kaghak-online/"><span>Next →</span><strong>Kaghak Online — a text MMO launched in five days</strong></a>
+        </nav>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 David Mkrtchian · Yerevan, Armenia</p>
+        <nav aria-label="Footer">
+            <a href="/cv/">CV</a>
+            <a href="/blog/">Writing</a>
+            <a href="/museum/">Museum</a>
+            <a href="/feed.xml">RSS</a>
+            <a href="/sitemap.xml">Sitemap</a>
+        </nav>
+        <p class="footer-note">Hand-built. No frameworks — just HTML, CSS, and a shader.</p>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+    <script src="/assets/js/conversion.js" defer></script>
+</body>
+</html>

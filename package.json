@@ -1,7 +1,7 @@
 {
   "name": "david-mcarati-portfolio",
   "version": "1.0.0",
-  "description": "David Mcarati — Interactive 3D Museum Developer Portfolio",
+  "description": "David Mkrtchian — AI architect and founding engineer: portfolio and engineering writing",
   "private": true,
   "scripts": {
     "dev": "npx serve@latest . -l 3000 --no-clipboard",

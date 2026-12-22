@@ -2,36 +2,41 @@
     "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
     "basics": {
         "name": "David Mkrtchian",
-        "label": "Tech Lead & Senior Engineer — Unity 3D (C#) + Node.js Backend",
+        "label": "AI Architect, Founding Engineer & Fractional CTO — agents, local models, full stack",
         "email": "davidmcarati@gmail.com",
         "url": "https://www.davidmcarati.info/",
-        "summary": "Dual-stack software engineer and hands-on technical lead with 13+ years shipping commercial products, built on a rare pairing of Unity 3D / C# client development with production Node.js / TypeScript backend engineering. Owns the full vertical slice — realtime gameplay and 3D clients on one side; scalable client-server services, REST and WebSocket APIs, and live in-game economies on the other. Has built and led engineering teams of up to 24, set quality and delivery standards, and run 200+ technical interviews. Most recently applied the same rigor to high-load AI systems, integrating LLM-based workflows and AI-assisted development across teams. Available for founding engineer, tech lead, and CTO-track roles.",
+        "summary": "Generalist engineer and hands-on technical lead with 13+ years shipping commercial products end to end: backend, data, web client, infrastructure, and the AI inside the product. Directs AI coding agents (Claude Code, Codex, OpenCode and his own orchestration) as a working team; builds multi-model pipelines that chain LLMs with speech-to-text, text-to-speech and image generation, on local hardware where privacy or cost requires it; trains models with LoRA or from scratch. Owns technical direction for four concurrent AI products on infrastructure handling 100K+ requests per minute. Has built and led engineering teams of up to 24, set quality and delivery standards, and run 200+ technical interviews. First decade in game development: real-time multiplayer, live economies, engines. Available as a founding engineer, fractional CTO or consultant.",
         "location": {
             "city": "Yerevan",
             "countryCode": "AM",
             "region": "Yerevan"
         },
         "profiles": [
-            { "network": "LinkedIn", "username": "davidmkrtchyan", "url": "https://www.linkedin.com/in/davidmkrtchyan" },
-            { "network": "GitHub", "username": "davidmcarati", "url": "https://github.com/davidmcarati" },
-            { "network": "Telegram", "username": "mcarati", "url": "https://t.me/mcarati" }
+            {
+                "network": "LinkedIn",
+                "username": "davidmkrtchyan",
+                "url": "https://www.linkedin.com/in/davidmkrtchyan"
+            },
+            {
+                "network": "GitHub",
+                "username": "davidmcarati",
+                "url": "https://github.com/davidmcarati"
+            },
+            {
+                "network": "Telegram",
+                "username": "mcarati",
+                "url": "https://t.me/mcarati"
+            }
         ]
     },
     "work": [
         {
             "name": "Armenian Artificial Intelligence Company",
-            "position": "Tech Lead",
+            "position": "AI Architect & Tech Lead",
             "location": "Yerevan, Armenia",
             "startDate": "2024-11",
             "summary": "Owns technical direction and architecture across four concurrent AI products while staying hands-on in Node.js / TypeScript implementation and code reviews.",
-            "highlights": [
-                "Designed scalable cloud/backend architecture processing 100,000+ requests per minute.",
-                "Integrated LLM-based workflows (LangChain) into production systems and rolled out AI-assisted development practices across the team.",
-                "Established engineering quality standards, code-review practices, and delivery processes across a team of 20+ engineers.",
-                "Built automated testing infrastructure that reduced QA/testing effort fourfold.",
-                "Adopted the Critical Chain methodology, achieving 100% on-time release delivery.",
-                "Conducted 200+ technical interviews and mentored engineers to raise overall engineering quality."
-            ]
+            "highlights": ["Integrated LLM-based workflows (LangChain) into production systems and rolled out AI-assisted development practices across the team.", "Designed scalable cloud/backend architecture processing 100,000+ requests per minute.", "Established engineering quality standards, code-review practices, and delivery processes across a team of 20+ engineers.", "Built automated testing infrastructure, including tests for non-deterministic AI responses, that reduced QA/testing effort fourfold.", "Adopted the Critical Chain methodology, achieving 100% on-time release delivery.", "Conducted 200+ technical interviews and mentored engineers to raise overall engineering quality."]
         },
         {
             "name": "Oxalis Games",
@@ -39,15 +44,8 @@
             "location": "London, United Kingdom (Remote)",
             "startDate": "2022-08",
             "endDate": "2024-12",
-            "summary": "Core engineer on Moonfrost, a midcore free-to-play RPG with a live in-game economy — owned features end-to-end across the Unity / C# client and the Node.js / TypeScript backend.",
-            "highlights": [
-                "Built player progression, account services, and an in-game token economy on a Node.js backend powering 15,000+ players.",
-                "Architected scalable client-server infrastructure (WebSockets and REST) supporting up to 500 simultaneous game rooms.",
-                "Designed and implemented Unity multiplayer gameplay systems supporting 128+ concurrent players in a single session with full state synchronization.",
-                "Developed internal content and designer tools managing 40,000+ in-game objects, streamlining LiveOps content and live events.",
-                "Implemented a localization system enabling text and audio content updates without new client builds.",
-                "Led a large-scale codebase refactoring and Unity performance profiling/optimization effort."
-            ]
+            "summary": "Core engineer on Moonfrost, a midcore free-to-play RPG with a live in-game economy — owned features end-to-end across the Node.js / TypeScript backend and the Unity / C# client.",
+            "highlights": ["Built player progression, account services, and an in-game token economy on a Node.js backend powering 15,000+ players.", "Architected scalable client-server infrastructure (WebSockets and REST) supporting up to 500 simultaneous game rooms.", "Designed and implemented Unity multiplayer gameplay systems supporting 128+ concurrent players in a single session with full state synchronization.", "Developed internal content and designer tools managing 40,000+ in-game objects, streamlining LiveOps content and live events.", "Implemented a localization system enabling text and audio content updates without new client builds.", "Led a large-scale codebase refactoring and Unity performance profiling/optimization effort."]
         },
         {
             "name": "Morpheus XR",
@@ -56,13 +54,7 @@
             "startDate": "2022-08",
             "endDate": "2023-07",
             "summary": "Led cross-platform releases and platform scaling for an enterprise XR product.",
-            "highlights": [
-                "Led cross-platform releases across five platforms: iOS, macOS, Windows, Android, and Oculus.",
-                "Reduced operational and hosting costs by 50% following an architecture and infrastructure audit.",
-                "Scaled the real-time platform to support 500+ users in a single room.",
-                "Delivered interactive Unity experiences for enterprise clients including Meta, Autodesk, Gensler, and Randstad.",
-                "Authored 50+ pages of technical documentation, establishing development standards."
-            ]
+            "highlights": ["Led cross-platform releases across five platforms: iOS, macOS, Windows, Android, and Oculus.", "Reduced operational and hosting costs by 50% following an architecture and infrastructure audit.", "Scaled the real-time platform to support 500+ users in a single room.", "Delivered interactive Unity experiences for enterprise clients including Meta, Autodesk, Gensler, and Randstad.", "Authored 50+ pages of technical documentation, establishing development standards."]
         },
         {
             "name": "ZiMAD",
@@ -71,12 +63,7 @@
             "startDate": "2021-09",
             "endDate": "2022-08",
             "summary": "International free-to-play mobile puzzle publisher. Led a team of up to 7 Unity engineers on gameplay features and LiveOps content; promoted from Senior Developer to Tech Lead within two months.",
-            "highlights": [
-                "Planned, estimated, and scheduled features and releases; optimized bug-fixing and release processes, increasing a project's weekly revenue by 50%.",
-                "Built a debug-window system that doubled game-testing speed.",
-                "Integrated Sentry for incident analysis, cutting bug detection and resolution time by 2–3×.",
-                "Developed an automated LiveOps content-delivery pipeline for in-game events, saving 5+ hours weekly."
-            ]
+            "highlights": ["Planned, estimated, and scheduled features and releases; optimized bug-fixing and release processes, increasing a project's weekly revenue by 50%.", "Built a debug-window system that doubled game-testing speed.", "Integrated Sentry for incident analysis, cutting bug detection and resolution time by 2–3×.", "Developed an automated LiveOps content-delivery pipeline for in-game events, saving 5+ hours weekly."]
         },
         {
             "name": "TUMO Center for Creative Technologies",
@@ -85,11 +72,7 @@
             "startDate": "2018-11",
             "endDate": "2021-09",
             "summary": "Led a team of 3 developers building educational Unity applications and internal tooling.",
-            "highlights": [
-                "Developed 40+ mini-games and a self-guided game-development curriculum.",
-                "Trained 5,000+ students in game development.",
-                "Created a game-integration plugin and content pipeline that saved the team 20+ hours weekly and enabled non-engineers to publish content."
-            ]
+            "highlights": ["Developed 40+ mini-games and a self-guided game-development curriculum.", "Trained 5,000+ students in game development.", "Created a game-integration plugin and content pipeline that saved the team 20+ hours weekly and enabled non-engineers to publish content."]
         },
         {
             "name": "EXIOS",
@@ -97,10 +80,7 @@
             "location": "Yerevan, Armenia",
             "startDate": "2016-11",
             "endDate": "2018-10",
-            "highlights": [
-                "Designed and implemented a high-load delivery-monitoring platform processing 500,000+ orders for Philip Morris Armenia.",
-                "Developed a custom-physics client-side game launched on Facebook Instant Games."
-            ]
+            "highlights": ["Designed and implemented a high-load delivery-monitoring platform processing 500,000+ orders for Philip Morris Armenia.", "Developed a custom-physics client-side game launched on Facebook Instant Games."]
         },
         {
             "name": "Double Coconut",
@@ -108,10 +88,7 @@
             "location": "Yerevan, Armenia",
             "startDate": "2013-10",
             "endDate": "2016-11",
-            "highlights": [
-                "Ported 50+ 3D games from Flash to Unity 5, rebuilding gameplay and client systems and adding iOS and WebGL support.",
-                "Developed daily free-to-play casual games for iWin, improving user retention."
-            ]
+            "highlights": ["Ported 50+ 3D games from Flash to Unity 5, rebuilding gameplay and client systems and adding iOS and WebGL support.", "Developed daily free-to-play casual games for iWin, improving user retention."]
         }
     ],
     "education": [
@@ -122,23 +99,40 @@
         }
     ],
     "certificates": [
-        { "name": "MIC C# Developer Certificate" }
+        {
+            "name": "MIC C# Developer Certificate"
+        }
     ],
     "skills": [
         {
-            "name": "Backend & Services",
+            "name": "AI & Agents",
             "level": "Expert",
-            "keywords": ["Node.js", "TypeScript", "JavaScript", "Express.js", "REST APIs", "WebSockets", "Realtime networking", "MongoDB", "Distributed systems", "Scalable architecture", "Live economies", "Wallets"]
+            "keywords": ["AI agents", "Agentic software development", "Claude Code", "Codex", "OpenCode", "Agent orchestration", "MCP servers", "LLM integration", "OpenAI API", "Anthropic API", "ElevenLabs", "LangChain", "Prompt engineering", "Context engineering", "Testing non-deterministic output", "AI product development"]
         },
         {
-            "name": "Client & Engine",
-            "level": "Expert",
-            "keywords": ["C#", "Unity 3D", "Gameplay systems", "Multiplayer networking", "Performance profiling", "Optimization", "iOS", "Android", "Windows", "macOS", "Oculus", "WebGL", "WebAssembly", "Shaders", "Three.js"]
-        },
-        {
-            "name": "AI",
+            "name": "Local Models & ML",
             "level": "Advanced",
-            "keywords": ["LLMs", "LangChain", "AI-assisted development", "High-load AI systems", "Prompt engineering", "AI product development"]
+            "keywords": ["Local LLMs", "Speech-to-text", "Text-to-speech", "Image generation", "Diffusion models", "ComfyUI", "Multi-model pipelines", "LoRA fine-tuning", "Model training", "GPU", "CUDA"]
+        },
+        {
+            "name": "Backend & Data",
+            "level": "Expert",
+            "keywords": ["Node.js", "TypeScript", "JavaScript", "Fastify", "Express.js", "Socket.IO", "Rust", "Tokio", "Axum", "Python", "Quart", "aiohttp", "Pydantic", "REST APIs", "WebSockets", "Realtime networking", "PostgreSQL", "Row-level security", "MongoDB", "Mongoose", "Supabase", "JWT", "OTP authentication", "Distributed systems", "Scalable architecture", "Live economies", "Wallets"]
+        },
+        {
+            "name": "Web & Client",
+            "level": "Advanced",
+            "keywords": ["React", "Vue", "Tailwind CSS", "HTML", "CSS", "Vanilla JavaScript", "Progressive Web Apps", "React Native", "Expo", "Electron", "Vite", "Three.js", "WebGL", "PixiJS", "WebAssembly"]
+        },
+        {
+            "name": "Infrastructure",
+            "level": "Advanced",
+            "keywords": ["Docker", "Kubernetes", "AWS", "AWS CDK", "Google Cloud Platform", "Render", "Cloudflare Workers", "Vercel", "GitHub Actions", "CI/CD", "Playwright", "Vitest", "pytest", "Test automation", "Sentry"]
+        },
+        {
+            "name": "Real-time & Engines",
+            "level": "Expert",
+            "keywords": ["Multiplayer networking", "Unity 3D", "C#", ".NET", "Godot", "Bevy", "Gameplay systems", "Performance profiling", "Optimization", "Shaders", "iOS", "Android", "Windows", "macOS", "Oculus", "PlayFab", "Phaser.js"]
         },
         {
             "name": "Leadership",
@@ -148,25 +142,83 @@
         {
             "name": "Process & Quality",
             "level": "Advanced",
-            "keywords": ["Technical design", "Estimation", "Release planning", "Agile", "Scrum", "Critical Chain", "CI/CD", "Test automation", "Sentry", "Incident analysis", "Jira", "Confluence"]
-        },
-        {
-            "name": "Additional Tools",
-            "level": "Intermediate",
-            "keywords": ["Python", "PlayFab", "Phaser.js", "Docker", "Kubernetes", "Google Cloud Platform"]
+            "keywords": ["Technical design", "Estimation", "Release planning", "Agile", "Scrum", "Critical Chain", "Incident analysis", "Jira", "Confluence"]
         }
     ],
     "languages": [
-        { "language": "Armenian", "fluency": "Native speaker" },
-        { "language": "Russian", "fluency": "C1" },
-        { "language": "English", "fluency": "C1" }
+        {
+            "language": "Armenian",
+            "fluency": "Native speaker"
+        },
+        {
+            "language": "Russian",
+            "fluency": "C1"
+        },
+        {
+            "language": "English",
+            "fluency": "C1"
+        }
     ],
     "projects": [
         {
-            "name": "Become President — Flash-to-HTML5 port",
-            "description": "Reverse-engineered and resurrected a dead 2007 Armenian Windows game: decrypted 25 AES-256-CBC asset files, decompiled 17,282 lines of legacy C# and ActionScript 2, reimplemented the game logic as 3,435 lines of TypeScript, and bridged 40 FSCommands between the original SWF running in Ruffle and the new host. Ships as a static, plugin-free web app.",
-            "url": "https://www.davidmcarati.info/work/president/",
-            "keywords": ["Reverse engineering", "Software preservation", "TypeScript", "Ruffle", "WebAssembly", "Flash"]
+            "name": "AI coding agents in production — the harness, not the model",
+            "description": "The written context, gates and hooks I build around AI coding agents so that what they write can ship to customers. As of August 2026 it holds 1,628 journal entries, 620 contract files, 1,040 test files and 29 custom skills. A second agent re-runs the deterministic tools and checks the first agent's arithmetic.",
+            "url": "https://www.davidmcarati.info/work/agent-harness/",
+            "keywords": ["AI agents", "Claude Code", "Engineering process", "Code review", "MCP"]
+        },
+        {
+            "name": "Kaghak Online — a text MMO launched in five days",
+            "description": "A browser text MMO set in Yerevan and played in Armenian. I directed AI coding agents under a written rulebook: 249 commits took it from the first mockup to public launch in under five days, with a rule that every player action has an API test.",
+            "url": "https://www.davidmcarati.info/work/kaghak-online/",
+            "keywords": ["TypeScript", "Fastify", "PostgreSQL", "AI agents", "Agentic development", "MMO", "Product launch"]
+        },
+        {
+            "name": "Telegram Bridge — coding agents I can run from my phone",
+            "description": "A Claude Code plugin that gives every AI coding agent its own Telegram topic: reports, instructions and permission prompts on my phone. About 2,200 lines of dependency-free Node.js, a local hub that listens only on localhost, and an offline test with 98 checks on routing and on who is allowed to ask for what.",
+            "url": "https://www.davidmcarati.info/work/telegram-bridge/",
+            "keywords": ["AI agents", "Claude Code", "MCP", "Node.js", "Telegram Bot API"]
+        },
+        {
+            "name": "Time tracker over Telegram — built by a non-developer",
+            "description": "A person with no development skills wrote 76 plain messages in a Telegram topic, as a guest, and an AI coding agent turned them into an attendance app for a small team: 41 commits, 23 tests, $7 a month. Deleting data, widening access and two pushes the safety check blocked still came to me.",
+            "url": "https://www.davidmcarati.info/work/time-tracker-over-telegram/",
+            "keywords": ["AI agents", "PWA", "Express", "MongoDB", "Non-developer tooling"]
+        },
+        {
+            "name": "Blank page to customer cloud — owning the whole chain",
+            "description": "One person answering for a product from the first conversation to the day a customer's operator deploys it. 219 questions were answered before the first line of ShowUP; a browser-based science lab ships to a customer's own cloud account with seven runbooks, and nothing reaches a customer without a human promoting it.",
+            "url": "https://www.davidmcarati.info/work/blank-page-to-customer-cloud/",
+            "keywords": ["Founding engineer", "Architecture", "Delivery planning", "AWS CDK", "Handover"]
+        },
+        {
+            "name": "NOVA — a desktop assistant that keeps its memory at home",
+            "description": "A native Rust desktop assistant I wrote for myself. Its memory is encrypted on disk with the key in the OS keychain, and a local or cloud model sits behind one trait. Other assistants reach the same memory through 54 MCP tools, and none of them can delete anything.",
+            "url": "https://www.davidmcarati.info/work/nova/",
+            "keywords": ["Rust", "Bevy", "MCP", "OAuth 2.1", "Local models", "Encryption"]
+        },
+        {
+            "name": "David's Ultimate UI Kit — the first two ideas are rejected",
+            "description": "A process for getting game UI out of AI agents that does not look like every other AI-made game. The agent generates wide and measures; I decide at eight gates. On the first pilot the lint read 122 screens of the build and found near-miss alignment on 86 of them.",
+            "url": "https://www.davidmcarati.info/work/ultimate-ui-kit/",
+            "keywords": ["AI agents", "Game UI", "Design process", "Python"]
+        },
+        {
+            "name": "AnyKBtoPS — keyboard and mouse beside a real DualSense",
+            "description": "A Windows app that turns keyboard and mouse into a virtual controller for PlayStation Remote Play while a real DualSense stays connected and native. Offline, no injection, one runtime dependency, 150 unit tests, and a hardware log that records only what a person observed.",
+            "url": "https://www.davidmcarati.info/work/anykbtops/",
+            "keywords": ["C#", ".NET", "Windows input", "Coding agents"]
+        },
+        {
+            "name": "Content Factory — local AI video pipeline",
+            "description": "A narrated-documentary video pipeline running entirely on one machine, with no cloud APIs: Python, ffmpeg, ComfyUI, local diffusion (Qwen-Image, FLUX.1-schnell) and Kokoro TTS. Twelve films and two shorts delivered at $0.00 per minute of finished video.",
+            "url": "https://www.davidmcarati.info/work/content-factory/",
+            "keywords": ["Local AI", "Python", "Diffusion models", "Text-to-speech", "ffmpeg", "ComfyUI", "Pipelines"]
+        },
+        {
+            "name": "Johnny Silverfly — connectome simulation on a GPU",
+            "description": "A whole fly connectome (MaleCNS v1.0: 166,700 neurons, 25.6 million synapses) running as a spiking network on a GPU, wired to a guarded paper-trading loop. Published as a study in measurement discipline with an honest negative result.",
+            "url": "https://www.davidmcarati.info/work/johnny-silverfly/",
+            "keywords": ["Python", "CUDA", "GPU", "Spiking neural networks", "Connectome", "Measurement"]
         },
         {
             "name": "ShowUP — security-centered app design",
@@ -175,10 +227,10 @@
             "keywords": ["Threat modelling", "Security design", "Postgres RLS", "Product design", "Privacy"]
         },
         {
-            "name": "CityKit — procedural city generator",
-            "description": "A procedural city generator for a Unity WebGL game with no imported models and no textures. Neighbour-aware modules reshape themselves from context, geometry is bucketed by material key so draw calls scale with distinct colors rather than object count, and deterministic seeds make every rebuild identical. ~2,000 lines of C# across 17 files.",
-            "url": "https://www.davidmcarati.info/work/citykit/",
-            "keywords": ["Procedural generation", "Unity", "URP", "WebGL", "C#", "Optimization"]
+            "name": "Become President — Flash-to-HTML5 port",
+            "description": "Reverse-engineered and resurrected a dead 2007 Armenian Windows game: decrypted 25 AES-256-CBC asset files, decompiled 17,282 lines of legacy C# and ActionScript 2, reimplemented the game logic as 3,435 lines of TypeScript, and bridged 40 FSCommands between the original SWF running in Ruffle and the new host. Ships as a static, plugin-free web app.",
+            "url": "https://www.davidmcarati.info/work/president/",
+            "keywords": ["Reverse engineering", "Software preservation", "TypeScript", "Ruffle", "WebAssembly", "Flash"]
         },
         {
             "name": "Capacitor — Element (Matrix) fork",
@@ -187,16 +239,28 @@
             "keywords": ["TypeScript", "React", "Matrix", "Open source", "MVVM"]
         },
         {
+            "name": "Open-source agent and AI tooling",
+            "description": "Published tools from his own practice: Claude Code plugins for working with coding agents, Voice Lab (an interactive explainer of a voice-agent pipeline) and Prompt Gym (a prompt-engineering tool built on a genetic approach).",
+            "url": "https://github.com/davidmcarati",
+            "keywords": ["AI agents", "Claude Code", "Voice agents", "Prompt engineering", "Open source"]
+        },
+        {
+            "name": "CityKit — procedural city generator",
+            "description": "A procedural city generator for a Unity WebGL game with no imported models and no textures. Neighbour-aware modules reshape themselves from context, geometry is bucketed by material key so draw calls scale with distinct colors rather than object count, and deterministic seeds make every rebuild identical. ~2,000 lines of C# across 17 files.",
+            "url": "https://www.davidmcarati.info/work/citykit/",
+            "keywords": ["Procedural generation", "Unity", "URP", "WebGL", "C#", "Optimization"]
+        },
+        {
             "name": "The Museum — interactive 3D gallery",
-            "description": "A Three.js WebGL museum where the paintings are live GLSL shaders — Lorenz attractor, Mandelbrot set, wave superposition, Voronoi cells, gravitational lensing — each labelled with its game-development application.",
+            "description": "A Three.js WebGL museum where the paintings are live GLSL shaders — Lorenz attractor, Mandelbrot set, wave superposition, Voronoi cells, gravitational lensing — each labelled with its application.",
             "url": "https://www.davidmcarati.info/museum/",
             "keywords": ["Three.js", "WebGL", "GLSL", "Shaders", "Creative coding"]
         }
     ],
     "meta": {
         "canonical": "https://www.davidmcarati.info/resume.json",
-        "version": "1.0.0",
-        "lastModified": "2026-08-13",
-        "availability": "Open to founding engineer, tech lead, principal/staff, CTO-track, and senior contract roles. Remote worldwide; based in Yerevan, Armenia (UTC+4)."
+        "version": "1.1.0",
+        "lastModified": "2026-12-22",
+        "availability": "Open to founding engineer roles, fractional CTO and tech lead engagements, and consulting on AI systems, architecture and delivery. Remote worldwide; based in Yerevan, Armenia (UTC+4)."
     }
 }
