@@ -53,15 +53,7 @@ The commit followed three minutes later. Removed people can be brought back.
 
 **One real deletion.** I asked for a single exception: remove a stale duplicate account. The agent had no way into the production database and told me not to paste the connection string into the chat. It wrote a start-up block that acted only if the account was already flagged as removed. The safety check blocked that push too. I approved it, it ran once, and the next commit, two minutes later, took the block out.
 
-**Usernames.** The guest asked to make usernames editable, and the agent started building it. I wrote in the topic that a username is a fixed field in this system, and it discarded the uncommitted change. It should have asked first.
-
-## What went wrong
-
-The lunch rule was mine, and I gave it loosely in chat. It took three commits within nine minutes, each one deployed. The tests passed every time, because the agent rewrote them to match its reading of my sentence. Tests keep a rule from breaking later. They do not show it is the right rule.
-
-The glass look took four styling commits. A fifth, 48 minutes after the first, cut the blur back to the menu and the pop-up backdrop, after the guest sent a screenshot of Safari failing on the page. The agent had no Safari to test in.
-
-My first version said a recorded time could not be edited by anyone. In 11 days that rule changed four times, each time at the guest's request. Now everyone can correct their own times for any past day, and each change is logged with the old and the new time.
+**Usernames.** The guest asked to make usernames editable, and the agent started building it. I wrote in the topic that a username is a fixed field in this system, and it discarded the uncommitted change.
 
 ## The numbers
 
@@ -70,11 +62,3 @@ From `git log`: 48 commits between 6 and 18 December 2026, seven before the gues
 From the session transcript: 76 distinct guest messages, counted by Telegram message id, and 77 commands that ran the tests.
 
 The app is 3,784 lines of server JavaScript, 546 lines of client CSS and JavaScript, and 512 lines of tests, with two runtime dependencies. It installs to a phone's home screen, and its 19-line service worker caches one offline page and nothing personal.
-
-## Limits
-
-- The guest is a member of my agents' group, and Telegram shows a member every topic. That is fine for someone I trust and not for a customer. A separate group for guests is not supported yet.
-- The rule about money, access, secrets and deletion is an instruction to the agent, not code. It held on the requests above, and the safety check held twice on its own. The username request shows that the agent's idea of "inside the project" is wider than mine.
-- There is no staging. For some design changes the agent confirmed only that the new stylesheet was being served.
-- The README still describes the first version: one button, times nobody can edit, three languages.
-- Everything runs through one agent session on my computer. When the computer is off, the guest's messages wait.

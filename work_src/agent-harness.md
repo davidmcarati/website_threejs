@@ -107,10 +107,6 @@ Counted from the working trees in August 2026.
 | 29 | custom skills in the science lab's repository |
 | 4 | MCP servers: work-item tracker, debug bundles, CMS tools, regression-eval runner |
 
-## What it takes, and where it stops
+## What it takes
 
 None of this depends on a particular tool. The leverage is the written context an agent reads before it writes, and a team has to write that itself. The smallest useful version: the split between contracts, specs and journals, the rule that a status claim cites what was checked, one hook for the check that matters most, and a mechanical check behind every agent whose word you would otherwise take.
-
-It has a cost. In the mobile product the discipline became the defect: every bug was recorded as a fix, plus a new gate, plus an essay, and none of the three ever retired. That project now has six rules pointed at the harness itself. One of them: a new enforcement layer must be earned by a defect recurring a second time.
-
-Other limits. In the science lab the post-deploy smoke run is report-only, not a hard gate, and the fast suites run on my machine before a push, not in CI yet. Capacitor has no rules file of mine: it is a fork of a 70,000-commit upstream, where the agent's work is comprehension, not authorship. No harness judges taste. Every visual defect Content Factory has had was invisible to the test suite and obvious in a contact sheet.

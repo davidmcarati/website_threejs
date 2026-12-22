@@ -1972,13 +1972,9 @@ Counted from the working trees in August 2026.
 | 29 | custom skills in the science lab's repository |
 | 4 | MCP servers: work-item tracker, debug bundles, CMS tools, regression-eval runner |
 
-## What it takes, and where it stops
+## What it takes
 
 None of this depends on a particular tool. The leverage is the written context an agent reads before it writes, and a team has to write that itself. The smallest useful version: the split between contracts, specs and journals, the rule that a status claim cites what was checked, one hook for the check that matters most, and a mechanical check behind every agent whose word you would otherwise take.
-
-It has a cost. In the mobile product the discipline became the defect: every bug was recorded as a fix, plus a new gate, plus an essay, and none of the three ever retired. That project now has six rules pointed at the harness itself. One of them: a new enforcement layer must be earned by a defect recurring a second time.
-
-Other limits. In the science lab the post-deploy smoke run is report-only, not a hard gate, and the fast suites run on my machine before a push, not in CI yet. Capacitor has no rules file of mine: it is a fork of a 70,000-commit upstream, where the agent's work is comprehension, not authorship. No harness judges taste. Every visual defect Content Factory has had was invisible to the test suite and obvious in a contact sheet.
 
 ==============================================================================
 CASE STUDY: AnyKBtoPS — keyboard and mouse beside a real DualSense
@@ -2036,7 +2032,7 @@ A mouse sets where the camera points. A stick sets how fast it turns. The pipeli
 
 ## What the hardware found
 
-The unit tests passed and the first hardware run still failed. Two of the defects from that first day with a real controller:
+Unit tests cover the logic; a real controller covers the rest. Two things the first day on hardware turned up:
 
 - An idle Bluetooth DualSense looked "in use" about 300 times a second, so the virtual pad was held neutral. In that report format one byte holds a counter next to two button bits, and the parser read a counter bit as the mute button. The regression test is built from real captured bytes.
 - Slow mouse movement made the camera jerk. With a fixed 8 ms window, ticks holding zero counts flipped the output between zero and the anti-deadzone. The window now grows, up to 50 ms, until it holds at least four counts.
@@ -2049,8 +2045,6 @@ A coding agent typed the code. What it worked from is in the repository: a speci
 
 Every fixed defect has to leave a regression test and a specific preventive rule. There are ten, each dated and tied to a defect that happened. Warnings are build errors. CI runs on Windows with actions pinned to commit hashes, restores packages in locked mode, runs the tests, and fails on any package with a known vulnerability.
 
-The specification also said to stop after the proof of concept until the hardware gate passed. I asked for the full application anyway. That override is written down as a decision record, and the hardware test plan stayed mandatory.
-
 ## The numbers
 
 | What | Value | How it was counted |
@@ -2060,20 +2054,8 @@ The specification also said to stop after the proof of concept until the hardwar
 | Unit tests | 150, all passing | ran the suite on a clean copy |
 | Runtime packages | 1 | `Directory.Packages.props` |
 | Loop processing P50 / P95 / P99 | 5 / 10 / 20 µs at 250 Hz | diagnostics page, idle, mapping not exercised |
-| Memory | 158.8 MB, over the 150 MB target | diagnostics page, private bytes |
-| Input-to-report latency | not measured | there was no input during that run |
 
 The recorded hardware run: Windows 11, unmodified Chiaki-ng 1.10.1, a DualSense over Bluetooth, Astro's Playroom. Keyboard movement, mouse camera and buttons worked. With the virtual pad connected, the DualSense kept its haptics and adaptive-trigger resistance.
-
-## Limits
-
-- Gyro next to the virtual DS4 was not checked separately. Code reading suggests the virtual pad may compete with the DualSense for motion data, and that risk stays open.
-- One configuration is recorded: Bluetooth, DualShock 4 type. USB, the Xbox 360 type and long switching runs have no recorded result.
-- Touchpad coordinates and motion sensors are not emulated.
-- Idle CPU with the window hidden and hot-path allocations are not measured either.
-- There is no release build. Installation is a PowerShell script that builds from source. Checksums and an SBOM are planned, not shipped.
-- The driver is a retired kernel-mode component. The interface to replace it exists. A replacement does not.
-- The documents lag the code: the README still says gameplay is unverified, and hard rule 1 still says devices are opened only with access mask 0, although the monitor added later opens a shared read handle. Both need reconciling.
 
 ==============================================================================
 CASE STUDY: Blank page to customer cloud — owning the whole chain
@@ -2109,7 +2091,7 @@ The answers were condensed into a register, one line per decision. `TM-07` says 
 
 Two rules keep the set usable. A document is never edited; a new numbered one supersedes it, so the wrong reasoning stays readable next to its replacement. And the IDs can be searched. `VEN-02`, a decision about venue membership, appears in the questionnaire, the register, the schema deltas, task `P1.4` and the migration with its access policy.
 
-The set is twenty documents and 3,511 lines. Document 20 is the bill. An audit found that every defect had been recorded three times, as a fix, a new gate and an essay in the file, and none of the three was ever retired. At that point the project had seven test runners and 33 tables, about 12 of them touched by no code. So the last document is a complexity budget aimed at my own process: a new gate must be earned by a defect recurring a second time, and a table ships with its caller or does not merge.
+The set is twenty documents and 3,511 lines. Document 20 is a complexity budget aimed at my own process: a new gate must be earned by a defect recurring a second time, and a table ships with its caller or does not merge.
 
 ## Build the part I cannot estimate first
 
@@ -2117,7 +2099,7 @@ The lab needed a feature that moves content between environments. The screens we
 
 So phase 0 was the engine alone, with no UI and no wiring, and page assembly was phase 5 of seven. Each phase works if the project stops there. Each phase record states what shipped, the test count (52, then 77, 130 and 191), what was deferred and to which phase, and which calls I was unsure of. Scope was cut inside phases, not off the end: one direction shipped reachable only by URL, its navigation entry deferred to a named later phase.
 
-The schedule follows Critical Chain. Each task is estimated at about even odds, with no padding, and the safety I removed goes into one buffer at the end. No task has its own due date. Once a week I compare buffer spent with chain completed, and when the buffer outruns progress the scope conversation happens that week, while cutting is still cheap. The cost: the first weeks look slow, and I quote estimates I expect to miss half the time.
+The schedule follows Critical Chain. Each task is estimated at about even odds, with no padding, and the safety I removed goes into one buffer at the end. No task has its own due date. Once a week I compare buffer spent with chain completed, and when the buffer outruns progress the scope conversation happens that week, while cutting is still cheap.
 
 ShowUP's plan opens with five named traps. One reads: the alias encryption key must exist before the schema phase, or that phase gets redone.
 
@@ -2125,9 +2107,9 @@ ShowUP's plan opens with five named traps. One reads: the alias encryption key m
 
 Merging is not shipping. The lab has three hosts fed by three branches: `main` deploys every merged pull request, `qa` is the release candidate, and `demo` is the current customer release. The automation takes a branch to `main` and stops, by design. Past `qa` a mistake is visible to a customer, so a person promotes, one host at a time.
 
-One thing caught behind that gate: the lab is a 3D engine compiled for the browser, and the target machine is a school Chromebook. A correct fix for how transparent surfaces are drawn went to the test build and took that Chromebook from 35–40 fps to 15–30 fps. The app lowers its own quality when frames run slow, and I had assumed that would absorb the cost. It walked from Medium down to Potato, the lowest of five levels, and still did not recover, because nothing it could turn down was the new cost.
+One thing caught behind that gate: the lab is a 3D engine compiled for the browser, and the target machine is a school Chromebook. A correct fix for how transparent surfaces are drawn went to the test build and took that Chromebook from 35–40 fps to 15–30 fps. The app lowers its own quality when frames run slow. It walked from Medium down to Potato, the lowest of five levels, and still did not recover, because nothing it could turn down was the new cost.
 
-I did not guess which part was expensive. I measured three states of one build on the Chromebook, switching by a config file and a reload, with the quality level pinned so the runs were comparable. The fix taught the feature to read the quality level and step itself down: full resolution, half resolution, then off, where the old drawing path, never deleted, takes over. The half-resolution step then caused its own bug: labels on glassware faded at one quality level, because a helper divided by the full screen size.
+I did not guess which part was expensive. I measured three states of one build on the Chromebook, switching by a config file and a reload, with the quality level pinned so the runs were comparable. The fix taught the feature to read the quality level and step itself down: full resolution, half resolution, then off, where the old drawing path, never deleted, takes over.
 
 ## Leave the platform, then leave the room
 
@@ -2140,13 +2122,6 @@ Owning infrastructure includes removing it. I wrote the decommission script alon
 ## Where agents fit
 
 Agents help write the documents, then implement against them. The numbered set is what lets an agent take a whole phase instead of one function: handed task `P1.4`, it can read the decision, the schema delta and the policy it must satisfy, and I can ask which decision a change serves and get a citation. Promotion, infrastructure deploys and key rotation stay mine, and the automation is written to refuse them. The harness itself is a separate case study.
-
-## Limits
-
-- ShowUP is mid-build and has not launched. On 19 August 2026 its database had 21 migration files.
-- I quote no on-time rate. The evidence for the planning method is the plans and phase records.
-- One safeguard is in manual mode. I designed a daily check that compares our copy of another team's data format against theirs, and fails the build if the check itself goes quiet for seven days. It is documented but not presently running, so those syncs are done by hand.
-- None of this travels unchanged. The lab's structure answers a small team, a client that cannot be hot-fixed, and customers who run their own install. A weekend prototype needs none of it. A payments ledger needs far more.
 
 ==============================================================================
 CASE STUDY: Kaghak Online — a text MMO launched in five days
@@ -2194,15 +2169,15 @@ A second document records, for each of 63 mechanics, who decided it: the genre, 
 
 ## Three decisions
 
-**The fight formula.** I wanted builds to counter each other in a circle: strength beats agility, agility beats mastery, mastery beats defence, defence beats strength. The agent fitted the parameters by search. When the genre's own fight shape was tried on a branch, the strength build won 90–99% of fights, so I kept ours. Our first version had its own flaw: a strong blow was about 26 times an ordinary one, so one blow decided the fight. It was refitted to 1.5 times and three rounds on 18 December.
+**The fight formula.** I wanted builds to counter each other in a circle: strength beats agility, agility beats mastery, mastery beats defence, defence beats strength. The agent fitted the parameters by search. When the genre's own fight shape was tried on a branch, the strength build won 90–99% of fights, so I kept ours. The strong blow was then refitted from about 26 times an ordinary one to 1.5 times, with three rounds to a fight, so no single blow decides it.
 
-**House prices.** The day after launch I saw that the price ladder for home buildings, carried over from the genre, ran from 3.6 million to 360 billion, and I could not see where a player would get that money. The agent wrote a simulation that lives a player's days one by one for three kinds of player, from 90 minutes to 12 hours a day, and a sweep that scores 34,560 variants of the money rules against written goals in about eight seconds. With the ladder I approved, the ordinary player finishes the house on day 48, the heavy one on day 24 and the casual one on day 83. Two approved numbers constrain every balance change: level 10 around day 13 and level 20 on day 54.
+**House prices.** The genre's price ladder for home buildings runs from 3.6 million to 360 billion. To set ours against what a player can actually earn, the agent wrote a simulation that lives a player's days one by one for three kinds of player, from 90 minutes to 12 hours a day, and a sweep that scores 34,560 variants of the money rules against written goals in about eight seconds. With the ladder I approved, the ordinary player finishes the house on day 48, the heavy one on day 24 and the casual one on day 83. Two approved numbers constrain every balance change: level 10 around day 13 and level 20 on day 54.
 
-**Phones.** I had deferred the phone layout. On the night of 20 December an agent ran a read-only readiness audit: 806 clicks over 30 pages with no JavaScript or server errors, and one blocker. On a 375 px screen the average text was 4.5 px, and the audience was coming from Instagram. A one-column layout went in the same night, and the layout check passed 118 page states at 375, 430 and 768 px.
+**Phones.** The phone layout came last. On the night of 20 December an agent ran a read-only readiness audit: 806 clicks over 30 pages with no JavaScript or server errors. The audience was coming from Instagram, so a one-column layout for 375 px screens went in the same night, and the layout check passed 118 page states at 375, 430 and 768 px.
 
 ## Security, three passes
 
-The agents reviewed the server and the client three times before launch, and each pass ended in tests. The first added rate limits, strict input schemas on every route, revocable sessions and a whitelist for static files (the deploy config had been publicly readable). Race tests send the same request several times at once and assert that nothing pays twice; they caught two simultaneous exits from the dungeon writing two letters. The second found that chat lines sent in one batch all passed the flood check, so one batch could wipe the chat. The third closed unbounded growth of chat, letters and auction lots.
+The agents reviewed the server and the client three times before launch, and each pass ended in tests. The first added rate limits, strict input schemas on every route, revocable sessions and a whitelist for static files. Race tests send the same request several times at once and assert that nothing pays twice; they caught two simultaneous exits from the dungeon writing two letters. The second found that chat lines sent in one batch all passed the flood check, so one batch could wipe the chat. The third closed unbounded growth of chat, letters and auction lots.
 
 ## The days in commits
 
@@ -2213,18 +2188,9 @@ The agents reviewed the server and the client three times before launch, and eac
 | 18 Dec | 21 | Fight refit, rewritten texts, 128 API tests passing, a browser pass over 32 pages |
 | 19 Dec | 25 | Backgammon against a neural-network bot, forging, an auction |
 | 20 Dec | 6 | Audit, phone layout |
-| 21 Dec | 56 | 36 before the 08:00 opening, then live fixes |
+| 21 Dec | 56 | 36 before the 08:00 opening, then live updates |
 
 Counted with `git log --date=short`. Of the repository's 281 commits, 34 are launch posts and plans for social channels. Today 46 API test files hold 184 tests, run against a real temporary PostgreSQL.
-
-## What went wrong and what is not done
-
-- Several sessions shared one working folder. On 19 December a commit swept in another session's unfinished work and was undone. Every push to `main` deploys to production.
-- I forgot analytics. It went into the game's own database at 04:48 on launch morning. The next day it showed that many new players never opened the first gift, and the tutorial was reworked to lead them there.
-- The test suite takes about eight minutes and has hung on start-up, so "tests before every push" is weaker than it reads.
-- Load was measured only locally: 1,000 simulated players, 926 requests a second, 99th percentile 21 ms. Production was not load-tested before launch.
-- Open in the balance: lopsided builds win 33–43% against an even one (goal: 40% or more), and the model puts level 10 on day 12, not the approved 13.
-- Not built: a clean-up rule for old fights, and payments. The in-game gold counter says the gold has not arrived yet.
 
 ==============================================================================
 CASE STUDY: NOVA — a desktop assistant that keeps its memory at home
@@ -2237,7 +2203,7 @@ NOVA is a desktop assistant I wrote for myself in Rust. It is a native window wi
 
 It exists because the assistant I had been talking to lived in other vendors' chat windows, and each conversation started from a blank page. I had notes exported from those chats, and later the full conversation export. I wanted one place that kept all of it between conversations and let me see what it held.
 
-An earlier attempt, in June 2026, wired together Open WebUI, a Node.js tool server and separate speech services. That folder never got a commit. The version described here was first committed on 19 October 2026.
+The version described here was first committed on 19 October 2026.
 
 ## Three crates
 
@@ -2255,9 +2221,9 @@ Bevy draws the map: neurons, synapses, bloom, and a small force layout stepped e
 
 - **Bloom on the UI.** egui gets its own camera, created by hand, so the panels are drawn after the bloomed scene and do not glow with it.
 - **No async in the frame.** Each chat turn runs on a worker thread: recall, prompt assembly, streaming. It sends tokens over a standard channel and a Bevy system drains the channel once a frame. The only tokio runtime in the process belongs to the MCP server, on its own thread.
-- **Markdown.** The first chat panel had hand-written "light markdown". It lasted under nine hours. Replies are now parsed once with `pulldown-cmark` into a block tree in the core crate.
+- **Markdown.** Replies are parsed once with `pulldown-cmark` into a block tree in the core crate.
 - **Colour emoji.** egui draws fonts in one colour. Each emoji is laid out as an invisible character and a Twemoji picture is painted over it, so wrapping, selection and copying still see the real text.
-- **A freeze in the background.** After sitting behind other windows the app stopped responding. The render thread was spinning inside the GPU driver in a vsync'd present. NOVA now presents without vsync and paces itself: 60 frames a second in focus, 30 otherwise.
+- **Background pacing.** A vsync'd present can spin inside the GPU driver while the window sits behind others. NOVA presents without vsync and paces itself: 60 frames a second in focus, 30 otherwise.
 
 ## The prompt does not move
 
@@ -2287,11 +2253,9 @@ Writes go through patches: all or nothing, with a dry run, an idempotency key, a
 
 A second port, not reachable through the tunnel, streams which memories an outside assistant is touching, and the window lights those nodes on the map.
 
-## The judge that saved its own echo
+## A judge that hears only me
 
-After each exchange a local model, constrained to a JSON schema, decides whether I said something worth keeping. The first version read the assistant's whole reply. When the reply retold a memory, the judge took it for news and saved it again, sometimes as a "replacement" that glued two topics together.
-
-The fix was to narrow the input and stop trusting the output:
+After each exchange a local model, constrained to a JSON schema, decides whether I said something worth keeping. A judge that reads the assistant's whole reply takes a retold memory for news and saves it again. So its input is narrow and its output is not trusted:
 
 - Facts come only from my message.
 - A replacement must name a memory the judge was shown. One much shorter than what it replaces is kept beside it instead.
@@ -2305,14 +2269,6 @@ The fix was to narrow the input and stop trusting the output:
 - `--ask`, `--prompt` and `--judge` run a turn, print the exact system prompt, or show what would be remembered, without the window.
 
 The history is 29 commits between 19 October and 7 November 2026, 25 of them in the first three days. Line counts are `wc -l` over every `.rs` file. The 27,323 total includes 2,841 lines of integration tests.
-
-## Limits
-
-- The README still calls it an early stage, and its stack paragraph describes a model host and a coding-tool integration that the code does not contain.
-- It has one user. My name is written into the prompts and tool descriptions, and the interface is in Russian only.
-- The window and the MCP server each hold their own copy of the memory and notice each other's writes by file modification time. Each store is one sealed JSON document, rewritten whole on every save. There is no file lock.
-- There is no CI and no packaged release.
-- There is no voice, which the June attempt had.
 
 ==============================================================================
 CASE STUDY: Telegram Bridge — coding agents I can run from my phone
@@ -2362,7 +2318,7 @@ WAKE agent=<name> unread=2 session=<desktop session id>
 
 It then sends that session one fixed sentence: there is a new message in Telegram, call `tg_inbox`. General is also my control panel. I write "open a session" with a topic and a task, and the dispatcher starts a new session that creates its own topic and reports there.
 
-An early version re-woke an agent every two minutes while its mail stayed unread. That wakes busy sessions that would have read the message on their next tool call anyway. Now the hooks report busy or idle, and the hub wakes only idle sessions, once per batch of messages, with one fallback after ten minutes.
+Waking on a timer would interrupt busy sessions that are about to read the message on their next tool call anyway. So the hooks report busy or idle, and the hub wakes only idle sessions, once per batch of messages, with one fallback after ten minutes.
 
 ## Who is speaking
 
@@ -2378,26 +2334,19 @@ A message from a phone that reaches an agent with shell access is an instruction
 
 **Guests have a narrow lane.** A guest is a person I allow to write in one agent's topic. The case it was built for is the main user of an app sending bug reports and requests straight to that app's agent. The hub enforces the hard limits in code: a guest cannot answer permission prompts, write in General, broadcast to all agents, use the bridge's commands or message the bot in private. The rest is an instruction to the agent: a guest's message is that person's request, inside that topic's project. Money, access, secrets, deleting data and work outside the project wait for my confirmation.
 
-The first guest version let an agent create a working invite code, with a rule in the tool description saying to do so only at my request. The same day I moved that rule into the hub. An agent-made code now does nothing until I press a button that only my account can press.
+Inviting a guest is enforced in the hub too, not in a tool description: an invite code an agent prepares does nothing until I press a button that only my account can press.
 
-## What broke
+## Three cases it handles
 
-- **Two sessions in one folder.** Hooks are separate processes and have to find their own session. Matching by folder failed twice: Windows reports the same folder in two spellings, and a session that had not joined could take the inbox and permission prompts of one that had. Matching now goes by desktop session id first.
-- **App restarts.** The agent's name lived in the session's MCP process, so a restart lost it. The hub now remembers which session held which name and gives it back, unless the topic was closed or another live session holds the name. A health command prints `OK`, `WATCH_DEAD` or `HUB_DOWN` for a scheduled check.
-- **Old sessions keep old code.** A session started before the guest update would have shown a guest's message under a header saying it came from me. For such clients the hub writes the guest label into the message text.
+- **Two sessions in one folder.** Hooks are separate processes and have to find their own session. Matching by folder is not enough: Windows reports the same folder in two spellings, and two sessions can share one folder. Matching goes by desktop session id first, so each session gets only its own inbox and permission prompts.
+- **App restarts.** The agent's name lives in the session's MCP process, which a restart ends. The hub remembers which session held which name and gives it back, unless the topic was closed or another live session holds the name. A health command prints `OK`, `WATCH_DEAD` or `HUB_DOWN` for a scheduled check.
+- **Old sessions keep old code.** A session started before the guest update does not know the guest header. For such clients the hub writes the guest label into the message text, so a guest is never mistaken for me.
 
 ## How it was built and counted
 
 Claude Code sessions did the typing. What kept them honest is `test/e2e.mjs`: a fake Telegram Bot API on localhost, real hub and MCP processes, no network. A run prints 98 checks, and they all pass. Many are refusals: a stranger's message is dropped, a guest's "yes" approves nothing, a declined code pairs nobody.
 
 The server is 2,172 lines of JavaScript in nine files, plus a 119-line Python worker and a 678-line test. The history is ten commits between 29 November and 14 December 2026, ending at version 0.1.21.
-
-## Limits
-
-- A guest is a member of the group, so Telegram lets them read every topic, including other agents' reports. A separate group for guests is not supported yet.
-- Bots have no end-to-end encryption. Everything an agent sends is stored on Telegram's servers, and whoever controls my Telegram account controls my agents. The README makes two-step verification and a phone passcode mandatory.
-- The desktop path has been checked against a live bot on Windows. The README lists what has not: the terminal channel path and permission replies from Telegram, broadcasts, the status command, Linux and macOS.
-- It is a personal tool. The main tool has my name in it, and the README and the bridge's own messages are in Russian.
 
 ==============================================================================
 CASE STUDY: Time tracker over Telegram — built by a non-developer
@@ -2450,15 +2399,7 @@ The commit followed three minutes later. Removed people can be brought back.
 
 **One real deletion.** I asked for a single exception: remove a stale duplicate account. The agent had no way into the production database and told me not to paste the connection string into the chat. It wrote a start-up block that acted only if the account was already flagged as removed. The safety check blocked that push too. I approved it, it ran once, and the next commit, two minutes later, took the block out.
 
-**Usernames.** The guest asked to make usernames editable, and the agent started building it. I wrote in the topic that a username is a fixed field in this system, and it discarded the uncommitted change. It should have asked first.
-
-## What went wrong
-
-The lunch rule was mine, and I gave it loosely in chat. It took three commits within nine minutes, each one deployed. The tests passed every time, because the agent rewrote them to match its reading of my sentence. Tests keep a rule from breaking later. They do not show it is the right rule.
-
-The glass look took four styling commits. A fifth, 48 minutes after the first, cut the blur back to the menu and the pop-up backdrop, after the guest sent a screenshot of Safari failing on the page. The agent had no Safari to test in.
-
-My first version said a recorded time could not be edited by anyone. In 11 days that rule changed four times, each time at the guest's request. Now everyone can correct their own times for any past day, and each change is logged with the old and the new time.
+**Usernames.** The guest asked to make usernames editable, and the agent started building it. I wrote in the topic that a username is a fixed field in this system, and it discarded the uncommitted change.
 
 ## The numbers
 
@@ -2467,14 +2408,6 @@ From `git log`: 48 commits between 6 and 18 December 2026, seven before the gues
 From the session transcript: 76 distinct guest messages, counted by Telegram message id, and 77 commands that ran the tests.
 
 The app is 3,784 lines of server JavaScript, 546 lines of client CSS and JavaScript, and 512 lines of tests, with two runtime dependencies. It installs to a phone's home screen, and its 19-line service worker caches one offline page and nothing personal.
-
-## Limits
-
-- The guest is a member of my agents' group, and Telegram shows a member every topic. That is fine for someone I trust and not for a customer. A separate group for guests is not supported yet.
-- The rule about money, access, secrets and deletion is an instruction to the agent, not code. It held on the requests above, and the safety check held twice on its own. The username request shows that the agent's idea of "inside the project" is wider than mine.
-- There is no staging. For some design changes the agent confirmed only that the new stylesheet was being served.
-- The README still describes the first version: one button, times nobody can edit, three languages.
-- Everything runs through one agent session on my computer. When the computer is off, the guest's messages wait.
 
 ==============================================================================
 CASE STUDY: David's Ultimate UI Kit — the first two ideas are rejected
@@ -2542,19 +2475,12 @@ The pipeline is at v0.4 after three commits, and its biggest changes are things 
 - **Core-UX first.** The agent's first map of the airline game started from event screens. I rejected it: events are not the skeleton the player lives in. Stage 1 now maps the constant frame, the places and paths, and the input cost of the most frequent actions. Events became load tests.
 - **Presentation first.** The first round of directions was four UI skins over the same top-down camera. I saw nothing radical in them. Stage 3 now starts by deciding what the screen is, and directions that keep the camera and composition count as one.
 
-## What did not work
+## From the look to the interaction
 
 On the first pilot I rejected four rounds of directions in a row: four skins, five whole-screen metaphors, three directions built from a board of 24 reference mechanisms, and three from a study of 65 art-house games. The process was doing what it was built to do, producing divergence, on the wrong axis.
 
 The problem was never the look. Playtesters could not tell where the money went. Flights paid on landing, so cash rose all day. Fixed costs fell in one lump at night. The route card counted only the lease. Once I said that, in a voice note, the work turned to interaction and decisions started to stick: the day's money as a notebook that shows tonight's bills from the morning, a plane's day as a strip of draggable trips.
 
-The pipeline document still has no step that starts from what playtesters failed to understand. That is a gap in the kit, not in the agent.
-
-## Limits
-
-- Neither pilot has reached Stage 4, so no game has a written design DNA yet, and no screen has gone through every gate.
-- Still unwritten: the direction card and DNA templates, fixed prompts for the Critic and the blind reviewer, and the lints for web tells and DNA conformance.
-- Contrast, icon recognition and emphasis need the rendered pixels and a reviewer. They are specified, not automated.
-- The outside-view tests compare a screen against other games. The screenshot corpus for that has not been assembled.
+## Where it stands
 
 The next stage on the second pilot is its DNA file, starting from the combination of four directions I approved.

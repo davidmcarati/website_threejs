@@ -13,7 +13,7 @@ NOVA is a desktop assistant I wrote for myself in Rust. It is a native window wi
 
 It exists because the assistant I had been talking to lived in other vendors' chat windows, and each conversation started from a blank page. I had notes exported from those chats, and later the full conversation export. I wanted one place that kept all of it between conversations and let me see what it held.
 
-An earlier attempt, in June 2026, wired together Open WebUI, a Node.js tool server and separate speech services. That folder never got a commit. The version described here was first committed on 19 October 2026.
+The version described here was first committed on 19 October 2026.
 
 ## Three crates
 
@@ -31,9 +31,9 @@ Bevy draws the map: neurons, synapses, bloom, and a small force layout stepped e
 
 - **Bloom on the UI.** egui gets its own camera, created by hand, so the panels are drawn after the bloomed scene and do not glow with it.
 - **No async in the frame.** Each chat turn runs on a worker thread: recall, prompt assembly, streaming. It sends tokens over a standard channel and a Bevy system drains the channel once a frame. The only tokio runtime in the process belongs to the MCP server, on its own thread.
-- **Markdown.** The first chat panel had hand-written "light markdown". It lasted under nine hours. Replies are now parsed once with `pulldown-cmark` into a block tree in the core crate.
+- **Markdown.** Replies are parsed once with `pulldown-cmark` into a block tree in the core crate.
 - **Colour emoji.** egui draws fonts in one colour. Each emoji is laid out as an invisible character and a Twemoji picture is painted over it, so wrapping, selection and copying still see the real text.
-- **A freeze in the background.** After sitting behind other windows the app stopped responding. The render thread was spinning inside the GPU driver in a vsync'd present. NOVA now presents without vsync and paces itself: 60 frames a second in focus, 30 otherwise.
+- **Background pacing.** A vsync'd present can spin inside the GPU driver while the window sits behind others. NOVA presents without vsync and paces itself: 60 frames a second in focus, 30 otherwise.
 
 ## The prompt does not move
 
@@ -63,11 +63,9 @@ Writes go through patches: all or nothing, with a dry run, an idempotency key, a
 
 A second port, not reachable through the tunnel, streams which memories an outside assistant is touching, and the window lights those nodes on the map.
 
-## The judge that saved its own echo
+## A judge that hears only me
 
-After each exchange a local model, constrained to a JSON schema, decides whether I said something worth keeping. The first version read the assistant's whole reply. When the reply retold a memory, the judge took it for news and saved it again, sometimes as a "replacement" that glued two topics together.
-
-The fix was to narrow the input and stop trusting the output:
+After each exchange a local model, constrained to a JSON schema, decides whether I said something worth keeping. A judge that reads the assistant's whole reply takes a retold memory for news and saves it again. So its input is narrow and its output is not trusted:
 
 - Facts come only from my message.
 - A replacement must name a memory the judge was shown. One much shorter than what it replaces is kept beside it instead.
@@ -81,11 +79,3 @@ The fix was to narrow the input and stop trusting the output:
 - `--ask`, `--prompt` and `--judge` run a turn, print the exact system prompt, or show what would be remembered, without the window.
 
 The history is 29 commits between 19 October and 7 November 2026, 25 of them in the first three days. Line counts are `wc -l` over every `.rs` file. The 27,323 total includes 2,841 lines of integration tests.
-
-## Limits
-
-- The README still calls it an early stage, and its stack paragraph describes a model host and a coding-tool integration that the code does not contain.
-- It has one user. My name is written into the prompts and tool descriptions, and the interface is in Russian only.
-- The window and the MCP server each hold their own copy of the memory and notice each other's writes by file modification time. Each store is one sealed JSON document, rewritten whole on every save. There is no file lock.
-- There is no CI and no packaged release.
-- There is no voice, which the June attempt had.

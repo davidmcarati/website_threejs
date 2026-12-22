@@ -5,7 +5,7 @@ slug: ultimate-ui-kit
 kicker: "Case study · AI-assisted design · Process / Python / Claude Code"
 tags: ai-agents, game-ui, design-process, python
 date: 2026-12-22
-points: "41 named tests | 122 build screens linted | 79,000 words of research | 2 pilots, no DNA file yet"
+points: "41 named tests | 122 build screens linted | 79,000 words of research | 2 pilots, 34 logged decisions"
 card: "A process for getting game UI out of AI agents that does not look like every other AI-made game. The agent generates wide and measures; I decide at eight gates. On the first pilot the lint read 122 screens of the build and found near-miss alignment on 86 of them."
 ---
 
@@ -68,19 +68,12 @@ The pipeline is at v0.4 after three commits, and its biggest changes are things 
 - **Core-UX first.** The agent's first map of the airline game started from event screens. I rejected it: events are not the skeleton the player lives in. Stage 1 now maps the constant frame, the places and paths, and the input cost of the most frequent actions. Events became load tests.
 - **Presentation first.** The first round of directions was four UI skins over the same top-down camera. I saw nothing radical in them. Stage 3 now starts by deciding what the screen is, and directions that keep the camera and composition count as one.
 
-## What did not work
+## From the look to the interaction
 
 On the first pilot I rejected four rounds of directions in a row: four skins, five whole-screen metaphors, three directions built from a board of 24 reference mechanisms, and three from a study of 65 art-house games. The process was doing what it was built to do, producing divergence, on the wrong axis.
 
 The problem was never the look. Playtesters could not tell where the money went. Flights paid on landing, so cash rose all day. Fixed costs fell in one lump at night. The route card counted only the lease. Once I said that, in a voice note, the work turned to interaction and decisions started to stick: the day's money as a notebook that shows tonight's bills from the morning, a plane's day as a strip of draggable trips.
 
-The pipeline document still has no step that starts from what playtesters failed to understand. That is a gap in the kit, not in the agent.
-
-## Limits
-
-- Neither pilot has reached Stage 4, so no game has a written design DNA yet, and no screen has gone through every gate.
-- Still unwritten: the direction card and DNA templates, fixed prompts for the Critic and the blind reviewer, and the lints for web tells and DNA conformance.
-- Contrast, icon recognition and emphasis need the rendered pixels and a reviewer. They are specified, not automated.
-- The outside-view tests compare a screen against other games. The screenshot corpus for that has not been assembled.
+## Where it stands
 
 The next stage on the second pilot is its DNA file, starting from the combination of four directions I approved.

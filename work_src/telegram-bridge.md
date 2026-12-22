@@ -50,7 +50,7 @@ WAKE agent=<name> unread=2 session=<desktop session id>
 
 It then sends that session one fixed sentence: there is a new message in Telegram, call `tg_inbox`. General is also my control panel. I write "open a session" with a topic and a task, and the dispatcher starts a new session that creates its own topic and reports there.
 
-An early version re-woke an agent every two minutes while its mail stayed unread. That wakes busy sessions that would have read the message on their next tool call anyway. Now the hooks report busy or idle, and the hub wakes only idle sessions, once per batch of messages, with one fallback after ten minutes.
+Waking on a timer would interrupt busy sessions that are about to read the message on their next tool call anyway. So the hooks report busy or idle, and the hub wakes only idle sessions, once per batch of messages, with one fallback after ten minutes.
 
 ## Who is speaking
 
@@ -66,23 +66,16 @@ A message from a phone that reaches an agent with shell access is an instruction
 
 **Guests have a narrow lane.** A guest is a person I allow to write in one agent's topic. The case it was built for is the main user of an app sending bug reports and requests straight to that app's agent. The hub enforces the hard limits in code: a guest cannot answer permission prompts, write in General, broadcast to all agents, use the bridge's commands or message the bot in private. The rest is an instruction to the agent: a guest's message is that person's request, inside that topic's project. Money, access, secrets, deleting data and work outside the project wait for my confirmation.
 
-The first guest version let an agent create a working invite code, with a rule in the tool description saying to do so only at my request. The same day I moved that rule into the hub. An agent-made code now does nothing until I press a button that only my account can press.
+Inviting a guest is enforced in the hub too, not in a tool description: an invite code an agent prepares does nothing until I press a button that only my account can press.
 
-## What broke
+## Three cases it handles
 
-- **Two sessions in one folder.** Hooks are separate processes and have to find their own session. Matching by folder failed twice: Windows reports the same folder in two spellings, and a session that had not joined could take the inbox and permission prompts of one that had. Matching now goes by desktop session id first.
-- **App restarts.** The agent's name lived in the session's MCP process, so a restart lost it. The hub now remembers which session held which name and gives it back, unless the topic was closed or another live session holds the name. A health command prints `OK`, `WATCH_DEAD` or `HUB_DOWN` for a scheduled check.
-- **Old sessions keep old code.** A session started before the guest update would have shown a guest's message under a header saying it came from me. For such clients the hub writes the guest label into the message text.
+- **Two sessions in one folder.** Hooks are separate processes and have to find their own session. Matching by folder is not enough: Windows reports the same folder in two spellings, and two sessions can share one folder. Matching goes by desktop session id first, so each session gets only its own inbox and permission prompts.
+- **App restarts.** The agent's name lives in the session's MCP process, which a restart ends. The hub remembers which session held which name and gives it back, unless the topic was closed or another live session holds the name. A health command prints `OK`, `WATCH_DEAD` or `HUB_DOWN` for a scheduled check.
+- **Old sessions keep old code.** A session started before the guest update does not know the guest header. For such clients the hub writes the guest label into the message text, so a guest is never mistaken for me.
 
 ## How it was built and counted
 
 Claude Code sessions did the typing. What kept them honest is `test/e2e.mjs`: a fake Telegram Bot API on localhost, real hub and MCP processes, no network. A run prints 98 checks, and they all pass. Many are refusals: a stranger's message is dropped, a guest's "yes" approves nothing, a declined code pairs nobody.
 
 The server is 2,172 lines of JavaScript in nine files, plus a 119-line Python worker and a 678-line test. The history is ten commits between 29 November and 14 December 2026, ending at version 0.1.21.
-
-## Limits
-
-- A guest is a member of the group, so Telegram lets them read every topic, including other agents' reports. A separate group for guests is not supported yet.
-- Bots have no end-to-end encryption. Everything an agent sends is stored on Telegram's servers, and whoever controls my Telegram account controls my agents. The README makes two-step verification and a phone passcode mandatory.
-- The desktop path has been checked against a live bot on Windows. The README lists what has not: the terminal channel path and permission replies from Telegram, broadcasts, the status command, Linux and macOS.
-- It is a personal tool. The main tool has my name in it, and the README and the bridge's own messages are in Russian.

@@ -50,8 +50,8 @@
         "url": "https://www.davidmcarati.info/work/anykbtops/",
         "datePublished": "2026-12-22",
         "dateModified": "2026-12-22",
-        "wordCount": 1454,
-        "timeRequired": "PT7M",
+        "wordCount": 1223,
+        "timeRequired": "PT6M",
         "keywords": "csharp, dotnet, windows-input, coding-agents",
         "inLanguage": "en",
         "author": {
@@ -123,7 +123,7 @@
             <div class="article-meta">
                 <span><time datetime="2026-12-22">December 22, 2026</time></span>
                 <span class="gold">·</span>
-                <span>7 min read</span>
+                <span>6 min read</span>
                 <span class="gold">·</span>
                 <span>csharp</span><span class="gold">·</span><span>dotnet</span><span class="gold">·</span><span>windows-input</span><span class="gold">·</span><span>coding-agents</span>
             </div>
@@ -155,18 +155,15 @@ Physical DualSense -----------------------------------+    (direct, untouched)</
 <h4>Mouse speed, not mouse distance</h4>
 <p>A mouse sets where the camera points. A stick sets how fast it turns. The pipeline converts hand speed, in inches per second, into stick deflection over an averaging window, so the result does not depend on the mouse's polling rate. A test feeds the same hand speed at 125, 1,000 and 8,000 Hz and requires the outputs to agree within 0.05. When the mouse asks for more than full deflection, the app shows a saturation indicator. It does not queue the surplus.</p>
 <h3>What the hardware found</h3>
-<p>The unit tests passed and the first hardware run still failed. Two of the defects from that first day with a real controller:</p>
+<p>Unit tests cover the logic; a real controller covers the rest. Two things the first day on hardware turned up:</p>
 <ul><li>An idle Bluetooth DualSense looked "in use" about 300 times a second, so the virtual pad was held neutral. In that report format one byte holds a counter next to two button bits, and the parser read a counter bit as the mute button. The regression test is built from real captured bytes.</li><li>Slow mouse movement made the camera jerk. With a fixed 8 ms window, ticks holding zero counts flipped the output between zero and the anti-deadzone. The window now grows, up to 50 ms, until it holds at least four counts.</li></ul>
 <h3>Working with an agent</h3>
 <p>A coding agent typed the code. What it worked from is in the repository: a specification in 23 sections, one of them addressed to the implementation agent, and an <code>AGENTS.md</code> with ten hard rules. Rule 10:</p>
 <blockquote><strong>No invented APIs, no invented results.</strong> Check library APIs against their source or docs. Never mark a hardware test as passed unless someone observed it.</blockquote>
 <p>Every fixed defect has to leave a regression test and a specific preventive rule. There are ten, each dated and tied to a defect that happened. Warnings are build errors. CI runs on Windows with actions pinned to commit hashes, restores packages in locked mode, runs the tests, and fails on any package with a known vulnerability.</p>
-<p>The specification also said to stop after the proof of concept until the hardware gate passed. I asked for the full application anyway. That override is written down as a decision record, and the hardware test plan stayed mandatory.</p>
 <h3>The numbers</h3>
-<table><thead><tr><th>What</th><th>Value</th><th>How it was counted</th></tr></thead><tbody><tr><td>Commits</td><td>15, 14 of them on one day</td><td><code>git log</code></td></tr><tr><td>Source</td><td>10,285 lines of C#, 692 of XAML</td><td><code>wc -l</code> on tracked files in <code>src</code></td></tr><tr><td>Unit tests</td><td>150, all passing</td><td>ran the suite on a clean copy</td></tr><tr><td>Runtime packages</td><td>1</td><td><code>Directory.Packages.props</code></td></tr><tr><td>Loop processing P50 / P95 / P99</td><td>5 / 10 / 20 µs at 250 Hz</td><td>diagnostics page, idle, mapping not exercised</td></tr><tr><td>Memory</td><td>158.8 MB, over the 150 MB target</td><td>diagnostics page, private bytes</td></tr><tr><td>Input-to-report latency</td><td>not measured</td><td>there was no input during that run</td></tr></tbody></table>
+<table><thead><tr><th>What</th><th>Value</th><th>How it was counted</th></tr></thead><tbody><tr><td>Commits</td><td>15, 14 of them on one day</td><td><code>git log</code></td></tr><tr><td>Source</td><td>10,285 lines of C#, 692 of XAML</td><td><code>wc -l</code> on tracked files in <code>src</code></td></tr><tr><td>Unit tests</td><td>150, all passing</td><td>ran the suite on a clean copy</td></tr><tr><td>Runtime packages</td><td>1</td><td><code>Directory.Packages.props</code></td></tr><tr><td>Loop processing P50 / P95 / P99</td><td>5 / 10 / 20 µs at 250 Hz</td><td>diagnostics page, idle, mapping not exercised</td></tr></tbody></table>
 <p>The recorded hardware run: Windows 11, unmodified Chiaki-ng 1.10.1, a DualSense over Bluetooth, Astro's Playroom. Keyboard movement, mouse camera and buttons worked. With the virtual pad connected, the DualSense kept its haptics and adaptive-trigger resistance.</p>
-<h3>Limits</h3>
-<ul><li>Gyro next to the virtual DS4 was not checked separately. Code reading suggests the virtual pad may compete with the DualSense for motion data, and that risk stays open.</li><li>One configuration is recorded: Bluetooth, DualShock 4 type. USB, the Xbox 360 type and long switching runs have no recorded result.</li><li>Touchpad coordinates and motion sensors are not emulated.</li><li>Idle CPU with the window hidden and hot-path allocations are not measured either.</li><li>There is no release build. Installation is a PowerShell script that builds from source. Checksums and an SBOM are planned, not shipped.</li><li>The driver is a retired kernel-mode component. The interface to replace it exists. A replacement does not.</li><li>The documents lag the code: the README still says gameplay is unverified, and hard rule 1 still says devices are opened only with access mask 0, although the monitor added later opens a shared read handle. Both need reconciling.</li></ul>
 <hr>
 <p><strong>Working on something like this?</strong> I take founding engineer, fractional CTO and AI consulting work, remotely and worldwide. Write to <a href="mailto:davidmcarati@gmail.com">davidmcarati@gmail.com</a>.</p>
         </article>

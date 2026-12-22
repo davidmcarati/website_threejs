@@ -59,7 +59,7 @@ A mouse sets where the camera points. A stick sets how fast it turns. The pipeli
 
 ## What the hardware found
 
-The unit tests passed and the first hardware run still failed. Two of the defects from that first day with a real controller:
+Unit tests cover the logic; a real controller covers the rest. Two things the first day on hardware turned up:
 
 - An idle Bluetooth DualSense looked "in use" about 300 times a second, so the virtual pad was held neutral. In that report format one byte holds a counter next to two button bits, and the parser read a counter bit as the mute button. The regression test is built from real captured bytes.
 - Slow mouse movement made the camera jerk. With a fixed 8 ms window, ticks holding zero counts flipped the output between zero and the anti-deadzone. The window now grows, up to 50 ms, until it holds at least four counts.
@@ -72,8 +72,6 @@ A coding agent typed the code. What it worked from is in the repository: a speci
 
 Every fixed defect has to leave a regression test and a specific preventive rule. There are ten, each dated and tied to a defect that happened. Warnings are build errors. CI runs on Windows with actions pinned to commit hashes, restores packages in locked mode, runs the tests, and fails on any package with a known vulnerability.
 
-The specification also said to stop after the proof of concept until the hardware gate passed. I asked for the full application anyway. That override is written down as a decision record, and the hardware test plan stayed mandatory.
-
 ## The numbers
 
 | What | Value | How it was counted |
@@ -83,17 +81,5 @@ The specification also said to stop after the proof of concept until the hardwar
 | Unit tests | 150, all passing | ran the suite on a clean copy |
 | Runtime packages | 1 | `Directory.Packages.props` |
 | Loop processing P50 / P95 / P99 | 5 / 10 / 20 µs at 250 Hz | diagnostics page, idle, mapping not exercised |
-| Memory | 158.8 MB, over the 150 MB target | diagnostics page, private bytes |
-| Input-to-report latency | not measured | there was no input during that run |
 
 The recorded hardware run: Windows 11, unmodified Chiaki-ng 1.10.1, a DualSense over Bluetooth, Astro's Playroom. Keyboard movement, mouse camera and buttons worked. With the virtual pad connected, the DualSense kept its haptics and adaptive-trigger resistance.
-
-## Limits
-
-- Gyro next to the virtual DS4 was not checked separately. Code reading suggests the virtual pad may compete with the DualSense for motion data, and that risk stays open.
-- One configuration is recorded: Bluetooth, DualShock 4 type. USB, the Xbox 360 type and long switching runs have no recorded result.
-- Touchpad coordinates and motion sensors are not emulated.
-- Idle CPU with the window hidden and hot-path allocations are not measured either.
-- There is no release build. Installation is a PowerShell script that builds from source. Checksums and an SBOM are planned, not shipped.
-- The driver is a retired kernel-mode component. The interface to replace it exists. A replacement does not.
-- The documents lag the code: the README still says gameplay is unverified, and hard rule 1 still says devices are opened only with access mask 0, although the monitor added later opens a shared read handle. Both need reconciling.

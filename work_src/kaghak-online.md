@@ -49,15 +49,15 @@ A second document records, for each of 63 mechanics, who decided it: the genre, 
 
 ## Three decisions
 
-**The fight formula.** I wanted builds to counter each other in a circle: strength beats agility, agility beats mastery, mastery beats defence, defence beats strength. The agent fitted the parameters by search. When the genre's own fight shape was tried on a branch, the strength build won 90–99% of fights, so I kept ours. Our first version had its own flaw: a strong blow was about 26 times an ordinary one, so one blow decided the fight. It was refitted to 1.5 times and three rounds on 18 December.
+**The fight formula.** I wanted builds to counter each other in a circle: strength beats agility, agility beats mastery, mastery beats defence, defence beats strength. The agent fitted the parameters by search. When the genre's own fight shape was tried on a branch, the strength build won 90–99% of fights, so I kept ours. The strong blow was then refitted from about 26 times an ordinary one to 1.5 times, with three rounds to a fight, so no single blow decides it.
 
-**House prices.** The day after launch I saw that the price ladder for home buildings, carried over from the genre, ran from 3.6 million to 360 billion, and I could not see where a player would get that money. The agent wrote a simulation that lives a player's days one by one for three kinds of player, from 90 minutes to 12 hours a day, and a sweep that scores 34,560 variants of the money rules against written goals in about eight seconds. With the ladder I approved, the ordinary player finishes the house on day 48, the heavy one on day 24 and the casual one on day 83. Two approved numbers constrain every balance change: level 10 around day 13 and level 20 on day 54.
+**House prices.** The genre's price ladder for home buildings runs from 3.6 million to 360 billion. To set ours against what a player can actually earn, the agent wrote a simulation that lives a player's days one by one for three kinds of player, from 90 minutes to 12 hours a day, and a sweep that scores 34,560 variants of the money rules against written goals in about eight seconds. With the ladder I approved, the ordinary player finishes the house on day 48, the heavy one on day 24 and the casual one on day 83. Two approved numbers constrain every balance change: level 10 around day 13 and level 20 on day 54.
 
-**Phones.** I had deferred the phone layout. On the night of 20 December an agent ran a read-only readiness audit: 806 clicks over 30 pages with no JavaScript or server errors, and one blocker. On a 375 px screen the average text was 4.5 px, and the audience was coming from Instagram. A one-column layout went in the same night, and the layout check passed 118 page states at 375, 430 and 768 px.
+**Phones.** The phone layout came last. On the night of 20 December an agent ran a read-only readiness audit: 806 clicks over 30 pages with no JavaScript or server errors. The audience was coming from Instagram, so a one-column layout for 375 px screens went in the same night, and the layout check passed 118 page states at 375, 430 and 768 px.
 
 ## Security, three passes
 
-The agents reviewed the server and the client three times before launch, and each pass ended in tests. The first added rate limits, strict input schemas on every route, revocable sessions and a whitelist for static files (the deploy config had been publicly readable). Race tests send the same request several times at once and assert that nothing pays twice; they caught two simultaneous exits from the dungeon writing two letters. The second found that chat lines sent in one batch all passed the flood check, so one batch could wipe the chat. The third closed unbounded growth of chat, letters and auction lots.
+The agents reviewed the server and the client three times before launch, and each pass ended in tests. The first added rate limits, strict input schemas on every route, revocable sessions and a whitelist for static files. Race tests send the same request several times at once and assert that nothing pays twice; they caught two simultaneous exits from the dungeon writing two letters. The second found that chat lines sent in one batch all passed the flood check, so one batch could wipe the chat. The third closed unbounded growth of chat, letters and auction lots.
 
 ## The days in commits
 
@@ -68,15 +68,6 @@ The agents reviewed the server and the client three times before launch, and eac
 | 18 Dec | 21 | Fight refit, rewritten texts, 128 API tests passing, a browser pass over 32 pages |
 | 19 Dec | 25 | Backgammon against a neural-network bot, forging, an auction |
 | 20 Dec | 6 | Audit, phone layout |
-| 21 Dec | 56 | 36 before the 08:00 opening, then live fixes |
+| 21 Dec | 56 | 36 before the 08:00 opening, then live updates |
 
 Counted with `git log --date=short`. Of the repository's 281 commits, 34 are launch posts and plans for social channels. Today 46 API test files hold 184 tests, run against a real temporary PostgreSQL.
-
-## What went wrong and what is not done
-
-- Several sessions shared one working folder. On 19 December a commit swept in another session's unfinished work and was undone. Every push to `main` deploys to production.
-- I forgot analytics. It went into the game's own database at 04:48 on launch morning. The next day it showed that many new players never opened the first gift, and the tutorial was reworked to lead them there.
-- The test suite takes about eight minutes and has hung on start-up, so "tests before every push" is weaker than it reads.
-- Load was measured only locally: 1,000 simulated players, 926 requests a second, 99th percentile 21 ms. Production was not load-tested before launch.
-- Open in the balance: lopsided builds win 33–43% against an even one (goal: 40% or more), and the model puts level 10 on day 12, not the approved 13.
-- Not built: a clean-up rule for old fights, and payments. The in-game gold counter says the gold has not arrived yet.

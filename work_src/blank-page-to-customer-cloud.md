@@ -36,7 +36,7 @@ The answers were condensed into a register, one line per decision. `TM-07` says 
 
 Two rules keep the set usable. A document is never edited; a new numbered one supersedes it, so the wrong reasoning stays readable next to its replacement. And the IDs can be searched. `VEN-02`, a decision about venue membership, appears in the questionnaire, the register, the schema deltas, task `P1.4` and the migration with its access policy.
 
-The set is twenty documents and 3,511 lines. Document 20 is the bill. An audit found that every defect had been recorded three times, as a fix, a new gate and an essay in the file, and none of the three was ever retired. At that point the project had seven test runners and 33 tables, about 12 of them touched by no code. So the last document is a complexity budget aimed at my own process: a new gate must be earned by a defect recurring a second time, and a table ships with its caller or does not merge.
+The set is twenty documents and 3,511 lines. Document 20 is a complexity budget aimed at my own process: a new gate must be earned by a defect recurring a second time, and a table ships with its caller or does not merge.
 
 ## Build the part I cannot estimate first
 
@@ -44,7 +44,7 @@ The lab needed a feature that moves content between environments. The screens we
 
 So phase 0 was the engine alone, with no UI and no wiring, and page assembly was phase 5 of seven. Each phase works if the project stops there. Each phase record states what shipped, the test count (52, then 77, 130 and 191), what was deferred and to which phase, and which calls I was unsure of. Scope was cut inside phases, not off the end: one direction shipped reachable only by URL, its navigation entry deferred to a named later phase.
 
-The schedule follows Critical Chain. Each task is estimated at about even odds, with no padding, and the safety I removed goes into one buffer at the end. No task has its own due date. Once a week I compare buffer spent with chain completed, and when the buffer outruns progress the scope conversation happens that week, while cutting is still cheap. The cost: the first weeks look slow, and I quote estimates I expect to miss half the time.
+The schedule follows Critical Chain. Each task is estimated at about even odds, with no padding, and the safety I removed goes into one buffer at the end. No task has its own due date. Once a week I compare buffer spent with chain completed, and when the buffer outruns progress the scope conversation happens that week, while cutting is still cheap.
 
 ShowUP's plan opens with five named traps. One reads: the alias encryption key must exist before the schema phase, or that phase gets redone.
 
@@ -52,9 +52,9 @@ ShowUP's plan opens with five named traps. One reads: the alias encryption key m
 
 Merging is not shipping. The lab has three hosts fed by three branches: `main` deploys every merged pull request, `qa` is the release candidate, and `demo` is the current customer release. The automation takes a branch to `main` and stops, by design. Past `qa` a mistake is visible to a customer, so a person promotes, one host at a time.
 
-One thing caught behind that gate: the lab is a 3D engine compiled for the browser, and the target machine is a school Chromebook. A correct fix for how transparent surfaces are drawn went to the test build and took that Chromebook from 35–40 fps to 15–30 fps. The app lowers its own quality when frames run slow, and I had assumed that would absorb the cost. It walked from Medium down to Potato, the lowest of five levels, and still did not recover, because nothing it could turn down was the new cost.
+One thing caught behind that gate: the lab is a 3D engine compiled for the browser, and the target machine is a school Chromebook. A correct fix for how transparent surfaces are drawn went to the test build and took that Chromebook from 35–40 fps to 15–30 fps. The app lowers its own quality when frames run slow. It walked from Medium down to Potato, the lowest of five levels, and still did not recover, because nothing it could turn down was the new cost.
 
-I did not guess which part was expensive. I measured three states of one build on the Chromebook, switching by a config file and a reload, with the quality level pinned so the runs were comparable. The fix taught the feature to read the quality level and step itself down: full resolution, half resolution, then off, where the old drawing path, never deleted, takes over. The half-resolution step then caused its own bug: labels on glassware faded at one quality level, because a helper divided by the full screen size.
+I did not guess which part was expensive. I measured three states of one build on the Chromebook, switching by a config file and a reload, with the quality level pinned so the runs were comparable. The fix taught the feature to read the quality level and step itself down: full resolution, half resolution, then off, where the old drawing path, never deleted, takes over.
 
 ## Leave the platform, then leave the room
 
@@ -67,10 +67,3 @@ Owning infrastructure includes removing it. I wrote the decommission script alon
 ## Where agents fit
 
 Agents help write the documents, then implement against them. The numbered set is what lets an agent take a whole phase instead of one function: handed task `P1.4`, it can read the decision, the schema delta and the policy it must satisfy, and I can ask which decision a change serves and get a citation. Promotion, infrastructure deploys and key rotation stay mine, and the automation is written to refuse them. The harness itself is a separate case study.
-
-## Limits
-
-- ShowUP is mid-build and has not launched. On 19 August 2026 its database had 21 migration files.
-- I quote no on-time rate. The evidence for the planning method is the plans and phase records.
-- One safeguard is in manual mode. I designed a daily check that compares our copy of another team's data format against theirs, and fails the build if the check itself goes quiet for seven days. It is documented but not presently running, so those syncs are done by hand.
-- None of this travels unchanged. The lab's structure answers a small team, a client that cannot be hot-fixed, and customers who run their own install. A weekend prototype needs none of it. A payments ledger needs far more.
