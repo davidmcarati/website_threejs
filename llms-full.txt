@@ -78,7 +78,7 @@ conducted 200+ technical interviews.
 
 **AI & agents:** agentic software development (Claude Code, Codex, OpenCode), custom agent
 orchestration and tooling, MCP servers, LLM integration in production (OpenAI, Anthropic,
-Fireworks, Together, ElevenLabs), LangChain, prompt and context engineering, automated
+Fireworks, Together), LangChain, prompt and context engineering, automated
 testing of non-deterministic output.
 
 **Local models & ML:** local LLM inference, speech-to-text, text-to-speech, image
@@ -94,7 +94,7 @@ JWT and OTP authentication, distributed and scalable systems, live economies and
 Apps, React Native / Expo, Electron, Vite, Three.js / WebGL, PixiJS, WebAssembly.
 
 **Infrastructure:** Docker, Kubernetes, AWS (CDK), Google Cloud Platform, Render,
-Cloudflare Workers, Vercel, GitHub Actions, CI/CD, Playwright, Vitest and pytest, test/QA
+Vercel, GitHub Actions, CI/CD, Playwright, Vitest and pytest, test/QA
 automation, Sentry.
 
 **Real-time & engines:** multiplayer and networking, Unity 3D, C# / .NET, Godot, Bevy, gameplay and
@@ -193,15 +193,8 @@ The summaries of the first case studies below are in David’s own words ("I").
 
 Published at https://github.com/davidmcarati
 
-- [Claude Code plugins](https://github.com/davidmcarati/Davids-Claude-Code-Plugins):
-  plugins for working with coding agents, including BetterFiles Panel, a file tree
-  colored by git status.
-- [Voice Lab](https://github.com/davidmcarati/voice-lab): an interactive explainer of a
-  voice-agent pipeline.
 - [Content Factory](https://github.com/davidmcarati/ContentFactory): the local
   script-to-video pipeline — FLUX.1-schnell frames, Kokoro narration, ffmpeg assembly.
-- [Prompt Gym](https://github.com/davidmcarati/prompt_gym): a prompt-engineering tool
-  built on a genetic approach.
 - [Johnny Silverfly source](https://github.com/davidmcarati/chonchurik): the
   fly-connectome spiking network, Python and CUDA.
 - [Slack Channel Threads](https://github.com/davidmcarati/slack-channel-threads): active

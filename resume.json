@@ -107,7 +107,7 @@
         {
             "name": "AI & Agents",
             "level": "Expert",
-            "keywords": ["AI agents", "Agentic software development", "Claude Code", "Codex", "OpenCode", "Agent orchestration", "MCP servers", "LLM integration", "OpenAI API", "Anthropic API", "ElevenLabs", "LangChain", "Prompt engineering", "Context engineering", "Testing non-deterministic output", "AI product development"]
+            "keywords": ["AI agents", "Agentic software development", "Claude Code", "Codex", "OpenCode", "Agent orchestration", "MCP servers", "LLM integration", "OpenAI API", "Anthropic API", "LangChain", "Prompt engineering", "Context engineering", "Testing non-deterministic output", "AI product development"]
         },
         {
             "name": "Local Models & ML",
@@ -127,7 +127,7 @@
         {
             "name": "Infrastructure",
             "level": "Advanced",
-            "keywords": ["Docker", "Kubernetes", "AWS", "AWS CDK", "Google Cloud Platform", "Render", "Cloudflare Workers", "Vercel", "GitHub Actions", "CI/CD", "Playwright", "Vitest", "pytest", "Test automation", "Sentry"]
+            "keywords": ["Docker", "Kubernetes", "AWS", "AWS CDK", "Google Cloud Platform", "Render", "Vercel", "GitHub Actions", "CI/CD", "Playwright", "Vitest", "pytest", "Test automation", "Sentry"]
         },
         {
             "name": "Real-time & Engines",
@@ -237,12 +237,6 @@
             "description": "A fork of the Element Matrix client tuned for daily use: Channels/Contacts room list, active threads surfaced in the sidebar, a GIF picker in the composer, and quieter encryption chrome. +1,712 lines across 50 files, following upstream's MVVM architecture with unit tests and Storybook stories.",
             "url": "https://www.davidmcarati.info/work/capacitor/",
             "keywords": ["TypeScript", "React", "Matrix", "Open source", "MVVM"]
-        },
-        {
-            "name": "Open-source agent and AI tooling",
-            "description": "Published tools from his own practice: Claude Code plugins for working with coding agents, Voice Lab (an interactive explainer of a voice-agent pipeline) and Prompt Gym (a prompt-engineering tool built on a genetic approach).",
-            "url": "https://github.com/davidmcarati",
-            "keywords": ["AI agents", "Claude Code", "Voice agents", "Prompt engineering", "Open source"]
         },
         {
             "name": "CityKit — procedural city generator",
